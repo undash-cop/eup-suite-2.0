@@ -1,5 +1,5 @@
 /**
- * @author Harish.R
+ * @author Suman KN
  * @description Custom search component for column filters
  */
 

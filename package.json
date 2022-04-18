@@ -20,8 +20,17 @@
 		"serve": "serve dist -p 3000",
 		"tslint": "tslint -p ."
 	},
-	"author": "",
-	"license": "MIT",
+	"author": {
+		"email": "sumankn@undash-cop.com",
+		"name": "Suman KN",
+		"url": "https://sumankn.undash-cop.com"
+	},
+	"licenses": [
+		{
+			"type": "MIT",
+			"url": "https://github.com/undash-cop/eup-suite-2.0/blob/main/LICENSE"
+		}
+	],
 	"devDependencies": {
 		"@ant-design/icons": "^4.7.0",
 		"@babel/cli": "^7.13.16",
@@ -93,7 +102,7 @@
 		"webpack": "^5.40.0",
 		"webpack-bundle-analyzer": "^4.4.1",
 		"webpack-cli": "^4.5.0",
-		"webpack-dev-server": "^3.11.2",
+		"webpack-dev-server": "^3.11.3",
 		"webpack-merge": "^5.7.3"
 	},
 	"peerDependencies": {

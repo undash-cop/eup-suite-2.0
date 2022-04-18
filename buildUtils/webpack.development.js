@@ -34,6 +34,6 @@ module.exports = {
 	},
 	plugins: [new webpack.HotModuleReplacementPlugin()],
 	devServer: {
-		port: 2000,
+		port: 3000,
 	},
 };

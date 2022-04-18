@@ -1,5 +1,5 @@
 /**
- * @author Harish.R <harish.r@undash-cop.com>
+ * @author Suman KN <sumankn@undash-cop.com>
  * @description Interceptors for axios client
  * @summary creates interceptors and instance of AxiosInterceptor
  * @exports instance of AxiosInterceptor

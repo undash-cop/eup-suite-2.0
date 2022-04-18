@@ -29,6 +29,7 @@ span.menu-wrapper {
 /** Header component style **/
 .headerStyle {
 	background: #fff;
+	height: 60px;
 }
 
 .imageWrapperStyle {
@@ -585,4 +586,11 @@ td.ant-descriptions-item-content {
 	border: 1px solid #e3e3e3;
 	border-radius: 2px;
 	display: inline-block;
+}
+
+.user-avatar {
+	background-color: #294e56;
+	color: #fff;
+	background: -webkit-linear-gradient(top, rgb(53, 157, 193), rgb(116, 116, 180));
+    vertical-align: middle;
 }

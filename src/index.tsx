@@ -18,7 +18,7 @@ const rootPath = createPath('*');
 AxiosInterceptor.inject(getConfig().agent);
 
 const Entry: React.FC = () => {
-	// TODO there should be default route if non matchs
+	// TODO there should be default route if non matches
 	return (
 		<BrowserRouter>
 			<Routes>

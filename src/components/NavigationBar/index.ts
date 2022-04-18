@@ -1,5 +1,5 @@
 /**
- * @author Harish.R <harish.r@undash-cop.com>
+ * @author Suman KN <sumankn@undash-cop.com>
  * @description container for navbar
  */
 
