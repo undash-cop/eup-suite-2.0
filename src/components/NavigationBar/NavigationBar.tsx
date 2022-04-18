@@ -18,7 +18,6 @@ class NavigationBar extends React.PureComponent<NavigationNS.Props> {
 	 * @instance
 	 */
 	componentDidMount = () => {
-		console.log(this.props.location);
 		this.props.actions.redirect(this.props.location.pathname.slice(1));
 	};
 
@@ -77,7 +76,7 @@ class NavigationBar extends React.PureComponent<NavigationNS.Props> {
 			if ('children' in menuItem) {
 				const children = _.map(menuItem.children, this.renderMenuItem);
 				return (
-					<Menu.SubMenu key={menuItem.title} title={menuItem.title} icon={<Icon {...menuItem.icon} />}>
+					<Menu.SubMenu key={menuItem.key} title={menuItem.title} icon={<Icon {...menuItem.icon} />}>
 						{children}
 					</Menu.SubMenu>
 				);
@@ -90,12 +89,12 @@ class NavigationBar extends React.PureComponent<NavigationNS.Props> {
 	renderSiderTrigger = (): JSX.Element => {
 		const { collapsed } = this.props;
 		return (
-			<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+			<div style={{ justifyContent: 'space-between', alignItems: 'center' }}>
 				<Button
 					type='text'
 					className={ANTD_ICON_BTN_CLASS}
 					icon={collapsed ? <RightOutlined /> : <LeftOutlined />}
-					style={{ width: '30px', height: '45px' }}
+					style={{ width: '100%', height: '45px' }}
 					onClick={() => this.props.actions.setCollapsed(!collapsed)}
 				/>
 			</div>
@@ -107,28 +106,37 @@ class NavigationBar extends React.PureComponent<NavigationNS.Props> {
 	 */
 	render() {
 		const { menuConfig, selectedKeys, openKeys, collapsed } = this.props;
-
 		const menuItems = this.renderSubMenuItem(menuConfig);
 
 		return (
 			<Layout.Sider
+				className='ant-layout-sider-custom'
 				theme={'light'}
 				collapsible={true}
 				collapsed={collapsed}
 				breakpoint={'lg'}
-				width={180}
+				width={200}
+				collapsedWidth={60}
 				trigger={this.renderSiderTrigger()}
 			>
 				<Menu
-					inlineIndent={8}
+					inlineIndent={12}
 					theme='light'
 					mode='inline'
 					selectedKeys={selectedKeys}
 					openKeys={openKeys}
-					onOpenChange={this.handleOpenKeysChange as any}
+					onOpenChange={this.handleOpenKeysChange}
 					onSelect={this.updateSelectedKeys}
+					className='sider-menu'
 				>
 					{menuItems}
+					<Menu.Item
+						key={999}
+						disabled
+						style={{ textAlign: 'center', paddingBottom: '60px', height: '70px' }}
+					>
+						{!collapsed && 'Suite Version: 2.0'}
+					</Menu.Item>
 				</Menu>
 			</Layout.Sider>
 		);

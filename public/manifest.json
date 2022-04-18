@@ -1,6 +1,6 @@
 {
 	"name": "Enterprise Unified Process Dashboard",
-	"short_name": "EUP",
+	"short_name": "EUP Dashboard",
 	"start_url": ".",
 	"display": "standalone",
 	"orientation": "portrait",

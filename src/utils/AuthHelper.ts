@@ -80,7 +80,8 @@ export const getConfig = () => {
 	try {
 		authClientId = sessionStorage.getItem('AUTH_CLIENT') || 'app';
 	} catch (e) {
-		console.log(e);
+		// eslint-disable-next-line no-console
+		console.error(e);
 	}
 
 	const config: IConfig = {
@@ -190,7 +191,8 @@ class AuthHelper {
 				};
 				this.userId = parsed.sub;
 			} catch (e) {
-				console.log('error while parsing token');
+				// eslint-disable-next-line no-console
+				console.error('error while parsing token');
 			}
 			return token as string;
 		} else {

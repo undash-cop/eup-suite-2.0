@@ -6,7 +6,7 @@
 import React, { useState } from 'react';
 import { useValues } from 'kea';
 import { Avatar, Layout, Dropdown, Menu } from 'antd';
-import { BankOutlined, BookOutlined, LogoutOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
+import { BankOutlined, LogoutOutlined, SettingOutlined, UserOutlined, WalletOutlined } from '@ant-design/icons';
 import _ from 'lodash';
 
 import appLogic from 'logics/appLogic';
@@ -21,17 +21,23 @@ const Header = () => {
 	const { brandName, userDetails } = useValues(appLogic);
 	const menu = (
 		<Menu>
-			<Menu.Item icon={<UserOutlined />}>
+			<Menu.Item key={1} icon={<UserOutlined />}>
 				<div>{userDetails.name}</div>
 				<div>({userDetails.email})</div>
 			</Menu.Item>
 			<Menu.Divider />
-			<Menu.Item icon={<BankOutlined />}>Organization Profile</Menu.Item>
-			<Menu.Item icon={<BookOutlined />}>Billing Information</Menu.Item>
+			<Menu.Item key={2} icon={<BankOutlined />}>
+				Organization Profile
+			</Menu.Item>
+			<Menu.Item key={3} icon={<WalletOutlined />}>
+				Billing Information
+			</Menu.Item>
 			<Menu.Divider />
-			<Menu.Item icon={<SettingOutlined />}>Settings</Menu.Item>
+			<Menu.Item key={4} icon={<SettingOutlined />}>
+				Settings
+			</Menu.Item>
 			<Menu.Divider />
-			<Menu.Item icon={<LogoutOutlined />} onClick={() => keycloak?.logout()}>
+			<Menu.Item key={5} icon={<LogoutOutlined />} onClick={() => keycloak?.logout()}>
 				Logout
 			</Menu.Item>
 		</Menu>
@@ -52,7 +58,7 @@ const Header = () => {
 			</div>
 			<div>
 				<Dropdown overlay={menu} trigger={['click']}>
-					<Avatar size={45} className='user-avatar'>
+					<Avatar size={40} className='user-avatar'>
 						{_.join(
 							_.map(_.split(userDetails.name, ' '), (d) => d[0].toUpperCase()),
 							' ',

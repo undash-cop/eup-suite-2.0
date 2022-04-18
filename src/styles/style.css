@@ -594,3 +594,18 @@ td.ant-descriptions-item-content {
 	background: -webkit-linear-gradient(top, rgb(53, 157, 193), rgb(116, 116, 180));
     vertical-align: middle;
 }
+
+
+.ant-layout-sider-custom {
+	padding-top: 10px !important;
+}
+
+.sider-menu {
+	height: calc(100% - 45px);
+}
+
+.expanded {
+	padding-left: 210px !important;
+	padding-right: 10px !important;
+	padding-top: 10px !important;
+}

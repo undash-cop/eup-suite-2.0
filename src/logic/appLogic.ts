@@ -54,8 +54,9 @@ const appLogic = kea<AppLogicType>({
 		fetchBrandName: () => {
 			try {
 				const response = {}; // todo
-				const brandName =
-					_.upperFirst(_.get(response, 'client_brand_name', DEFAULT_APP_NAME)) || DEFAULT_APP_NAME;
+				const brandName = `${
+					_.upperFirst(_.get(response, 'client_brand_name', DEFAULT_APP_NAME)) || DEFAULT_APP_NAME
+				} Dashboard`;
 				const primaryColor = _.get(response, 'primary_color', eup_PRIMARY_COLOR);
 				actions.setPrimaryColor(primaryColor);
 				actions.setBrandName(brandName);
