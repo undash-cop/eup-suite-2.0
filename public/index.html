@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta http-equiv="Pragma" content="no-cache" />
+		<meta http-equiv="Expires" content="-1" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+		<meta charset="utf-8" />
+		<link rel="manifest" href="./manifest.json" />
+		<meta name="theme-color" content="#ffffff" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+		<link rel="icon" type="image/png" sizes="16x16" href="./svg/favicon-16x16.png" />
+		<link rel="icon" type="image/png" sizes="32x32" href="./svg/favicon-32x32.png" />
+		<link rel="icon" type="image/png" sizes="48x48" href="./svg/android-icon-48x48" />
+		<link rel="icon" type="image/png" sizes="96x96" href="./svg/favicon-96x96.png" />
+		<link rel="icon" type="image/png" sizes="192x192" href="./svg/android-icon-192x192.png" />
+
+		<style>
+			body {
+				position: relative;
+				margin: 0px;
+				padding: 0px;
+				font-family: 'Roboto', 'Helvetica', 'Arial', sans-serif;
+			}
+
+			#splash-screen {
+				background: linear-gradient(to right, #fff, #fff);
+				position: absolute;
+				width: 100vw;
+				height: 100vh;
+				top: 0px;
+				left: 0px;
+				z-index: 9999;
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				align-items: center;
+			}
+
+			@keyframes spin {
+				0% {
+					transform: rotate(0deg);
+				}
+				100% {
+					transform: rotate(359deg);
+				}
+			}
+
+			#splash-screen .loading-animation img {
+				margin-top: 10px;
+				animation: spin 2s linear infinite;
+			}
+		</style>
+		<link rel="icon" type="image/png" sizes="512x512" />
+		<link
+			rel="stylesheet"
+			href="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/3.2.1/controls.min.css"
+			integrity="sha512-SYNKswp79a9ENEbm/jOfRxIsGQSoIOtNpNnjitsn912rcpGkYIl3uIxunsszTwrMcs+RPvKsQr0MNXj2muy91g=="
+			crossorigin="anonymous"
+			referrerpolicy="no-referrer"
+		/>
+		<!-- <script src="fhir-client.min.js"></script> -->
+		<script src="https://cdn.jsdelivr.net/npm/fhirclient/build/fhir-client.min.js"></script>
+		<script src="https://cdn.jsdelivr.net/npm/current-script-polyfill@1.0.0/currentScript.min.js"></script>
+		<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+		<!-- <script src="https://polyfill.io/v3/polyfill.min.js?features=Array.prototype.find%2CURL%2CBlob%2CElement.prototype.classList%2CNode.prototype.contains"></script> -->
+		<script
+			src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/3.2.1/shaka-player.ui.min.js"
+			integrity="sha512-RGtUYMciCI9fWIUvMH7f84pw96thSKhXDDFF/S91V8ETmhXbA/WkWlrRqfumfeZOIWlFrJnLgRfTopqwO3Y0dg=="
+			crossorigin="anonymous"
+			referrerpolicy="no-referrer"
+		></script>
+		<script src="https://github.com/videojs/mux.js/releases/latest/download/mux.js"></script>
+		<!-- <script
+			src="https://cdnjs.cloudflare.com/ajax/libs/dashjs/4.0.0-npm/dash.all.min.js"
+			integrity="sha512-Gz8ORkYtcxV0LUW8bLgXHC1R+yBsG10UwK4HbEY7NBZR3qMmwxMgzRvb/DHbZL67ocgJ5EQjOPR5jyySseVcJQ=="
+			crossorigin="anonymous"
+			referrerpolicy="no-referrer"
+		></script> -->
+		<script>
+			if (global === undefined) {
+				var global = window;
+			}
+			window.basePath = '/';
+			if (window.location.host.indexOf('314ecorp.com') > 0) {
+				// production
+				// disable react debug tool
+				if (typeof window.__REACT_DEVTOOLS_GLOBAL_HOOK__ === 'object') {
+					window.__REACT_DEVTOOLS_GLOBAL_HOOK__.inject = function () {};
+				}
+			} else if (!/localhost:[0-9]{4}/.test(window.location.host)) {
+				// integration
+				var possibleBranch = window.location.pathname.split('/')[1];
+				window.basePath = '/' + possibleBranch + '/';
+			}
+
+			var head = document.getElementsByTagName('head')[0];
+			if (head) {
+				var baseTag = document.createElement('base');
+				baseTag.href = window.basePath;
+				head.appendChild(baseTag);
+			}
+		</script>
+		<script>
+			window.LOGO = './svg/logo.png';
+			window.APP_LOGO = './svg/app-logo.png';
+			window.HEAD_INCLUDE = [];
+			window.BODY_INCLUDE = [];
+		</script>
+		<script src="./custom/main.js"></script>
+		<script>
+			if (Array.isArray(window.HEAD_INCLUDE)) {
+				window.HEAD_INCLUDE.forEach(function (child) {
+					if (child.type === 'style') {
+						const link = document.createElement('link');
+						link.rel = 'stylesheet';
+						link.type = 'text/css';
+						link.href = child.url;
+						document.head.appendChild(link);
+					}
+					if (child.type === 'script') {
+						const scriptTag = document.createElement('script');
+						scriptTag.src = child.url;
+						document.head.appendChild(scriptTag);
+					}
+				});
+			}
+		</script>
+	</head>
+
+	<body>
+		<noscript>You need to enable JavaScript to run this app.</noscript>
+		<div id="root"></div>
+		<div id="splash-screen">
+			<span id="logo">
+				<img
+					src="./custom/custom_logo.png"
+					id="logo-content"
+					onerror="this.style.display='none'"
+					alt=""
+					width="150px"
+				/>
+			</span>
+			<script>
+				document.getElementById('logo-content').src = window.LOGO;
+				// document.querySelectorAll("link[rel~='icon']").forEach(function (eachLink) {
+				// 	eachLink.href = window.LOGO;
+				// });
+			</script>
+			<span id="error-message" class="loading-animation">
+				<img src="./svg/loading.svg" alt="loading-animation" width="120px" height="30px" />
+			</span>
+		</div>
+		<script>
+			if (Array.isArray(window.BODY_INCLUDE)) {
+				window.BODY_INCLUDE.forEach(function (child) {
+					if (child.type === 'style') {
+						const link = document.createElement('link');
+						link.rel = 'stylesheet';
+						link.type = 'text/css';
+						link.href = child.url;
+						document.body.appendChild(link);
+					}
+					if (child.type === 'script') {
+						const scriptTag = document.createElement('script');
+						scriptTag.src = child.url;
+						document.body.appendChild(scriptTag);
+					}
+				});
+			}
+		</script>
+	</body>
+</html>

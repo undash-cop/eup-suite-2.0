@@ -1,0 +1,255 @@
+// refer for more less variables
+// https://github.com/ant-design/ant-design/blob/master/components/style/themes/default.less
+// for more customization ./node_modules/antd/lib/style/themes/${component}/style/index.less
+@import '~antd/dist/antd.less';
+@font-size-base: 12px; // major text font size
+@primary-color: #1d7bb9; // primary color for all components
+@text-color: rgba(0, 0, 0, 0.65); // major text color
+@text-color-secondary: rgba(0, 0, 0, 0.45); // secondary text color
+@table-header-bg-sm: @blue-1; //Table
+@layout-header-height: 55px;
+// Layout Overriden
+@layout-header-padding: 0 12px;
+
+// layout
+.@{layout-prefix-cls} {
+	min-height: 100vh;
+	&-sider {
+		position: fixed;
+		height: calc(100vh - 64px);
+		&-children {
+			overflow: scroll;
+			overflow-y: auto;
+		}
+	}
+	&-header {
+		height: @layout-header-height;
+		position: fixed;
+		width: 100vw;
+		display: flex;
+		justify-content: space-between;
+		z-index: 1000;
+		border-bottom: 1px solid #efefef;
+		background: #ffffff;
+	}
+
+	&-content {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		padding-top: @layout-header-height;
+	}
+	&-footer {
+		text-align: center;
+	}
+	&-sider {
+		height: 100%;
+		padding-top: @layout-header-height;
+		box-shadow: 0px 2px 4px -1px rgba(0, 0, 0, 0.2), 0px 4px 5px 0px rgba(0, 0, 0, 0.14),
+			0px 1px 10px 0px rgba(0, 0, 0, 0.12);
+	}
+}
+// table
+.@{table-prefix-cls} {
+	&-fixed-left {
+		box-shadow: 6px 0 6px -4px rgba(0, 0, 0, 0.15) !important;
+	}
+
+	&-small &-thead > tr > th {
+		font-size: 10px;
+		text-align: center !important;
+		-webkit-touch-callout: none; /* iOS Safari */
+		-webkit-user-select: none; /* Safari */
+		-khtml-user-select: none; /* Konqueror HTML */
+		-moz-user-select: none; /* Old versions of Firefox */
+		-ms-user-select: none; /* Internet Explorer/Edge */
+		user-select: none;
+	}
+}
+
+// page
+.@{pageheader-prefix-cls} {
+	&-heading {
+		&-title {
+			font-weight: 500;
+			font-size: 16px;
+		}
+		&-sub-title {
+			font-size: 12px;
+			font-weight: 400;
+			margin-top: 2px;
+		}
+	}
+}
+
+// menu
+.@{menu-prefix-cls} {
+	&-item {
+		font-weight: 400;
+	}
+	.anticon {
+		font-size: 14px;
+	}
+}
+
+// button
+.@{btn-prefix-cls} {
+	line-height: 1;
+	font-size: 13px;
+	&-icon {
+		line-height: 1;
+		background-color: transparent;
+		box-shadow: unset;
+		border: transparent;
+	}
+
+	&-icon:hover,
+	&-icon:active {
+		background-color: #e5e5e5;
+	}
+
+	&-icon .ant-btn[disabled] {
+		border: unset;
+		background: transparent;
+		color: #b8b8b8;
+	}
+
+	&-icon.ant-tooltip-disabled-compatible-wrapper {
+		border-radius: 50%;
+	}
+
+	&[disabled] > * {
+		color: #b8b8b8;
+	}
+}
+
+// date picker
+.@{picker-prefix-cls} {
+	&-input {
+		> input {
+			font-size: 13px;
+			font-weight: 400;
+		}
+	}
+}
+
+// tooltip
+.@{tooltip-prefix-cls} {
+	font-size: 11px;
+	opacity: 95%;
+	&-inner {
+		min-height: 10px;
+		padding: 3px 4px;
+		text-align: center;
+	}
+}
+
+// tabs
+.@{tab-prefix-cls} {
+	> .@{tab-prefix-cls}-nav {
+		margin: 0 0 10px 0;
+		padding: 0 5px;
+	}
+	&-tab {
+		font-size: 14px !important;
+	}
+}
+
+.ant-spin {
+	width: 100%;
+}
+
+.ant-tag-blue {
+	color: #6672fc;
+	background: #f0f4ff;
+	border-color: #6672fc;
+}
+
+thead.ant-table-thead > tr > th {
+	text-align: center !important;
+	font-size: 12px;
+}
+
+.ant-page-header {
+	padding: 6px 8px;
+}
+
+.ant-table-thead > tr > th {
+	padding: 8px;
+	font-size: 13px !important;
+}
+
+.ant-page-header-content {
+	overflow: visible;
+}
+
+// date range picker end date align right
+.@{ant-prefix}-calendar {
+	&-range-right &-date-input-wrap {
+		margin-left: unset;
+	}
+	&-range-middle {
+		display: none;
+	}
+}
+
+.ant-calendar-input {
+	pointer-events: none;
+}
+
+.collapsed {
+	padding-left: 80px !important;
+}
+
+.expanded {
+	padding-left: 180px !important;
+}
+
+.full-width {
+	padding-left: 0px !important;
+}
+
+.red-color {
+	color: @red-6;
+}
+
+.green-color {
+	color: @green-6;
+}
+
+.blue-color {
+	color: @primary-color;
+}
+td.ant-table-column-sort {
+	background: transparent;
+}
+
+.ant-page-header-content {
+	padding-top: 2px;
+}
+
+.gray-color {
+	color: #d4d3d3;
+}
+
+.manage-reporting-form {
+	display: flex;
+	flex-direction: column;
+	row-gap: 10px;
+	.ant-form-item {
+		margin-bottom: 15px;
+	}
+}
+
+.manage-workspace-form.ant-form {
+	display: flex;
+	flex-direction: column;
+	row-gap: 10px;
+	.ant-form-item {
+		margin-bottom: 15px;
+	}
+}
+
+.ag-react-container {
+	width: 100%;
+}

@@ -1,0 +1,24 @@
+{
+	"name": "eup | 314e",
+	"short_name": "eup",
+	"start_url": ".",
+	"display": "standalone",
+	"orientation": "portrait",
+	"background_color": "#fff",
+	"theme_color": "#fff",
+	"description": "User interface for 314e Internal App",
+	"icons": [
+		{
+			"src": "/svg/logo-192x192.png",
+			"type": "image/png",
+			"sizes": "192x192",
+			"purpose": "maskable"
+		},
+		{
+			"src": "/svg/logo-512x512.png",
+			"type": "image/png",
+			"sizes": "512x512"
+		}
+	],
+	"splash_pages": null
+}
