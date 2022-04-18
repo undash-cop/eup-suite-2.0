@@ -1,10 +1,10 @@
 /**
- * @author Harish.R <harish.r@314ecorp.com>
+ * @author Harish.R <harish.r@undash-cop.com>
  * @description Axios Instance creator and api creator
  */
 
 import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
-import { DocumentApi } from './api';
+import { UsersApi } from './api';
 
 /**
  * interface to contain open-api's
@@ -12,7 +12,7 @@ import { DocumentApi } from './api';
  * @interface IApi
  */
 interface IApi {
-	documentApi: DocumentApi;
+	usersApi: UsersApi;
 }
 
 /**
@@ -64,7 +64,7 @@ abstract class AxiosClient {
 	protected create = (config: AxiosRequestConfig): void => {
 		AxiosClient.instance = axios.create({ ...config, headers: { ...config.headers, Pragme: 'no-cache' } });
 		AxiosClient.api = {
-			documentApi: new DocumentApi(undefined, config.baseURL, AxiosClient.instance),
+			usersApi: new UsersApi(undefined, config.baseURL, AxiosClient.instance),
 		};
 	};
 

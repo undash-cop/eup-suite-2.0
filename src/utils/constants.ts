@@ -1,5 +1,5 @@
 /**
- * @author Harish.R <harish.r@314ecorp.com>
+ * @author Harish.R <harish.r@undash-cop.com>
  * @description reusable constants for app usage
  */
 
@@ -192,7 +192,6 @@ const FILLER_WORDS = [
 
 const PAGE_SIZE = 100;
 const DEFAULT_APP_NAME = 'eup';
-const DEFAULT_TENANT_NAME = 'test1';
 
 const singleSelection = 'Single selection dropdown';
 const multiSelection = 'Multiple selection dropdown';
@@ -221,7 +220,6 @@ export {
 	FILLER_WORDS,
 	PAGE_SIZE,
 	DEFAULT_APP_NAME,
-	DEFAULT_TENANT_NAME,
 	CUSTOM_FIELD_INPUT_TYPES,
 	singleSelection,
 	multiSelection,

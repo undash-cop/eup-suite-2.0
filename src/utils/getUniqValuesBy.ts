@@ -1,5 +1,5 @@
 /**
- * @author Lakkanna Walikar <lakkanna.walikar@314ecorp.com>
+ * @author Lakkanna Walikar <lakkanna.walikar@undash-cop.com>
  */
 
 import _ from 'lodash';

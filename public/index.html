@@ -11,8 +11,7 @@
 
 		<link rel="icon" type="image/png" sizes="16x16" href="./svg/favicon-16x16.png" />
 		<link rel="icon" type="image/png" sizes="32x32" href="./svg/favicon-32x32.png" />
-		<link rel="icon" type="image/png" sizes="48x48" href="./svg/android-icon-48x48" />
-		<link rel="icon" type="image/png" sizes="96x96" href="./svg/favicon-96x96.png" />
+		<link rel="icon" type="image/png" sizes="512x512" href="./svg/andriod-chrome-512x512.png" />
 		<link rel="icon" type="image/png" sizes="192x192" href="./svg/android-icon-192x192.png" />
 
 		<style>
@@ -52,37 +51,12 @@
 			}
 		</style>
 		<link rel="icon" type="image/png" sizes="512x512" />
-		<link
-			rel="stylesheet"
-			href="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/3.2.1/controls.min.css"
-			integrity="sha512-SYNKswp79a9ENEbm/jOfRxIsGQSoIOtNpNnjitsn912rcpGkYIl3uIxunsszTwrMcs+RPvKsQr0MNXj2muy91g=="
-			crossorigin="anonymous"
-			referrerpolicy="no-referrer"
-		/>
-		<!-- <script src="fhir-client.min.js"></script> -->
-		<script src="https://cdn.jsdelivr.net/npm/fhirclient/build/fhir-client.min.js"></script>
-		<script src="https://cdn.jsdelivr.net/npm/current-script-polyfill@1.0.0/currentScript.min.js"></script>
-		<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-		<!-- <script src="https://polyfill.io/v3/polyfill.min.js?features=Array.prototype.find%2CURL%2CBlob%2CElement.prototype.classList%2CNode.prototype.contains"></script> -->
-		<script
-			src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/3.2.1/shaka-player.ui.min.js"
-			integrity="sha512-RGtUYMciCI9fWIUvMH7f84pw96thSKhXDDFF/S91V8ETmhXbA/WkWlrRqfumfeZOIWlFrJnLgRfTopqwO3Y0dg=="
-			crossorigin="anonymous"
-			referrerpolicy="no-referrer"
-		></script>
-		<script src="https://github.com/videojs/mux.js/releases/latest/download/mux.js"></script>
-		<!-- <script
-			src="https://cdnjs.cloudflare.com/ajax/libs/dashjs/4.0.0-npm/dash.all.min.js"
-			integrity="sha512-Gz8ORkYtcxV0LUW8bLgXHC1R+yBsG10UwK4HbEY7NBZR3qMmwxMgzRvb/DHbZL67ocgJ5EQjOPR5jyySseVcJQ=="
-			crossorigin="anonymous"
-			referrerpolicy="no-referrer"
-		></script> -->
 		<script>
 			if (global === undefined) {
 				var global = window;
 			}
 			window.basePath = '/';
-			if (window.location.host.indexOf('314ecorp.com') > 0) {
+			if (window.location.host.indexOf('undash-cop.com') > 0) {
 				// production
 				// disable react debug tool
 				if (typeof window.__REACT_DEVTOOLS_GLOBAL_HOOK__ === 'object') {
@@ -134,7 +108,7 @@
 		<div id="splash-screen">
 			<span id="logo">
 				<img
-					src="./custom/custom_logo.png"
+					src="./svg/app-logo.png"
 					id="logo-content"
 					onerror="this.style.display='none'"
 					alt=""
@@ -142,7 +116,7 @@
 				/>
 			</span>
 			<script>
-				document.getElementById('logo-content').src = window.LOGO;
+				document.getElementById('logo-content').src = window.APP_LOGO;
 				// document.querySelectorAll("link[rel~='icon']").forEach(function (eachLink) {
 				// 	eachLink.href = window.LOGO;
 				// });

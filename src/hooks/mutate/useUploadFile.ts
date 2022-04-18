@@ -1,5 +1,5 @@
 /**
- * @author Sanjay <sanjay.krishnamurthy@314ecorp.com>
+ * @author Sanjay <sanjay.krishnamurthy@undash-cop.com>
  * @description useUploadFile
  */
 
@@ -9,7 +9,7 @@ import api from 'client/RequestClient';
 const useUploadFile = (): UseMutationResult<any, unknown, any, unknown> => {
 	return useMutation(
 		async ({ file }) => {
-			const data = await api.documentApi.uploadFile(file);
+			const data = await api.usersApi.addUser(file);
 			return data;
 		},
 		{

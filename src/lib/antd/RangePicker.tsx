@@ -1,5 +1,5 @@
 /**
- * @author Karthik <karthik.x@314ecorp.com>
+ * @author Suman KN <sumankn@undash-cop.com>
  * @description Range Picker
  */
 
@@ -91,12 +91,8 @@ class RangePicker extends React.PureComponent<IRangePickerProps, IRangePickerSta
 			const currentMonthEnd = disableFuture ? today : moment().endOf('month');
 			_.setWith(ranges, 'Month to date', [currentMonthStarts, currentMonthEnd], Object);
 
-			const lastMonthStart = moment()
-				.subtract(1, 'month')
-				.startOf('month');
-			const lastMonthEnds = moment()
-				.subtract(1, 'month')
-				.endOf('month');
+			const lastMonthStart = moment().subtract(1, 'month').startOf('month');
+			const lastMonthEnds = moment().subtract(1, 'month').endOf('month');
 			_.setWith(ranges, 'Last Month', [lastMonthStart, lastMonthEnds], Object);
 
 			const quarterStarts = moment().startOf('quarter');
@@ -104,23 +100,15 @@ class RangePicker extends React.PureComponent<IRangePickerProps, IRangePickerSta
 			_.setWith(ranges, 'Quarter to date', [quarterStarts, quarterEnds], Object);
 
 			const lastQuarter = moment().quarter() - 1;
-			const lastQuarterStarts = moment()
-				.quarter(lastQuarter)
-				.startOf('quarter');
-			const lastQuarterEnds = moment()
-				.quarter(lastQuarter)
-				.endOf('quarter');
+			const lastQuarterStarts = moment().quarter(lastQuarter).startOf('quarter');
+			const lastQuarterEnds = moment().quarter(lastQuarter).endOf('quarter');
 			_.setWith(ranges, 'Last Quarter', [lastQuarterStarts, lastQuarterEnds], Object);
 
 			const yearStarts = moment().startOf('year');
 			_.setWith(ranges, 'Year to date', [yearStarts, today], Object);
 
-			const lastYearStarts = moment()
-				.subtract(1, 'year')
-				.startOf('year');
-			const lastYearEnds = moment()
-				.subtract(1, 'year')
-				.endOf('year');
+			const lastYearStarts = moment().subtract(1, 'year').startOf('year');
+			const lastYearEnds = moment().subtract(1, 'year').endOf('year');
 			_.setWith(ranges, 'Last Year', [lastYearStarts, lastYearEnds], Object);
 		}
 

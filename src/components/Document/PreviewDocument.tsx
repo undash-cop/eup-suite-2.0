@@ -1,5 +1,5 @@
 /**
- * @author Saad <mohammed.saadullah@314ecorp.com>
+ * @author Saad <mohammed.saadullah@undash-cop.com>
  * @description Preview of document after upload submit
  */
 

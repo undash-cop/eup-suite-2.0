@@ -1,5 +1,5 @@
 /**
- * @author Karthik <karthik.x@314ecorp.com>
+ * @author Suman KN <sumankn@undash-cop.com>
  * @description Secure app
  */
 
@@ -12,7 +12,7 @@ import { useLocation } from 'react-router-dom';
 import ContentArea from '../ContentArea';
 import Header from '../Header';
 import NavigationBar from '../NavigationBar';
-import appLogic from 'app-ui/logic/AppLogic';
+import appLogic from 'logics/appLogic';
 import { KeycloakProvider } from 'lib/react-keycloak';
 import { client } from 'app-ui/utils/AuthHelper';
 import { detachedAppLoader } from 'app-ui/utils/common';

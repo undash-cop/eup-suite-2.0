@@ -1,5 +1,5 @@
 /**
- * @author Harish.R <harish.r@314ecorp.com>
+ * @author Harish.R <harish.r@undash-cop.com>
  * @description Header component
  */
 
@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import { useValues } from 'kea';
 import { Layout } from 'antd';
 
-import appLogic from 'logics/AppLogic';
+import appLogic from 'logics/appLogic';
 
 /**
  * functional component for Header

@@ -1,6 +1,6 @@
 import { connect } from 'kea';
 import ErrorBoundary from './ErrorBoundary';
-import appLogic from 'logics/AppLogic';
+import appLogic from 'logics/appLogic';
 
 const logic = connect({
 	values: [appLogic, ['error', 'brandName']],

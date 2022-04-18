@@ -1,5 +1,5 @@
 import { connect } from 'kea';
-import AppLogic from '../../logic/AppLogic';
+import AppLogic from 'logics/appLogic';
 import NavigationLogic from '../../logic/NavigationLogic';
 
 import ContentArea from './ContentArea';

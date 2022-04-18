@@ -1,21 +1,21 @@
 {
-	"name": "eup | 314e",
-	"short_name": "eup",
+	"name": "Enterprise Unified Process Dashboard",
+	"short_name": "EUP",
 	"start_url": ".",
 	"display": "standalone",
 	"orientation": "portrait",
 	"background_color": "#fff",
 	"theme_color": "#fff",
-	"description": "User interface for 314e Internal App",
+	"description": "Enterprise Unified Process Dashboard for handling the startups face lite managements software",
 	"icons": [
 		{
-			"src": "/svg/logo-192x192.png",
+			"src": "/svg/android-icon-192x192.png",
 			"type": "image/png",
 			"sizes": "192x192",
 			"purpose": "maskable"
 		},
 		{
-			"src": "/svg/logo-512x512.png",
+			"src": "/svg/android-chrome-512x512.png",
 			"type": "image/png",
 			"sizes": "512x512"
 		}

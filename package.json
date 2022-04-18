@@ -1,7 +1,7 @@
 {
-	"name": "eupadmin-ui",
-	"version": "1.0.0",
-	"description": "User interface for eup admin panel",
+	"name": "eup-admin-ui",
+	"version": "2.0.0",
+	"description": "User interface for EUP Suite panel",
 	"main": "index.js",
 	"scripts": {
 		"eslint": "eslint -c .eslintrc --ext .ts,.tsx src",
@@ -105,7 +105,7 @@
 		"@ant-design/colors": "^6.0.0",
 		"@ant-design/compatible": "^1.0.8",
 		"@datapunt/matomo-tracker-react": "^0.4.0",
-		"antd": "^4.15.2",
+		"antd": "^4.19.5",
 		"array-move": "^4.0.0",
 		"axios": "^0.21.1",
 		"bytes": "^3.1.0",

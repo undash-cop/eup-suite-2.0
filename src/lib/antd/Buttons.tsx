@@ -10,7 +10,7 @@ import { DeleteBin6 } from '@styled-icons/remix-line/DeleteBin6';
 import { Export as FileExport } from '@styled-icons/entypo/Export';
 import { Reset as ResetIcon } from '@styled-icons/boxicons-regular/Reset';
 import { useValues } from 'kea';
-import appLogic from 'app-ui/logic/AppLogic';
+import appLogic from 'logics/appLogic';
 import { ANTD_ICON_BTN_CLASS } from 'app-ui/utils/constants';
 import { ControlOutlined } from '@ant-design/icons';
 

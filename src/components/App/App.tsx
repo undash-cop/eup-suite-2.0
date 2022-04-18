@@ -1,5 +1,5 @@
 /**
- * @author Karthik <karthik.x@314ecorp.com>
+ * @author Suman KN <sumankn@undash-cop.com>
  * @description Entry
  */
 
@@ -10,7 +10,7 @@ import { useValues } from 'kea';
 import 'styles/antd.less';
 import 'styles/style.css';
 import AppEvents, { Events } from 'utils/AppEvents';
-import appLogic from 'app-ui/logic/AppLogic';
+import appLogic from 'logics/appLogic';
 import lazy from './LazyComponent';
 import withProviders from './withProviders';
 

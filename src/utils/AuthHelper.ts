@@ -2,7 +2,7 @@ import _ from 'lodash';
 import axios from 'axios';
 
 // import isLaunchedFromEpic from 'utils/isLaunchedFromEpic';
-import { DEFAULT_APP_NAME, DEFAULT_TENANT_NAME } from './constants';
+import { DEFAULT_APP_NAME } from './constants';
 import { KeycloakClient } from 'app-ui/lib/react-keycloak';
 
 type KeycloakConfig = import('keycloak-js').KeycloakConfig;
@@ -17,13 +17,6 @@ interface IConfig {
 		initOptions: import('keycloak-js').KeycloakInitOptions;
 	};
 	agent: IAxiosRequestConfig;
-	matomo: {
-		siteId: number;
-		baseUrl: string;
-		tokenAuth: string;
-	};
-	redashEmbedUrl: string;
-	adobeSdkClientId: string;
 }
 
 interface ITokenReponse {
@@ -48,13 +41,11 @@ interface ITokenReponse {
  */
 export const getEnivironment = () => {
 	const hostname = window.location.hostname;
-	const domain = _.includes(hostname, 'azure.314ecorp')
-		? 'azure.314ecorp'
-		: `${_.toLower(DEFAULT_APP_NAME)}.314ecorp`;
+	const domain = `${_.toLower(DEFAULT_APP_NAME)}.undash-cop`;
 
 	if (hostname === 'localhost' || hostname.endsWith('tech')) {
 		return {
-			env: 'tech',
+			env: 'com',
 			domain,
 		};
 	}
@@ -66,7 +57,7 @@ export const getEnivironment = () => {
 
 /**
  * function to get tenant name
- * returns DEFAULT_TENANT_NAME if running on localhost else name of the tenant
+ * returns DEFAULT_APP_NAME if running on localhost else name of the tenant
  *
  * @returns tenant name
  */
@@ -74,57 +65,17 @@ export const getTenantName = () => {
 	const hostname = _.get(window, 'location.hostname');
 	const isDev = _.includes(hostname, 'localhost');
 	const tenant = _.first(_.split(hostname, '.'));
-	return isDev ? DEFAULT_TENANT_NAME : tenant ?? '';
-};
-
-const dashboardUrl: { [key: string]: { tech: string; com: string } } = {
-	hss: {
-		tech: 'https://visualize.314ecorp.tech/public/dashboards/rKN5IJaczNMVA2TSuYiRvqvKOK4SssWKEgdg0NIC?org_slug=default&refresh=60',
-		com: 'https://visualize.314ecorp.com/public/dashboards/gly8mGBEaY065T6pccokuagLVCUnUyJzmLQEYBCC?org_slug=default&refresh=60',
-	},
-	demo1: {
-		tech: 'https://visualize.314ecorp.tech/public/dashboards/Wy0mEufUdo8dOE8ktkWcYPJ7Qmgz2QX9GOFd0tir?org_slug=default&refresh=60',
-		com: 'https://visualize.314ecorp.com/public/dashboards/jGDAW0EjB5hWR3XVK7731ZiQe8z1Y8WvMa9IqMjY?org_slug=default&refresh=60',
-	},
-};
-
-const adobeClientIds = {
-	'azure.314ecorp': {
-		com: '95fd2d18d70341f9a04f2344d7804de8',
-		tech: '',
-	},
-	'speki.314ecorp': {
-		com: '0c8bd25ce97540f28e103f7a8d293d52',
-		tech: 'a60983a0b58f4f2a82d47c6cab518bb3',
-	},
-	'sidekick.314ecorp': {
-		com: '8368a5cb0f9842a3a7a81e63fe3d1c98',
-		tech: '5fd2d88fbac34e5880dce77476013ddb',
-	},
-	'jeeves.314ecorp': {
-		com: '6352ce418c8d4c7885f272657730fcae',
-		tech: 'bb6a9b0b19c04c31842eb6e4cff80d07',
-	},
-	'jeevesadmin.314ecorp': {
-		com: 'a2bbcc2df4cc4b7c9d5cc5c88ead5da1',
-		tech: '272d874017bf44bca0ea3b169946aa46',
-	},
+	return isDev ? DEFAULT_APP_NAME : tenant ?? '';
 };
 
 /**
  * method to get tenant configuration
  */
 export const getConfig = () => {
-	const { env, domain } = getEnivironment(); // tech or com
-	const tenant = getTenantName(); // name of the tenant
+	// const { env, domain } = getEnivironment(); // tech or com
 	// const baseURL = window.API_BASE_URL ? window.API_BASE_URL : `https://${tenant}.${domain}.${env}`;
-	const baseURL = `http://localhost:8000`; //`https://${tenant}.${domain}.${env}`;
-	const matomoTokenAuth = env === 'tech' ? '6b8009ff34dacee3420cc5bbff3c3858' : '8e4fb7809d7e81fa81e53df110c5481e';
-	let siteId = env === 'tech' ? 1 : 2;
+	const baseURL = 'http://localhost:8000'; //`https://${tenant}.${domain}.${env}`;
 
-	if (window.MATOMO_SITE_ID) {
-		siteId = window.MATOMO_SITE_ID;
-	}
 	let authClientId = 'app'; // TODO will be changing this to APP_NAME_CLIENT_ID
 	try {
 		authClientId = sessionStorage.getItem('AUTH_CLIENT') || 'app';
@@ -135,8 +86,8 @@ export const getConfig = () => {
 	const config: IConfig = {
 		keycloak: {
 			config: {
-				realm: `${_.toLower(DEFAULT_APP_NAME)}_${tenant}`,
-				url: window.AUTH_URL ? window.AUTH_URL : `https://auth.314ecorp.${env}/auth`,
+				realm: 'eup',
+				url: window.AUTH_URL ? window.AUTH_URL : 'https://secure.undash-cop.com/auth',
 				clientId: authClientId,
 			},
 			initOptions: {
@@ -150,13 +101,6 @@ export const getConfig = () => {
 			headers: { 'Content-Type': 'application/json' },
 			withCredentials: true,
 		},
-		matomo: {
-			siteId,
-			baseUrl: window.MATOMO_API_URL ? window.MATOMO_API_URL : `https://analytics.314ecorp.${env}/`,
-			tokenAuth: window.MATOMO_TOKEN_AUTH ? window.MATOMO_TOKEN_AUTH : matomoTokenAuth,
-		},
-		redashEmbedUrl: _.get(dashboardUrl, [tenant, env]),
-		adobeSdkClientId: _.get(adobeClientIds, [domain, env]),
 	};
 	return config;
 };

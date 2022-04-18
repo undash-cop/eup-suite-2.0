@@ -2,7 +2,7 @@ import _ from 'lodash';
 import { kea, MakeLogicType } from 'kea';
 import { get } from '../utils/logicUtils';
 
-import AppLogic from './AppLogic';
+import AppLogic from 'logics/appLogic';
 import { URL_CONFIG } from 'app-ui/config/menuconfig';
 
 type NavigationLogicType = MakeLogicType<NavigationNS.IValues, NavigationNS.IActions>;

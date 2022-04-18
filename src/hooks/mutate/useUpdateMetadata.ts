@@ -1,5 +1,5 @@
 /**
- * @author Sanjay <sanjay.krishnamurthy@314ecorp.com>
+ * @author Sanjay <sanjay.krishnamurthy@undash-cop.com>
  * @description useUpdateMetadata
  */
 
@@ -9,7 +9,7 @@ import api from 'client/RequestClient';
 const useUpdateMetadata = (): UseMutationResult<any, unknown, any, unknown> => {
 	return useMutation(
 		async ({ name, description, document_id }) => {
-			const data = await api.documentApi.updateMetadata({ name, description, document_id });
+			const data = await api.usersApi.updateUsers(1, { name, description, document_id });
 			return data;
 		},
 		{

@@ -1,5 +1,5 @@
 /**
- * @author Eshanye <eshanye.h@314ecorp.com>
+ * @author Suman KN <sumankn@undash-cop.com>
  * @description Settings Component
  */
 import React, { useEffect } from 'react';
@@ -7,7 +7,7 @@ import _ from 'lodash';
 import { useValues } from 'kea';
 import { Tabs, Spin, Card, Button, Modal } from 'antd';
 
-import appLogic from 'logics/AppLogic';
+import appLogic from 'logics/appLogic';
 import { APP_ADMIN_ROLE } from 'app-ui/config/rolesConfig';
 import getTitle from 'utils/getTitle';
 import Page from 'app-ui/components/Page';
