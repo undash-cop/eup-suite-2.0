@@ -17,7 +17,7 @@
 		"dev": "yarn run generate-integration-open-api && webpack serve --env development",
 		"build": "webpack --env production",
 		"start": "webpack serve --env development",
-		"serve": "serve dist -p 2000",
+		"serve": "serve dist -p 3000",
 		"tslint": "tslint -p ."
 	},
 	"author": "",
