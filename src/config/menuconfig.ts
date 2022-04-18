@@ -85,7 +85,7 @@ export const MENU_CONFIG: MenuItem[] = [
 		key: URL_CONFIG.dashboard,
 		url: URL_CONFIG.dashboard,
 		visible: true,
-		role: SCREEN_ROLES_CONFIG.search.role,
+		role: SCREEN_ROLES_CONFIG.dashboard.role,
 	},
 	{
 		title: 'Tasks & Events',
@@ -94,7 +94,7 @@ export const MENU_CONFIG: MenuItem[] = [
 		key: URL_CONFIG.taskAndEvents,
 		url: URL_CONFIG.taskAndEvents,
 		visible: true,
-		role: SCREEN_ROLES_CONFIG.editDocument.role,
+		role: SCREEN_ROLES_CONFIG.taskAndEvents.role,
 	},
 	{
 		title: 'CRM',
@@ -103,7 +103,7 @@ export const MENU_CONFIG: MenuItem[] = [
 		key: URL_CONFIG.crm,
 		url: URL_CONFIG.crm,
 		visible: true,
-		role: SCREEN_ROLES_CONFIG.addDocument.role,
+		role: SCREEN_ROLES_CONFIG.crm.role,
 		children: [
 			{
 				title: 'Companies',
@@ -112,7 +112,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.crmCompanies,
 				url: URL_CONFIG.crmCompanies,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.addDocument.role,
+				role: SCREEN_ROLES_CONFIG.crmCompanies.role,
 			},
 			{
 				title: 'Contacts',
@@ -121,7 +121,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.crmContacts,
 				url: URL_CONFIG.crmContacts,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.crmContacts.role,
 			},
 			{
 				title: 'Opportunities',
@@ -130,7 +130,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.crmOpportunities,
 				url: URL_CONFIG.crmOpportunities,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.crmOpportunities.role,
 			},
 			{
 				title: 'Recruitment',
@@ -139,7 +139,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.crmRecruitment,
 				url: URL_CONFIG.crmRecruitment,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.crmRecruitment.role,
 			},
 		],
 	},
@@ -150,7 +150,7 @@ export const MENU_CONFIG: MenuItem[] = [
 		key: URL_CONFIG.mailBox,
 		url: URL_CONFIG.mailBox,
 		visible: true,
-		role: SCREEN_ROLES_CONFIG.addDocument.role,
+		role: SCREEN_ROLES_CONFIG.mailBox.role,
 		children: [
 			{
 				title: 'Inbox',
@@ -159,7 +159,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.mailBoxInbox,
 				url: URL_CONFIG.mailBoxInbox,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.addDocument.role,
+				role: SCREEN_ROLES_CONFIG.mailBoxInbox.role,
 			},
 			{
 				title: 'Sent',
@@ -168,7 +168,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.mailBoxSent,
 				url: URL_CONFIG.mailBoxSent,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.mailBoxSent.role,
 			},
 			{
 				title: 'Draft',
@@ -177,7 +177,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.mailBoxDraft,
 				url: URL_CONFIG.mailBoxDraft,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.mailBoxDraft.role,
 			},
 			{
 				title: 'Templates',
@@ -186,7 +186,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.mailBoxTemplates,
 				url: URL_CONFIG.mailBoxTemplates,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.mailBoxTemplates.role,
 			},
 			{
 				title: 'Trash',
@@ -195,7 +195,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.mailBoxTrash,
 				url: URL_CONFIG.mailBoxTrash,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.mailBoxTrash.role,
 			},
 		],
 	},
@@ -206,7 +206,7 @@ export const MENU_CONFIG: MenuItem[] = [
 		key: URL_CONFIG.cloudDirectories,
 		url: URL_CONFIG.cloudDirectories,
 		visible: true,
-		role: SCREEN_ROLES_CONFIG.settings.role,
+		role: SCREEN_ROLES_CONFIG.cloudDirectories.role,
 	},
 	{
 		title: 'Accounts & Finance',
@@ -215,7 +215,7 @@ export const MENU_CONFIG: MenuItem[] = [
 		key: URL_CONFIG.accounts,
 		url: URL_CONFIG.accounts,
 		visible: true,
-		role: SCREEN_ROLES_CONFIG.editDocument.role,
+		role: SCREEN_ROLES_CONFIG.accounts.role,
 		children: [
 			{
 				title: 'Clients',
@@ -224,7 +224,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.accountsClients,
 				url: URL_CONFIG.accountsClients,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.addDocument.role,
+				role: SCREEN_ROLES_CONFIG.accountsClients.role,
 			},
 			{
 				title: 'Transactions',
@@ -233,7 +233,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.accountsTransactions,
 				url: URL_CONFIG.accountsTransactions,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.accountsTransactions.role,
 			},
 			{
 				title: 'Assets',
@@ -242,7 +242,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.accountsAssets,
 				url: URL_CONFIG.accountsAssets,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.accountsAssets.role,
 			},
 			{
 				title: 'Employees Directory',
@@ -251,7 +251,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.accountsEmployees,
 				url: URL_CONFIG.accountsEmployees,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.accountsEmployees.role,
 			},
 			{
 				title: 'Payroll',
@@ -260,7 +260,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.accountsPayroll,
 				url: URL_CONFIG.accountsPayroll,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.accountsPayroll.role,
 			},
 			{
 				title: 'Payment Gateways',
@@ -269,7 +269,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.accountsPaymentGateway,
 				url: URL_CONFIG.accountsPaymentGateway,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.accountsPaymentGateway.role,
 			},
 			{
 				title: 'Invoice Builder',
@@ -278,7 +278,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.accountsInvoiceBuilder,
 				url: URL_CONFIG.accountsInvoiceBuilder,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.accountsInvoiceBuilder.role,
 			},
 		],
 	},
@@ -289,7 +289,7 @@ export const MENU_CONFIG: MenuItem[] = [
 		key: URL_CONFIG.development,
 		url: URL_CONFIG.development,
 		visible: true,
-		role: SCREEN_ROLES_CONFIG.editDocument.role,
+		role: SCREEN_ROLES_CONFIG.development.role,
 		children: [
 			{
 				title: 'Projects',
@@ -298,7 +298,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.developmentProjects,
 				url: URL_CONFIG.developmentProjects,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.addDocument.role,
+				role: SCREEN_ROLES_CONFIG.developmentProjects.role,
 			},
 			{
 				title: 'Scrum Board',
@@ -307,7 +307,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.developmentScrumBoards,
 				url: URL_CONFIG.developmentScrumBoards,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.developmentScrumBoards.role,
 			},
 			{
 				title: 'Tests & Bugs',
@@ -316,7 +316,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.developmentTests,
 				url: URL_CONFIG.developmentTests,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.developmentTests.role,
 			},
 		],
 	},
@@ -327,7 +327,7 @@ export const MENU_CONFIG: MenuItem[] = [
 		key: URL_CONFIG.webHosting,
 		url: URL_CONFIG.webHosting,
 		visible: true,
-		role: SCREEN_ROLES_CONFIG.editDocument.role,
+		role: SCREEN_ROLES_CONFIG.webHosting.role,
 		children: [
 			{
 				title: 'DNS Records',
@@ -336,7 +336,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.webHostingDNS,
 				url: URL_CONFIG.webHostingDNS,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.addDocument.role,
+				role: SCREEN_ROLES_CONFIG.webHostingDNS.role,
 			},
 			{
 				title: 'Website',
@@ -345,7 +345,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.webHostingSite,
 				url: URL_CONFIG.webHostingSite,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.webHostingSite.role,
 			},
 			{
 				title: 'Forms & Responses',
@@ -354,7 +354,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.webHostingForms,
 				url: URL_CONFIG.webHostingForms,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.webHostingForms.role,
 			},
 		],
 	},
@@ -365,7 +365,7 @@ export const MENU_CONFIG: MenuItem[] = [
 		key: URL_CONFIG.eCommerce,
 		url: URL_CONFIG.eCommerce,
 		visible: true,
-		role: SCREEN_ROLES_CONFIG.editDocument.role,
+		role: SCREEN_ROLES_CONFIG.eCommerce.role,
 		children: [
 			{
 				title: 'Products',
@@ -374,7 +374,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.eCommerceProducts,
 				url: URL_CONFIG.eCommerceProducts,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.addDocument.role,
+				role: SCREEN_ROLES_CONFIG.eCommerceProducts.role,
 			},
 			{
 				title: 'Customers',
@@ -383,7 +383,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.eCommerceCustomers,
 				url: URL_CONFIG.eCommerceCustomers,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.eCommerceCustomers.role,
 			},
 			{
 				title: 'Orders',
@@ -392,7 +392,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.eCommerceOrders,
 				url: URL_CONFIG.eCommerceOrders,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.eCommerceOrders.role,
 			},
 			{
 				title: 'Inventory Management',
@@ -401,7 +401,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.eCommerceInventory,
 				url: URL_CONFIG.eCommerceInventory,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.eCommerceInventory.role,
 			},
 			{
 				title: 'Product Banners',
@@ -410,7 +410,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.eCommerceBanners,
 				url: URL_CONFIG.eCommerceBanners,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.addDocument.role,
+				role: SCREEN_ROLES_CONFIG.eCommerceBanners.role,
 			},
 		],
 	},
@@ -421,7 +421,7 @@ export const MENU_CONFIG: MenuItem[] = [
 		key: URL_CONFIG.helpCenter,
 		url: URL_CONFIG.helpCenter,
 		visible: true,
-		role: SCREEN_ROLES_CONFIG.editDocument.role,
+		role: SCREEN_ROLES_CONFIG.helpCenter.role,
 		children: [
 			{
 				title: 'FAQ Bots',
@@ -430,7 +430,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.helpCenterFAQs,
 				url: URL_CONFIG.helpCenterFAQs,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.addDocument.role,
+				role: SCREEN_ROLES_CONFIG.helpCenterFAQs.role,
 			},
 			{
 				title: 'Call Center',
@@ -439,7 +439,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.helpCenterCallCenter,
 				url: URL_CONFIG.helpCenterCallCenter,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.helpCenterCallCenter.role,
 			},
 			{
 				title: 'Mail Queries',
@@ -448,7 +448,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.helpCenterQueries,
 				url: URL_CONFIG.helpCenterQueries,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.helpCenterQueries.role,
 			},
 			{
 				title: 'Survey & Feedbacks',
@@ -457,7 +457,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.helpCenterSurveys,
 				url: URL_CONFIG.helpCenterSurveys,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.helpCenterSurveys.role,
 			},
 		],
 	},
@@ -468,7 +468,7 @@ export const MENU_CONFIG: MenuItem[] = [
 		key: URL_CONFIG.admin,
 		url: URL_CONFIG.admin,
 		visible: true,
-		role: SCREEN_ROLES_CONFIG.editDocument.role,
+		role: SCREEN_ROLES_CONFIG.admin.role,
 		children: [
 			{
 				title: 'Organization Setup',
@@ -477,7 +477,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.adminOrganization,
 				url: URL_CONFIG.adminOrganization,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.addDocument.role,
+				role: SCREEN_ROLES_CONFIG.adminOrganization.role,
 			},
 			{
 				title: 'Teams And Users',
@@ -486,7 +486,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.adminTeamAndUsers,
 				url: URL_CONFIG.adminTeamAndUsers,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.addDocument.role,
+				role: SCREEN_ROLES_CONFIG.adminTeamAndUsers.role,
 			},
 			{
 				title: 'Manage Fields',
@@ -495,7 +495,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.adminManageFields,
 				url: URL_CONFIG.adminManageFields,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.adminManageFields.role,
 			},
 			{
 				title: 'Manage Subscriptions',
@@ -504,7 +504,7 @@ export const MENU_CONFIG: MenuItem[] = [
 				key: URL_CONFIG.adminSubscriptions,
 				url: URL_CONFIG.adminSubscriptions,
 				visible: true,
-				role: SCREEN_ROLES_CONFIG.editDocument.role,
+				role: SCREEN_ROLES_CONFIG.adminSubscriptions.role,
 			},
 		],
 	},
@@ -524,7 +524,7 @@ export const MENU_CONFIG: MenuItem[] = [
 		key: URL_CONFIG.informationCenter,
 		url: URL_CONFIG.informationCenter,
 		visible: true,
-		role: SCREEN_ROLES_CONFIG.settings.role,
+		role: SCREEN_ROLES_CONFIG.informationCenter.role,
 	},
 ];
 
