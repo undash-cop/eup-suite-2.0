@@ -46,8 +46,7 @@ const App: React.FC = () => {
 		AppEvents.subscribe(Events.MO_Warn, Modal.warn);
 	}, []);
 
-	const app = <SecureApp />;
-	return app;
+	return <SecureApp />;
 };
 
 export default withProviders(App);

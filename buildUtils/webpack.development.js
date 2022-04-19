@@ -1,6 +1,3 @@
-const path = require('path');
-const webpack = require('webpack');
-
 module.exports = {
 	mode: 'development',
 	devtool: 'inline-source-map',
@@ -32,8 +29,13 @@ module.exports = {
 			},
 		],
 	},
-	plugins: [new webpack.HotModuleReplacementPlugin()],
 	devServer: {
+		compress: true,
+		historyApiFallback: true,
 		port: 3000,
+		client: {
+			overlay: false,
+			progress: true,
+		},
 	},
 };

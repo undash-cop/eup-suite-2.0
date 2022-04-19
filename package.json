@@ -102,7 +102,7 @@
 		"webpack": "^5.40.0",
 		"webpack-bundle-analyzer": "^4.4.1",
 		"webpack-cli": "^4.5.0",
-		"webpack-dev-server": "^3.11.3",
+		"webpack-dev-server": "^4.8.1",
 		"webpack-merge": "^5.7.3"
 	},
 	"peerDependencies": {
@@ -129,6 +129,7 @@
 		"kea-waitfor": "^0.1.0",
 		"keycloak-js": "^12.0.4",
 		"lodash": "^4.17.15",
+		"loglevel": "^1.8.0",
 		"moment": "^2.29.1",
 		"moment-range": "^4.0.2",
 		"moment-timezone": "^0.5.33",
