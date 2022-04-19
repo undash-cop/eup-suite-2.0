@@ -1,6 +1,6 @@
 /**
  * @author Suman KN <sumankn@undash-cop.com>
- * @description CloudDirectory Component
+ * @description Cloud Directory Component
  */
 
 import React from 'react';
@@ -8,7 +8,7 @@ import { PageHeader, Card } from 'antd';
 
 import CloudDirectoryComponent from 'app-ui/components/CloudDirectory/CloudDirectory';
 /**
- * CloudDirectory component
+ * Cloud Directory component
  */
 const CloudDirectory = () => {
 	return (

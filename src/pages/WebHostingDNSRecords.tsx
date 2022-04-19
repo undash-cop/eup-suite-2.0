@@ -1,0 +1,23 @@
+/**
+ * @author Suman KN <sumankn@undash-cop.com>
+ * @description Web Hosting DNS Records Component
+ */
+
+import React from 'react';
+import { PageHeader, Card } from 'antd';
+
+import DNSRecordsComponent from 'app-ui/components/WebHosting/DNSRecords/DNSRecords';
+/**
+ * Web Hosting DNS Records component
+ */
+const WebHostingDNSRecords = () => {
+	return (
+		<PageHeader title='DNS Records'>
+			<Card style={{ alignItems: 'center' }}>
+				<DNSRecordsComponent />
+			</Card>
+		</PageHeader>
+	);
+};
+
+export default WebHostingDNSRecords;

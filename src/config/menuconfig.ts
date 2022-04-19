@@ -323,7 +323,7 @@ export const MENU_CONFIG: MenuItem[] = [
 	{
 		title: 'Web Hosting',
 		icon: { type: 'code', theme: 'outlined' },
-		component: 'EditDocument',
+		component: 'WebHostingWebsite',
 		key: URL_CONFIG.webHosting,
 		url: URL_CONFIG.webHosting,
 		visible: true,
@@ -332,7 +332,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'DNS Records',
 				icon: { type: 'DeploymentUnit', theme: 'outlined' },
-				component: 'AddDocument',
+				component: 'WebHostingDNSRecords',
 				key: URL_CONFIG.webHostingDNS,
 				url: URL_CONFIG.webHostingDNS,
 				visible: true,
@@ -341,7 +341,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Website',
 				icon: { type: 'desktop', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'WebHostingWebsite',
 				key: URL_CONFIG.webHostingSite,
 				url: URL_CONFIG.webHostingSite,
 				visible: true,
@@ -350,7 +350,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Forms & Responses',
 				icon: { type: 'snippets', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'WebHostingForms',
 				key: URL_CONFIG.webHostingForms,
 				url: URL_CONFIG.webHostingForms,
 				visible: true,
@@ -361,7 +361,7 @@ export const MENU_CONFIG: MenuItem[] = [
 	{
 		title: 'E-Commerce',
 		icon: { type: 'Appstore', theme: 'outlined' },
-		component: 'EditDocument',
+		component: 'ECommerceProducts',
 		key: URL_CONFIG.eCommerce,
 		url: URL_CONFIG.eCommerce,
 		visible: true,
@@ -370,7 +370,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Products',
 				icon: { type: 'ShoppingCart', theme: 'outlined' },
-				component: 'AddDocument',
+				component: 'ECommerceProducts',
 				key: URL_CONFIG.eCommerceProducts,
 				url: URL_CONFIG.eCommerceProducts,
 				visible: true,
@@ -379,7 +379,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Customers',
 				icon: { type: 'team', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'ECommerceCustomers',
 				key: URL_CONFIG.eCommerceCustomers,
 				url: URL_CONFIG.eCommerceCustomers,
 				visible: true,
@@ -388,7 +388,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Orders',
 				icon: { type: 'group', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'ECommerceOrders',
 				key: URL_CONFIG.eCommerceOrders,
 				url: URL_CONFIG.eCommerceOrders,
 				visible: true,
@@ -397,7 +397,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Inventory Management',
 				icon: { type: 'shop', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'ECommerceInventory',
 				key: URL_CONFIG.eCommerceInventory,
 				url: URL_CONFIG.eCommerceInventory,
 				visible: true,
@@ -406,7 +406,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Product Banners',
 				icon: { type: 'picture', theme: 'outlined' },
-				component: 'AddDocument',
+				component: 'ECommerceBanners',
 				key: URL_CONFIG.eCommerceBanners,
 				url: URL_CONFIG.eCommerceBanners,
 				visible: true,
@@ -417,7 +417,7 @@ export const MENU_CONFIG: MenuItem[] = [
 	{
 		title: 'Help Center',
 		icon: { type: 'QuestionCircle', theme: 'outlined' },
-		component: 'EditDocument',
+		component: 'HelpCenterFAQsBot',
 		key: URL_CONFIG.helpCenter,
 		url: URL_CONFIG.helpCenter,
 		visible: true,
@@ -426,7 +426,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'FAQ Bots',
 				icon: { type: 'Robot', theme: 'outlined' },
-				component: 'AddDocument',
+				component: 'HelpCenterFAQsBot',
 				key: URL_CONFIG.helpCenterFAQs,
 				url: URL_CONFIG.helpCenterFAQs,
 				visible: true,
@@ -435,7 +435,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Call Center',
 				icon: { type: 'CustomerService', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'HelpCenterCallCenter',
 				key: URL_CONFIG.helpCenterCallCenter,
 				url: URL_CONFIG.helpCenterCallCenter,
 				visible: true,
@@ -444,7 +444,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Mail Queries',
 				icon: { type: 'FileProtect', theme: 'outlined' },
-				component: 'Container',
+				component: 'HelpCenterMailQueries',
 				key: URL_CONFIG.helpCenterQueries,
 				url: URL_CONFIG.helpCenterQueries,
 				visible: true,
@@ -453,7 +453,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Survey & Feedbacks',
 				icon: { type: 'Comment', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'HelpCenterSurveys',
 				key: URL_CONFIG.helpCenterSurveys,
 				url: URL_CONFIG.helpCenterSurveys,
 				visible: true,
@@ -464,7 +464,7 @@ export const MENU_CONFIG: MenuItem[] = [
 	{
 		title: 'Administration',
 		icon: { type: 'SafetyCertificate', theme: 'outlined' },
-		component: 'EditDocument',
+		component: 'AdminOrganization',
 		key: URL_CONFIG.admin,
 		url: URL_CONFIG.admin,
 		visible: true,
@@ -473,7 +473,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Organization Setup',
 				icon: { type: 'bank', theme: 'outlined' },
-				component: 'AddDocument',
+				component: 'AdminOrganization',
 				key: URL_CONFIG.adminOrganization,
 				url: URL_CONFIG.adminOrganization,
 				visible: true,
@@ -482,7 +482,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Teams And Users',
 				icon: { type: 'team', theme: 'outlined' },
-				component: 'AddDocument',
+				component: 'AdminTeamsAndUsers',
 				key: URL_CONFIG.adminTeamAndUsers,
 				url: URL_CONFIG.adminTeamAndUsers,
 				visible: true,
@@ -491,7 +491,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Manage Fields',
 				icon: { type: 'partition', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'AdminManageFields',
 				key: URL_CONFIG.adminManageFields,
 				url: URL_CONFIG.adminManageFields,
 				visible: true,
@@ -500,7 +500,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Manage Subscriptions',
 				icon: { type: 'FileProtect', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'AdminSubscriptions',
 				key: URL_CONFIG.adminSubscriptions,
 				url: URL_CONFIG.adminSubscriptions,
 				visible: true,
@@ -520,11 +520,20 @@ export const MENU_CONFIG: MenuItem[] = [
 	{
 		title: 'Information Center',
 		icon: { type: 'InfoCircle', theme: 'outlined' },
-		component: 'Settings',
+		component: 'InformationCenter',
 		key: URL_CONFIG.informationCenter,
 		url: URL_CONFIG.informationCenter,
 		visible: true,
 		role: SCREEN_ROLES_CONFIG.informationCenter.role,
+	},
+	{
+		title: 'Profile',
+		icon: { type: 'User', theme: 'outlined' },
+		component: 'UserProfile',
+		key: URL_CONFIG.profile,
+		url: URL_CONFIG.profile,
+		visible: false,
+		role: SCREEN_ROLES_CONFIG.profile.role,
 	},
 ];
 
