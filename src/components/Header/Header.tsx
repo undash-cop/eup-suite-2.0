@@ -8,7 +8,7 @@ import { useValues } from 'kea';
 import { Avatar, Layout, Dropdown, Menu } from 'antd';
 import { BankOutlined, LogoutOutlined, SettingOutlined, UserOutlined, WalletOutlined } from '@ant-design/icons';
 import _ from 'lodash';
-
+import Link from 'components/CustomLink';
 import appLogic from 'logics/appLogic';
 import { useKeycloak } from 'app-ui/lib/react-keycloak';
 
@@ -22,8 +22,10 @@ const Header = () => {
 	const menu = (
 		<Menu>
 			<Menu.Item key={1} icon={<UserOutlined />}>
-				<div>{userDetails.name}</div>
-				<div>({userDetails.email})</div>
+				<Link to={'/profile'} key={41}>
+					<div>{userDetails.name}</div>
+					<div>({userDetails.email})</div>
+				</Link>
 			</Menu.Item>
 			<Menu.Divider />
 			<Menu.Item key={2} icon={<BankOutlined />}>
@@ -34,7 +36,9 @@ const Header = () => {
 			</Menu.Item>
 			<Menu.Divider />
 			<Menu.Item key={4} icon={<SettingOutlined />}>
-				Settings
+				<Link to={'/settings'} key={41}>
+					Settings
+				</Link>
 			</Menu.Item>
 			<Menu.Divider />
 			<Menu.Item key={5} icon={<LogoutOutlined />} onClick={() => keycloak?.logout()}>
