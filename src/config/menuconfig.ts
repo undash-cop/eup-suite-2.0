@@ -81,7 +81,7 @@ export const MENU_CONFIG: MenuItem[] = [
 	{
 		title: 'Dashboard',
 		icon: { type: 'dashboard', theme: 'filled' },
-		component: 'SearchDocuments',
+		component: 'Dashboard',
 		key: URL_CONFIG.dashboard,
 		url: URL_CONFIG.dashboard,
 		visible: true,

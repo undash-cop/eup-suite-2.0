@@ -1,5 +1,5 @@
 /**
- * @author Praveen Padala <praveen.padala@undash-cop.com>
+ * @author Suman KN <sumankn@undash-cop.com>
  * @description  renders the select component to search for the documents
  */
 
@@ -181,7 +181,7 @@ class SearchDocuments extends React.Component<
 							onClick={this.handleOnClickOfSearch}
 							disabled={_.size(this.state.enteredInputValue) < 3 || hasNoRolesToSearch}
 						>
-							Search
+							Dashboard
 						</Button>
 					</Input.Group>
 				</div>
