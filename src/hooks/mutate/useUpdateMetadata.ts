@@ -4,12 +4,12 @@
  */
 
 import { useMutation, UseMutationResult } from 'react-query';
-import api from 'client/RequestClient';
+import api from 'client/index';
 
 const useUpdateMetadata = (): UseMutationResult<any, unknown, any, unknown> => {
 	return useMutation(
 		async ({ name, description, document_id }) => {
-			const data = await api.usersApi.updateUsers(1, { name, description, document_id });
+			const data = await api.OrganizationApi.updateOrganization({ name, description, document_id });
 			return data;
 		},
 		{

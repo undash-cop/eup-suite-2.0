@@ -224,3 +224,26 @@ export {
 	singleSelection,
 	multiSelection,
 };
+
+const DATE_FORMATS = ['MM/DD/YYYY', 'DD/MM/YYYY', 'YYYY/MM/DD'];
+
+const TIME_FORMATS = {
+	'12 hours (ex. 04:30 PM)': 'hh:mm A',
+	'24 hours (ex. 16:30)': 'HH:mm',
+};
+
+const NO_OF_EMPLOYEES = [
+	'Self-employed',
+	'1-10 employees',
+	'11-50 employees',
+	'51-200 employees',
+	'201-500 employees',
+	'501-1,000 employees',
+	'1,000-5,000 employees',
+	'5,001-10,000 employees',
+	'10,000+ employees',
+];
+
+export { DATE_FORMATS, TIME_FORMATS, NO_OF_EMPLOYEES };
+
+export const DEFAULT_SERVER_URL = 'https://fast-eup-server.herokuapp.com';

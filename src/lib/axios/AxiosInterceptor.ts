@@ -78,22 +78,6 @@ class AxiosInterceptor extends AxiosClient {
 		}
 		return Promise.reject(error);
 	};
-
-	/**
-	 * function to inject interceptors to axios client
-	 *
-	 * adds request, response and reject interceptors to axios client
-	 *
-	 * @param config
-	 */
-	inject = (config: IAxiosRequestConfig) => {
-		this.create(config);
-		this.addInterceptors({
-			request: AxiosInterceptor.requestInterceptor,
-			response: AxiosInterceptor.responseInterceptor,
-			reject: AxiosInterceptor.reject,
-		});
-	};
 }
 
 /**

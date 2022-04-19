@@ -1,15 +1,15 @@
 /**
- * @author Sanjay <sanjay.krishnamurthy@undash-cop.com>
+ * @author Suman KN <sumankn@undash-cop.com>
  * @description useUploadFile
  */
 
 import { useMutation, UseMutationResult } from 'react-query';
-import api from 'client/RequestClient';
+import api from 'client/index';
 
 const useUploadFile = (): UseMutationResult<any, unknown, any, unknown> => {
 	return useMutation(
 		async ({ file }) => {
-			const data = await api.usersApi.addUser(file);
+			const data = await api.OrganizationApi.addOrganization(file);
 			return data;
 		},
 		{
