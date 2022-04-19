@@ -1,5 +1,5 @@
 /**
- * @author Praveen Padala <praveen.padala@undash-cop.com>
+ * @author Suman KN <sumankn@undash-cop.com>
  * @description  renders the select component to search for the documents
  */
 

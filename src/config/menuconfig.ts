@@ -90,7 +90,7 @@ export const MENU_CONFIG: MenuItem[] = [
 	{
 		title: 'Tasks & Events',
 		icon: { type: 'schedule', theme: 'outlined' },
-		component: 'EditDocument',
+		component: 'TaskAndEvents',
 		key: URL_CONFIG.taskAndEvents,
 		url: URL_CONFIG.taskAndEvents,
 		visible: true,
@@ -99,7 +99,7 @@ export const MENU_CONFIG: MenuItem[] = [
 	{
 		title: 'CRM',
 		icon: { type: 'aim', theme: 'outlined' },
-		component: 'AddDocument',
+		component: 'CRMCompanies',
 		key: URL_CONFIG.crm,
 		url: URL_CONFIG.crm,
 		visible: true,
@@ -108,7 +108,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Companies',
 				icon: { type: 'bank', theme: 'outlined' },
-				component: 'AddDocument',
+				component: 'CRMCompanies',
 				key: URL_CONFIG.crmCompanies,
 				url: URL_CONFIG.crmCompanies,
 				visible: true,
@@ -117,7 +117,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Contacts',
 				icon: { type: 'user', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'CRMContacts',
 				key: URL_CONFIG.crmContacts,
 				url: URL_CONFIG.crmContacts,
 				visible: true,
@@ -126,7 +126,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Opportunities',
 				icon: { type: 'user', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'CRMOpportunities',
 				key: URL_CONFIG.crmOpportunities,
 				url: URL_CONFIG.crmOpportunities,
 				visible: true,
@@ -135,7 +135,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Recruitment',
 				icon: { type: 'solution', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'CRMRecruitment',
 				key: URL_CONFIG.crmRecruitment,
 				url: URL_CONFIG.crmRecruitment,
 				visible: true,
