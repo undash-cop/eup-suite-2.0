@@ -7,8 +7,8 @@ import React from 'react';
 import { Calendar, Space, Alert } from 'antd';
 import moment from 'moment';
 
-class TaskAndEvents extends React.Component<any, any> {
-	constructor(props: any) {
+class TaskAndEvents extends React.Component<unknown, any> {
+	constructor(props: unknown) {
 		super(props);
 		this.state = {
 			value: moment(),

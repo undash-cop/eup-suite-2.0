@@ -1,0 +1,23 @@
+/**
+ * @author Suman KN <sumankn@undash-cop.com>
+ * @description Accounts Employees Component
+ */
+
+import React from 'react';
+import { PageHeader, Card } from 'antd';
+
+import EmployeesComponent from 'app-ui/components/Accounts/Employees/Employees';
+/**
+ * Accounts Employees component
+ */
+const AccountsEmployees = () => {
+	return (
+		<PageHeader title='Employees Directory'>
+			<Card style={{ alignItems: 'center' }}>
+				<EmployeesComponent />
+			</Card>
+		</PageHeader>
+	);
+};
+
+export default AccountsEmployees;

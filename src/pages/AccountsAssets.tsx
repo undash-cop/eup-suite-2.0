@@ -1,0 +1,23 @@
+/**
+ * @author Suman KN <sumankn@undash-cop.com>
+ * @description Accounts Assets Component
+ */
+
+import React from 'react';
+import { PageHeader, Card } from 'antd';
+
+import AssetsComponent from 'app-ui/components/Accounts/Assets/Assets';
+/**
+ * Accounts Assets component
+ */
+const AccountsAssets = () => {
+	return (
+		<PageHeader title='Assets'>
+			<Card style={{ alignItems: 'center' }}>
+				<AssetsComponent />
+			</Card>
+		</PageHeader>
+	);
+};
+
+export default AccountsAssets;

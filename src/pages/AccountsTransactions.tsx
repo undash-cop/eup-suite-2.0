@@ -1,0 +1,23 @@
+/**
+ * @author Suman KN <sumankn@undash-cop.com>
+ * @description Accounts Transactions Component
+ */
+
+import React from 'react';
+import { PageHeader, Card } from 'antd';
+
+import TransactionsComponent from 'app-ui/components/Accounts/Transactions/Transactions';
+/**
+ * Accounts Transactions component
+ */
+const AccountsTransactions = () => {
+	return (
+		<PageHeader title='Transactions'>
+			<Card style={{ alignItems: 'center' }}>
+				<TransactionsComponent />
+			</Card>
+		</PageHeader>
+	);
+};
+
+export default AccountsTransactions;

@@ -146,7 +146,7 @@ export const MENU_CONFIG: MenuItem[] = [
 	{
 		title: 'MailBox',
 		icon: { type: 'mail', theme: 'outlined' },
-		component: 'AddDocument',
+		component: 'MailBoxInbox',
 		key: URL_CONFIG.mailBox,
 		url: URL_CONFIG.mailBox,
 		visible: true,
@@ -155,7 +155,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Inbox',
 				icon: { type: 'inbox', theme: 'outlined' },
-				component: 'AddDocument',
+				component: 'MailBoxInbox',
 				key: URL_CONFIG.mailBoxInbox,
 				url: URL_CONFIG.mailBoxInbox,
 				visible: true,
@@ -164,7 +164,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Sent',
 				icon: { type: 'send', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'MailBoxSent',
 				key: URL_CONFIG.mailBoxSent,
 				url: URL_CONFIG.mailBoxSent,
 				visible: true,
@@ -173,7 +173,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Draft',
 				icon: { type: 'form', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'MailBoxDraft',
 				key: URL_CONFIG.mailBoxDraft,
 				url: URL_CONFIG.mailBoxDraft,
 				visible: true,
@@ -182,7 +182,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Templates',
 				icon: { type: 'copy', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'MailBoxTemplates',
 				key: URL_CONFIG.mailBoxTemplates,
 				url: URL_CONFIG.mailBoxTemplates,
 				visible: true,
@@ -191,7 +191,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Trash',
 				icon: { type: 'delete', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'MailBoxTrash',
 				key: URL_CONFIG.mailBoxTrash,
 				url: URL_CONFIG.mailBoxTrash,
 				visible: true,
@@ -202,7 +202,7 @@ export const MENU_CONFIG: MenuItem[] = [
 	{
 		title: 'Cloud Directories',
 		icon: { type: 'FolderOpen', theme: 'outlined' },
-		component: 'Settings',
+		component: 'CloudDirectory',
 		key: URL_CONFIG.cloudDirectories,
 		url: URL_CONFIG.cloudDirectories,
 		visible: true,
@@ -211,7 +211,7 @@ export const MENU_CONFIG: MenuItem[] = [
 	{
 		title: 'Accounts & Finance',
 		icon: { type: 'audit', theme: 'outlined' },
-		component: 'EditDocument',
+		component: 'AccountsClients',
 		key: URL_CONFIG.accounts,
 		url: URL_CONFIG.accounts,
 		visible: true,
@@ -220,7 +220,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Clients',
 				icon: { type: 'contacts', theme: 'outlined' },
-				component: 'AddDocument',
+				component: 'AccountsClients',
 				key: URL_CONFIG.accountsClients,
 				url: URL_CONFIG.accountsClients,
 				visible: true,
@@ -229,7 +229,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Transactions',
 				icon: { type: 'profile', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'AccountsTransactions',
 				key: URL_CONFIG.accountsTransactions,
 				url: URL_CONFIG.accountsTransactions,
 				visible: true,
@@ -238,7 +238,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Assets',
 				icon: { type: 'gold', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'AccountsAssets',
 				key: URL_CONFIG.accountsAssets,
 				url: URL_CONFIG.accountsAssets,
 				visible: true,
@@ -247,7 +247,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Employees Directory',
 				icon: { type: 'Idcard', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'AccountsEmployees',
 				key: URL_CONFIG.accountsEmployees,
 				url: URL_CONFIG.accountsEmployees,
 				visible: true,
@@ -256,7 +256,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Payroll',
 				icon: { type: 'FileDone', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'AccountsPayroll',
 				key: URL_CONFIG.accountsPayroll,
 				url: URL_CONFIG.accountsPayroll,
 				visible: true,
@@ -265,7 +265,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Payment Gateways',
 				icon: { type: 'Gateway', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'AccountsPaymentGateway',
 				key: URL_CONFIG.accountsPaymentGateway,
 				url: URL_CONFIG.accountsPaymentGateway,
 				visible: true,
@@ -274,7 +274,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Invoice Builder',
 				icon: { type: 'FilePdf', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'AccountsInvoiceBuilder',
 				key: URL_CONFIG.accountsInvoiceBuilder,
 				url: URL_CONFIG.accountsInvoiceBuilder,
 				visible: true,
@@ -285,7 +285,7 @@ export const MENU_CONFIG: MenuItem[] = [
 	{
 		title: 'Project Development',
 		icon: { type: 'Cluster', theme: 'outlined' },
-		component: 'EditDocument',
+		component: 'DevelopmentProjects',
 		key: URL_CONFIG.development,
 		url: URL_CONFIG.development,
 		visible: true,
@@ -294,7 +294,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Projects',
 				icon: { type: 'Block', theme: 'outlined' },
-				component: 'AddDocument',
+				component: 'DevelopmentProjects',
 				key: URL_CONFIG.developmentProjects,
 				url: URL_CONFIG.developmentProjects,
 				visible: true,
@@ -303,7 +303,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Scrum Board',
 				icon: { type: 'CarryOut', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'DevelopmentScrumBoard',
 				key: URL_CONFIG.developmentScrumBoards,
 				url: URL_CONFIG.developmentScrumBoards,
 				visible: true,
@@ -312,7 +312,7 @@ export const MENU_CONFIG: MenuItem[] = [
 			{
 				title: 'Tests & Bugs',
 				icon: { type: 'Bug', theme: 'outlined' },
-				component: 'EditDocument',
+				component: 'DevelopmentTestsAndBugs',
 				key: URL_CONFIG.developmentTests,
 				url: URL_CONFIG.developmentTests,
 				visible: true,
