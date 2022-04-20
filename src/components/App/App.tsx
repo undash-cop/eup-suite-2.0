@@ -9,7 +9,7 @@ import { useValues } from 'kea';
 
 import 'styles/antd.less';
 import 'styles/style.css';
-import AppEvents, { Events } from 'utils/AppEvents';
+import EventBus, { Events } from 'utils/EventBus';
 import appLogic from 'logics/appLogic';
 import lazy from './LazyComponent';
 import withProviders from './withProviders';
@@ -24,26 +24,26 @@ const App: React.FC = () => {
 	}, [brandName]);
 
 	useEffect(() => {
-		message.config({
-			top: 50,
-			duration: 2,
-			maxCount: 1,
-		});
-		AppEvents.subscribe(Events.Loading, message.loading);
-		AppEvents.subscribe(Events.Warn, message.warn);
-		AppEvents.subscribe(Events.Info, message.info);
-		AppEvents.subscribe(Events.Success, message.success);
-		AppEvents.subscribe(Events.Error, message.error);
+		message.config({ top: 50, duration: 2, maxCount: 1 });
 
-		AppEvents.subscribe(Events.N_Success, notification.success);
-		AppEvents.subscribe(Events.N_Error, notification.error);
-		AppEvents.subscribe(Events.N_Info, notification.info);
-		AppEvents.subscribe(Events.N_Warn, notification.warn);
+		// Message
+		EventBus.subscribe(Events.Loading, message.loading);
+		EventBus.subscribe(Events.Warn, message.warn);
+		EventBus.subscribe(Events.Info, message.info);
+		EventBus.subscribe(Events.Success, message.success);
+		EventBus.subscribe(Events.Error, message.error);
 
-		AppEvents.subscribe(Events.MO_Success, Modal.success);
-		AppEvents.subscribe(Events.MO_Error, Modal.error);
-		AppEvents.subscribe(Events.MO_Info, Modal.info);
-		AppEvents.subscribe(Events.MO_Warn, Modal.warn);
+		// Notification
+		EventBus.subscribe(Events.N_Success, notification.success);
+		EventBus.subscribe(Events.N_Error, notification.error);
+		EventBus.subscribe(Events.N_Info, notification.info);
+		EventBus.subscribe(Events.N_Warn, notification.warn);
+
+		// Modal
+		EventBus.subscribe(Events.M_Success, Modal.success);
+		EventBus.subscribe(Events.M_Error, Modal.error);
+		EventBus.subscribe(Events.M_Info, Modal.info);
+		EventBus.subscribe(Events.M_Warn, Modal.warn);
 	}, []);
 
 	return <SecureApp />;
