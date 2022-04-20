@@ -6,7 +6,17 @@
 import _ from 'lodash';
 
 import { createPath } from 'app-ui/utils/url';
-
+// import {
+// 	Candidate,
+// 	Company,
+// 	Person,
+// 	Lead,
+// 	Submission,
+// 	StaticListIcon,
+// 	Placement,
+// 	Opportunity,
+// 	JobOrder,
+// } from 'components/icons';
 /**
  * TIMEZONE
  *
@@ -306,3 +316,144 @@ export const SETTINGS_PATH = {
 		key: 'teams-&-users',
 	},
 };
+
+const ENTITY = {
+	contact: {
+		name: 'contact',
+		title: 'CRM Contact',
+		plural: 'Contacts',
+		url: createPath('/contacts/:id'),
+		// icon: Person,
+		color: '#fa4',
+		events: {
+			add: 'add-contact',
+			update: 'update-contact',
+			email: 'compose-email',
+			activity: 'add-activity',
+			reminder: 'add-reminder',
+		},
+	},
+	account: {
+		name: 'company',
+		title: 'CRM Company',
+		plural: 'Companies',
+		url: createPath('/companies/:id'),
+		// icon: Company,
+		color: '#39d',
+		events: { add: 'add-company', update: 'update-company' },
+	},
+	recruitment: {
+		name: 'recruitment',
+		title: 'CRM Recruitment',
+		plural: 'Recruitment',
+		url: createPath('/recruitment/:id'),
+		// icon: JobOrder,
+		color: '#b56',
+		events: { add: 'add-recruitment', update: 'update-recruitment', activity: 'add-activity' },
+	},
+	opportunity: {
+		name: 'opportunity',
+		title: 'CRM Opportunity',
+		plural: 'Opportunities',
+		url: createPath('/opportunities/:id'),
+		// icon: Opportunity,
+		color: '#625',
+		events: { add: 'add-opportunity', update: 'update-opportunity', activity: 'add-activity' },
+		pipeline: {
+			path: 'pipeline.opportunity',
+			title: 'sales',
+		},
+	},
+};
+
+const META = {
+	header: 'header',
+	widget: 'widget',
+	smallWidget: 'small-widget',
+};
+
+const CORE_ENTITY = {
+	document: {
+		name: 'document',
+		event: { add: 'add-document', preview: 'document-preview' },
+	},
+	activities: {
+		name: 'activities',
+		events: { add: 'add-activities', update: 'update-activities' },
+	},
+	auditHistory: {
+		name: 'audithistory',
+	},
+	savedSearch: {
+		name: 'savedsearch',
+	},
+	listOfValues: {
+		name: 'listOfValues',
+		events: { add: 'add-list-of-value', edit: 'edit-list-of-value' },
+	},
+};
+
+const WEB_PATH = {
+	candidate: {
+		url: createPath('/candidates'),
+		key: 'candidates',
+		title: 'Candidates',
+		routeUrl: 'candidates',
+	},
+	job: {
+		url: createPath('/jobs'),
+		key: 'jobs',
+		title: 'Jobs',
+		routeUrl: 'jobs',
+	},
+	placement: {
+		url: createPath('/placements'),
+		key: 'placements',
+		title: 'Placements',
+		routeUrl: 'placements',
+	},
+	submission: {
+		url: createPath('/job-submissions'),
+		key: 'job-submissions',
+		title: 'Job-submissions',
+		routeUrl: 'job-submissions',
+	},
+	contact: {
+		url: createPath('/contacts'),
+		key: 'contacts',
+		title: 'Contacts',
+		routeUrl: 'contacts',
+	},
+	opportunity: {
+		url: createPath('/opportunities'),
+		key: 'opportunities',
+		title: 'Opportunities',
+		routeUrl: 'opportunities',
+	},
+	staticlist: {
+		url: createPath('/staticlists'),
+		key: 'staticlists',
+		title: 'Staticlists',
+		routeUrl: 'staticlists',
+	},
+	account: {
+		url: createPath('/accounts'),
+		key: 'accounts',
+		title: 'Accounts',
+		routeUrl: 'accounts',
+	},
+	task: {
+		url: createPath('/tasks'),
+		key: 'tasks',
+		title: 'Tasks',
+		routeUrl: 'tasks',
+	},
+	insight: {
+		url: createPath('/insights'),
+		key: 'insights',
+		title: 'Insights',
+		routeUrl: 'insights',
+	},
+};
+
+export { ENTITY, WEB_PATH, META, CORE_ENTITY };

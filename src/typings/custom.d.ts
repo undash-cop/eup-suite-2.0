@@ -26,6 +26,52 @@ declare interface User {
 	enabled?: boolean;
 }
 
+declare namespace ManageFieldsNS {
+	interface IFormData {
+		displayname: string;
+		description?: string;
+		widgetType: string;
+		values?: string[];
+		default?: string | string[];
+		isRequired: boolean;
+		datatype: string;
+		listtype?: string;
+	}
+	interface EntityDefinition {
+		id: string;
+		entityname: string;
+		field: string;
+		issystem: boolean;
+		displayname: string;
+		default?: string | string[];
+		datatype: string;
+		isrequired: boolean;
+		widgettype: string;
+		listtype?: string;
+		values?: string[];
+		enabled: boolean;
+		isNew?: boolean;
+		sortindex?: number;
+		readonly?: boolean;
+	}
+	interface IEntity {
+		defaultname: string;
+		displayname: string;
+		key: string;
+	}
+	interface IEntityFormData {
+		entityName: string;
+	}
+	interface IActivity {
+		key: string;
+		name: string;
+		countasinteraction: boolean;
+		locked: boolean;
+	}
+	interface IActivityFormData {
+		name: string;
+	}
+}
 declare namespace AccountSetupNS {
 	interface IMemberFormData {
 		firstName: string;

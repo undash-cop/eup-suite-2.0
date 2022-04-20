@@ -13,6 +13,7 @@ import config from 'config/client.config';
 import { OrganizationApi } from 'client/api/Apis/organization-api';
 import { SettingsApi } from 'client/api/Apis/settings-api';
 import { UsersApi } from 'client/api/Apis/users-api';
+import { EntityDefinitionApi } from 'client/api/Apis/entity-definition-api';
 
 // import { AccountApi } from '@penknife/common/openapi/Apis/account-api';
 // import { ActivitiesApi } from '@penknife/common/openapi/Apis/activities-api';
@@ -24,7 +25,6 @@ import { UsersApi } from 'client/api/Apis/users-api';
 // import { CountryStatesApi } from '@penknife/common/openapi/Apis/country-states-api';
 // import { DocumentApi } from '@penknife/common/openapi/Apis/document-api';
 // import { ElasticSearchApi } from '@penknife/common/openapi/Apis/elastic-search-api';
-// import { EntityDefinitionApi } from '@penknife/common/openapi/Apis/entity-definition-api';
 // import { EntityGraphDefinitionApi } from '@penknife/common/openapi/Apis/entity-graph-definition-api';
 // import { JobOrderApi } from '@penknife/common/openapi/Apis/job-order-api';
 // import { JobSubmissionApi } from '@penknife/common/openapi/Apis/job-submission-api';
@@ -43,6 +43,7 @@ class AxiosClient {
 	OrganizationApi!: OrganizationApi;
 	SettingsApi!: SettingsApi;
 	UsersApi!: UsersApi;
+	EntityDefinitionApi!: EntityDefinitionApi;
 	// AccountApi!: AccountApi;
 	// AccountContactApi!: AccountContactApi;
 	// ActivitiesApi!: ActivitiesApi;
@@ -53,7 +54,6 @@ class AxiosClient {
 	// CountryStatesApi!: CountryStatesApi;
 	// DocumentApi!: DocumentApi;
 	// ElasticSearchApi!: ElasticSearchApi;
-	// EntityDefinitionApi!: EntityDefinitionApi;
 	// EntityGraphDefinitionApi!: EntityGraphDefinitionApi;
 	// JobOrderApi!: JobOrderApi;
 	// JobSubmissionApi!: JobSubmissionApi;
@@ -77,6 +77,7 @@ class AxiosClient {
 		this.OrganizationApi = new OrganizationApi(undefined, basePath, client);
 		this.SettingsApi = new SettingsApi(undefined, basePath, client);
 		this.UsersApi = new UsersApi(undefined, basePath, client);
+		this.EntityDefinitionApi = new EntityDefinitionApi(undefined, basePath, client);
 
 		// this.AccountApi = new AccountApi(undefined, basePath, client);
 		// this.AccountContactApi = new AccountContactApi(undefined, basePath, client);
@@ -88,7 +89,6 @@ class AxiosClient {
 		// this.CountryStatesApi = new CountryStatesApi(undefined, basePath, client);
 		// this.DocumentApi = new DocumentApi(undefined, basePath, client);
 		// this.ElasticSearchApi = new ElasticSearchApi(undefined, basePath, client);
-		// this.EntityDefinitionApi = new EntityDefinitionApi(undefined, basePath, client);
 		// this.EntityGraphDefinitionApi = new EntityGraphDefinitionApi(undefined, basePath, client);
 		// this.JobOrderApi = new JobOrderApi(undefined, basePath, client);
 		// this.JobSubmissionApi = new JobSubmissionApi(undefined, basePath, client);

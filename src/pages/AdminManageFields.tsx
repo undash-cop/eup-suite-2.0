@@ -6,7 +6,7 @@
 import React from 'react';
 import { PageHeader, Card } from 'antd';
 
-import ManageFieldsComponent from 'app-ui/components/Admin/ManageFields/ManageFields';
+import ManageFieldsComponent from 'app-ui/components/Admin/ManageFields/ManageFieldCard';
 /**
  * Administration ManageFields component
  */
