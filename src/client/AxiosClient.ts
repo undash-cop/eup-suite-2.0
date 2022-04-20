@@ -12,6 +12,7 @@ import config from 'config/client.config';
 
 import { OrganizationApi } from 'client/api/Apis/organization-api';
 import { SettingsApi } from 'client/api/Apis/settings-api';
+import { UsersApi } from 'client/api/Apis/users-api';
 
 // import { AccountApi } from '@penknife/common/openapi/Apis/account-api';
 // import { ActivitiesApi } from '@penknife/common/openapi/Apis/activities-api';
@@ -41,6 +42,7 @@ class AxiosClient {
 	keycloak!: KeycloakInstance;
 	OrganizationApi!: OrganizationApi;
 	SettingsApi!: SettingsApi;
+	UsersApi!: UsersApi;
 	// AccountApi!: AccountApi;
 	// AccountContactApi!: AccountContactApi;
 	// ActivitiesApi!: ActivitiesApi;
@@ -74,6 +76,7 @@ class AxiosClient {
 		client.interceptors.response.use(this.responseInterceptor, this.rejectInterceptor);
 		this.OrganizationApi = new OrganizationApi(undefined, basePath, client);
 		this.SettingsApi = new SettingsApi(undefined, basePath, client);
+		this.UsersApi = new UsersApi(undefined, basePath, client);
 
 		// this.AccountApi = new AccountApi(undefined, basePath, client);
 		// this.AccountContactApi = new AccountContactApi(undefined, basePath, client);

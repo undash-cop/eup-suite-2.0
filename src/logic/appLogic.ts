@@ -5,7 +5,7 @@ import { DEFAULT_LANDING_PAGE, MENU_CONFIG } from 'config/menuconfig';
 import AppEvents, { Events } from 'utils/AppEvents';
 import authHelper from 'utils/AuthHelper';
 import { DEFAULT_REALM_ROLES, ENTITY_ACTIONS, SCREEN_ROLES_LIST, APP_ADMIN_ROLE } from 'app-ui/config/rolesConfig';
-import { DEFAULT_APP_NAME, eup_PRIMARY_COLOR } from 'app-ui/utils/constants';
+import { DEFAULT_APP_NAME, EUP_PRIMARY_COLOR } from 'app-ui/utils/constants';
 
 const { Document } = ENTITY_ACTIONS;
 
@@ -26,7 +26,7 @@ const appLogic = kea<AppLogicType>({
 		launchedFromEpic: false,
 		brandName: '',
 		logo: '',
-		primaryColor: eup_PRIMARY_COLOR,
+		primaryColor: EUP_PRIMARY_COLOR,
 		settings: {},
 		shouldEnableMatomo: false,
 	},
@@ -56,7 +56,7 @@ const appLogic = kea<AppLogicType>({
 				const brandName = `${
 					_.upperFirst(_.get(response, 'client_brand_name', DEFAULT_APP_NAME)) || DEFAULT_APP_NAME
 				} Dashboard`;
-				const primaryColor = _.get(response, 'primary_color', eup_PRIMARY_COLOR);
+				const primaryColor = _.get(response, 'primary_color', EUP_PRIMARY_COLOR);
 				actions.setPrimaryColor(primaryColor);
 				actions.setBrandName(brandName);
 				const ignoreabeleDomains = _.get(response, ['ignored_domains_for_reporting'], []);

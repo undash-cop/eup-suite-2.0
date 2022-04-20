@@ -5,6 +5,8 @@
 
 import _ from 'lodash';
 
+import { createPath } from 'app-ui/utils/url';
+
 /**
  * TIMEZONE
  *
@@ -14,12 +16,12 @@ import _ from 'lodash';
 const TIMEZONE = 'America/Los_Angeles';
 
 /**
- * eup_PRIMARY_COLOR
+ * EUP_PRIMARY_COLOR
  *
  * @type {string}
  * @exports
  */
-const eup_PRIMARY_COLOR = '#1d7bb9';
+const EUP_PRIMARY_COLOR = '#1d7bb9';
 
 /**
  * ANTD_ICON_BTN_CLASS
@@ -201,7 +203,7 @@ const datePicker = 'Date picker';
 const CUSTOM_FIELD_INPUT_TYPES = [singleSelection, multiSelection, textbox, datePicker];
 
 export {
-	eup_PRIMARY_COLOR,
+	EUP_PRIMARY_COLOR,
 	ANTD_ICON_BTN_CLASS,
 	TIMEZONE,
 	MEDIA_TYPES,
@@ -251,3 +253,56 @@ export { DATE_FORMATS, TIME_FORMATS, NO_OF_EMPLOYEES };
 export const DEFAULT_SERVER_URL = 'https://fast-eup-server.herokuapp.com';
 
 export const ROLES = {};
+
+export const SETTINGS_PATH = {
+	root: {
+		url: createPath('/settings/*'),
+		routeUrl: undefined,
+		key: '*',
+	},
+	entity: {
+		url: createPath('/settings/entity'),
+		routeUrl: 'entity',
+		key: 'entity',
+	},
+	manageField: {
+		url: createPath('/settings/manage-field'),
+		routeUrl: 'manage-field',
+		key: 'manage-field',
+	},
+	manageActivity: {
+		url: createPath('/settings/manage-activity'),
+		routeUrl: 'manage-activity',
+		key: 'manage-activity',
+	},
+	meetings: {
+		url: createPath('/settings/meetings'),
+		routeUrl: 'meetings',
+		key: 'meetings',
+	},
+	edit_team: {
+		key: 'teams-&-users',
+		url: createPath('/settings/teams-&-users/:teamName'),
+		routeUrl: 'teams-&-users/:teamName',
+	},
+	profile: {
+		url: createPath('/settings/profile'),
+		routeUrl: 'profile',
+		key: 'profile',
+	},
+	managePipeline: {
+		url: createPath('/settings/manage-pipeline'),
+		routeUrl: 'manage-pipeline',
+		key: 'manage-pipeline',
+	},
+	accountDetails: {
+		url: createPath('/settings/account-details'),
+		routeUrl: 'account-details',
+		key: 'account-details',
+	},
+	teamsAndUsers: {
+		url: createPath('/settings/teams-&-users'),
+		routeUrl: 'teams-&-users',
+		key: 'teams-&-users',
+	},
+};

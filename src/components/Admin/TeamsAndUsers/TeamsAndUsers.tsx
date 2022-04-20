@@ -4,16 +4,32 @@
  */
 
 import React from 'react';
-import { Space } from 'antd';
+import { Card, Typography, Tabs } from 'antd';
 
-class TeamsAndUsers extends React.Component<any, any> {
-	constructor(props: any) {
-		super(props);
-	}
+import ManageTeams from './ManageTeams';
+import Users from './Users';
 
-	render() {
-		return <Space direction='vertical'></Space>;
-	}
-}
+const TeamsAndUsers: React.FC = () => {
+	return (
+		<Card
+			title={
+				<>
+					<Typography.Title level={4}>Manage Teams & Add Users</Typography.Title>
+					<Typography.Text>Create teams, define permissions & add members to teams </Typography.Text>
+				</>
+			}
+			bordered={false}
+		>
+			<Tabs defaultActiveKey={'all-users'}>
+				<Tabs.TabPane tab={'All Users'} key={'all-users'}>
+					<Users />
+				</Tabs.TabPane>
+				<Tabs.TabPane tab={'Teams'} key={'teams'}>
+					<ManageTeams />
+				</Tabs.TabPane>
+			</Tabs>
+		</Card>
+	);
+};
 
 export default TeamsAndUsers;
