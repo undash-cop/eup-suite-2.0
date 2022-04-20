@@ -16,6 +16,7 @@ import appLogic from 'logics/appLogic';
 import { KeycloakProvider } from 'lib/react-keycloak';
 import { client } from 'app-ui/utils/AuthHelper';
 import { detachedAppLoader } from 'app-ui/utils/common';
+import api from 'client/index';
 
 const SecureApp: React.FC = () => {
 	const { syncAppData } = useActions(appLogic);
@@ -34,17 +35,20 @@ const SecureApp: React.FC = () => {
 		const basePath = _.get(window, 'basePath', '').slice(0, -1);
 		syncAppData(user, false, basePath);
 		detachedAppLoader();
+		api.init(keycloak);
 	};
 
 	return (
 		<KeycloakProvider client={client} autoInit={true} onSuccess={handleAuthSuccess}>
-			<Layout hasSider={hasManageAccess}>
-				<Header />
-				<Layout.Content>
-					{hasManageAccess && <NavigationBar location={location} />}
-					<ContentArea searchOnly={!hasManageAccess} />
-				</Layout.Content>
-			</Layout>
+			<React.Suspense fallback={<h1>Taking longer than expected</h1>}>
+				<Layout hasSider={hasManageAccess}>
+					<Header />
+					<Layout.Content>
+						{hasManageAccess && <NavigationBar location={location} />}
+						<ContentArea searchOnly={!hasManageAccess} />
+					</Layout.Content>
+				</Layout>
+			</React.Suspense>
 		</KeycloakProvider>
 	);
 };

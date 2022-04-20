@@ -1,6 +1,6 @@
 /**
  * @author Suman KN <sumankn@undash-cop.com>
- * @description Entry point to Jeeves
+ * @description Entry point to EUP Suite
  */
 
 import React from 'react';

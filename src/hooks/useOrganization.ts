@@ -1,12 +1,12 @@
 import { useQuery, UseQueryResult } from 'react-query';
-
 import client from 'app-ui/client/index';
+import moment from 'moment';
 const CACHE_KEY_ORGANIZATION = 'query-organization';
 
 const useOrganization = (): UseQueryResult<Organization> => {
 	return useQuery([CACHE_KEY_ORGANIZATION], async () => {
-		console.log(client.OrganizationApi);
 		const { data } = await client.OrganizationApi.getOrganization();
+		data.dateadded = moment(data.dateadded).format('DD MMM, YYYY');
 		return data;
 	});
 };

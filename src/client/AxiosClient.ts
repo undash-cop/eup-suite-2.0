@@ -144,7 +144,7 @@ class AxiosClient {
 					log.error('[AxiosInterceptor] Bad Request');
 					break;
 				case 401:
-					log.error('[AxiosInterceptor] UnAuthrized');
+					log.error('[AxiosInterceptor] UnAuthorized');
 					void this.keycloak.logout();
 					break;
 				case 403:

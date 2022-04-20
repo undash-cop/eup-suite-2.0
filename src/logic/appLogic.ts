@@ -2,7 +2,6 @@ import { kea, MakeLogicType } from 'kea';
 import _ from 'lodash';
 import { findAccess, get } from 'utils/logicUtils';
 import { DEFAULT_LANDING_PAGE, MENU_CONFIG } from 'config/menuconfig';
-// import SearchLogic from './SearchLogic';
 import AppEvents, { Events } from 'utils/AppEvents';
 import authHelper from 'utils/AuthHelper';
 import { DEFAULT_REALM_ROLES, ENTITY_ACTIONS, SCREEN_ROLES_LIST, APP_ADMIN_ROLE } from 'app-ui/config/rolesConfig';

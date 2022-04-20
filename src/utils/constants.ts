@@ -244,6 +244,10 @@ const NO_OF_EMPLOYEES = [
 	'10,000+ employees',
 ];
 
+export const ORG_STATUS = ['Active', 'Archive', 'Closed', 'Pre-registration'];
+
 export { DATE_FORMATS, TIME_FORMATS, NO_OF_EMPLOYEES };
 
 export const DEFAULT_SERVER_URL = 'https://fast-eup-server.herokuapp.com';
+
+export const ROLES = {};
