@@ -70,7 +70,7 @@ export const SCREEN_ROLES_CONFIG = {
 	eCommerceCustomers: { label: 'Customers', role: 'view-e-commerce-customers' },
 	eCommerceOrders: { label: 'Orders', role: 'view-e-commerce-orders' },
 	eCommerceInventory: { label: 'Inventory', role: 'view-e-commerce-inventory' },
-	eCommerceBanners: { label: 'Product Banners', role: 'view-e-commerce-product-banners' },
+	eCommerceSellers: { label: 'Sellers', role: 'view-e-commerce-sellers' },
 	helpCenter: { label: 'Help Center', role: 'view-help-center' },
 	helpCenterFAQs: { label: 'FAQ Bots', role: 'view-help-center-faq-bots' },
 	helpCenterCallCenter: { label: 'Call Center', role: 'view-help-center-call-center' },

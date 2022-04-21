@@ -18,7 +18,10 @@ import { useKeycloak } from 'app-ui/lib/react-keycloak';
 const Header = () => {
 	const { keycloak } = useKeycloak();
 	const [imgSrc, updateSrc] = useState(window.LOGO);
-	const { brandName, userDetails } = useValues(appLogic);
+	const { brandName, userDetails, realmRoles } = useValues(appLogic);
+	const isAdmin = _.includes(realmRoles, 'view-admin');
+	const canUseSettings = _.includes(realmRoles, 'view-settings');
+
 	const menu = (
 		<Menu>
 			<Menu.Item key={1} icon={<UserOutlined />}>
@@ -27,23 +30,29 @@ const Header = () => {
 					<div>({userDetails.email})</div>
 				</Link>
 			</Menu.Item>
-			<Menu.Divider />
-			<Menu.Item key={2} icon={<BankOutlined />}>
-				<Link to={'/admin/organization'} key={21}>
-					Organization Profile
-				</Link>
-			</Menu.Item>
-			<Menu.Item key={3} icon={<WalletOutlined />}>
-				<Link to={'/admin/subscriptions'} key={31}>
-					Billing Information
-				</Link>
-			</Menu.Item>
-			<Menu.Divider />
-			<Menu.Item key={4} icon={<SettingOutlined />}>
-				<Link to={'/settings'} key={41}>
-					Settings
-				</Link>
-			</Menu.Item>
+			{isAdmin && <Menu.Divider />}
+			{isAdmin && (
+				<Menu.Item key={2} icon={<BankOutlined />}>
+					<Link to={'/admin/organization'} key={21}>
+						Organization Profile
+					</Link>
+				</Menu.Item>
+			)}
+			{isAdmin && (
+				<Menu.Item key={3} icon={<WalletOutlined />}>
+					<Link to={'/admin/subscriptions'} key={31}>
+						Billing Information
+					</Link>
+				</Menu.Item>
+			)}
+			{canUseSettings && <Menu.Divider />}
+			{canUseSettings && (
+				<Menu.Item key={4} icon={<SettingOutlined />}>
+					<Link to={'/settings'} key={41}>
+						Settings
+					</Link>
+				</Menu.Item>
+			)}
 			<Menu.Divider />
 			<Menu.Item key={5} icon={<LogoutOutlined />} onClick={() => keycloak?.logout()}>
 				Logout

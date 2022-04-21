@@ -1,12 +1,12 @@
 /**
  * @author Suman KN <sumankn@undash-cop.com>
- * @description  renders the E-Commerce Banners component
+ * @description  renders the E-Commerce Sellers component
  */
 
 import React from 'react';
 import { Space } from 'antd';
 
-class Banners extends React.Component<any, any> {
+class Sellers extends React.Component<any, any> {
 	constructor(props: any) {
 		super(props);
 	}
@@ -16,4 +16,4 @@ class Banners extends React.Component<any, any> {
 	}
 }
 
-export default Banners;
+export default Sellers;

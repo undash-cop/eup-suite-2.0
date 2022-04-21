@@ -6,7 +6,7 @@
 import React, { useEffect } from 'react';
 import _ from 'lodash';
 import moment from 'moment-timezone';
-import { Form, Card, Input, Select, Button, Upload, Modal, Typography, Row, Col } from 'antd';
+import { Skeleton, Form, Card, Input, Select, Button, Upload, Modal, Typography, Row, Col } from 'antd';
 import { PlusOutlined, CheckCircleOutlined } from '@ant-design/icons';
 
 import QueryBoundary from 'components/QueryBoundary/QueryBoundary';
@@ -61,6 +61,11 @@ const OrganizationDetails: React.FC = () => {
 			<div style={{ marginTop: 8 }}>Upload</div>
 		</div>
 	);
+
+	if (_.isEmpty(data)) {
+		return <Skeleton />;
+	}
+
 	return (
 		<QueryBoundary {...organizationResult}>
 			<Card
