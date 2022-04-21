@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { PageHeader, Card } from 'antd';
+import { PageHeader } from 'antd';
 
 import UserProfileComponent from 'app-ui/components/UserProfile/UserProfile';
 /**
@@ -13,9 +13,7 @@ import UserProfileComponent from 'app-ui/components/UserProfile/UserProfile';
 const UserProfile = () => {
 	return (
 		<PageHeader title='User Profile'>
-			<Card style={{ alignItems: 'center' }}>
-				<UserProfileComponent />
-			</Card>
+			<UserProfileComponent />
 		</PageHeader>
 	);
 };
