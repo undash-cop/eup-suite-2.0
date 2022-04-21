@@ -22,17 +22,21 @@ const Header = () => {
 	const menu = (
 		<Menu>
 			<Menu.Item key={1} icon={<UserOutlined />}>
-				<Link to={'/profile'} key={41}>
+				<Link to={'/profile'} key={11}>
 					<div>{userDetails.name}</div>
 					<div>({userDetails.email})</div>
 				</Link>
 			</Menu.Item>
 			<Menu.Divider />
 			<Menu.Item key={2} icon={<BankOutlined />}>
-				Organization Profile
+				<Link to={'/admin/organization'} key={21}>
+					Organization Profile
+				</Link>
 			</Menu.Item>
 			<Menu.Item key={3} icon={<WalletOutlined />}>
-				Billing Information
+				<Link to={'/admin/subscriptions'} key={31}>
+					Billing Information
+				</Link>
 			</Menu.Item>
 			<Menu.Divider />
 			<Menu.Item key={4} icon={<SettingOutlined />}>

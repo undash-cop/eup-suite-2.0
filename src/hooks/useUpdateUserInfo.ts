@@ -5,7 +5,7 @@ import api from 'client/index';
 
 interface IVariables {
 	id: number;
-	payload: Users;
+	payload: Partial<Users>;
 }
 
 const useUpdateUserInfo = (): UseMutationResult<unknown, unknown, IVariables, unknown> => {

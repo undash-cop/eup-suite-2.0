@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { Calendar, Space, Alert, Row, Col, List, Avatar, Typography, Card, Select, Radio, Tag } from 'antd';
+import { Calendar, Space, Alert, Row, Col, List, Avatar, Typography, Card, Select, Radio, Tag, Button } from 'antd';
 import moment from 'moment';
 import _ from 'lodash';
 
@@ -29,6 +29,18 @@ const data = [
 	},
 	{
 		title: 'Ant Design Title 4',
+	},
+	{
+		title: 'Ant Design Title 5',
+	},
+	{
+		title: 'Ant Design Title 6',
+	},
+	{
+		title: 'Ant Design Title 7',
+	},
+	{
+		title: 'Ant Design Title 8',
 	},
 ];
 class TaskAndEvents extends React.Component<unknown, any> {
@@ -110,19 +122,6 @@ class TaskAndEvents extends React.Component<unknown, any> {
 												<Col>
 													<Select
 														dropdownMatchSelectWidth={false}
-														value={String(month)}
-														onChange={(selectedMonth) => {
-															const newValue = value.clone();
-															newValue.month(parseInt(selectedMonth, 10));
-															onChange(newValue);
-														}}
-													>
-														{monthOptions}
-													</Select>
-												</Col>
-												<Col>
-													<Select
-														dropdownMatchSelectWidth={false}
 														className='my-year-select'
 														onChange={(newYear) => {
 															const now = value.clone().year(parseInt(newYear));
@@ -133,6 +132,22 @@ class TaskAndEvents extends React.Component<unknown, any> {
 														{options}
 													</Select>
 												</Col>
+												{type === 'month' && (
+													<Col>
+														<Select
+															dropdownMatchSelectWidth={false}
+															value={String(month)}
+															onChange={(selectedMonth) => {
+																const newValue = value.clone();
+																newValue.month(parseInt(selectedMonth, 10));
+																onChange(newValue);
+															}}
+														>
+															{monthOptions}
+														</Select>
+													</Col>
+												)}
+
 												<Col>
 													<Radio.Group
 														onChange={(e) => onTypeChange(e.target.value)}
@@ -144,8 +159,8 @@ class TaskAndEvents extends React.Component<unknown, any> {
 												</Col>
 											</Row>
 										</Space>
-										<Row style={{ justifyContent: 'end', margin: '2% 0' }}>
-											<Col>
+										<Row style={{ margin: '2% 0' }}>
+											<Col span={16}>
 												<span style={{ marginRight: 8 }}>Calendars:</span>
 												{tagsData.map((tag) => (
 													<CheckableTag
@@ -162,6 +177,9 @@ class TaskAndEvents extends React.Component<unknown, any> {
 													</CheckableTag>
 												))}
 											</Col>
+											<Col span={8} style={{ textAlign: 'end' }}>
+												<Button size={'small'}>Add New Task</Button>
+											</Col>
 										</Row>
 									</div>
 								);
@@ -172,13 +190,13 @@ class TaskAndEvents extends React.Component<unknown, any> {
 						<Card
 							title={<Typography.Title level={4}>Todays Tasks:</Typography.Title>}
 							size={'small'}
-							style={{ height: '50%', maxHeight: '50%' }}
+							style={{ height: '50vh', maxHeight: '50vh' }}
 						>
 							<List
 								itemLayout='horizontal'
 								dataSource={data}
 								size={'small'}
-								style={{ overflow: 'overlay', height: '50%', display: 'block', maxHeight: '350px' }}
+								style={{ overflow: 'overlay', height: '40vh', display: 'block', maxHeight: '40vh' }}
 								renderItem={(item) => (
 									<List.Item>
 										<List.Item.Meta
@@ -198,13 +216,13 @@ class TaskAndEvents extends React.Component<unknown, any> {
 						<Card
 							title={<Typography.Title level={4}>Upcoming Events:</Typography.Title>}
 							size={'small'}
-							style={{ height: '50%', maxHeight: '50%', marginTop: '10px' }}
+							style={{ height: '50vh', maxHeight: '50vh', marginTop: '10px' }}
 						>
 							<List
 								itemLayout='horizontal'
 								dataSource={data}
 								size={'small'}
-								style={{ overflow: 'overlay', height: '50%', display: 'block', maxHeight: '350px' }}
+								style={{ overflow: 'overlay', height: '40vh', display: 'block', maxHeight: '40vh' }}
 								renderItem={(item) => (
 									<List.Item>
 										<List.Item.Meta
