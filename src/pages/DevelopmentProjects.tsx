@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { PageHeader, Card } from 'antd';
+import { PageHeader } from 'antd';
 
 import ProjectsComponent from 'app-ui/components/Development/Projects/Projects';
 /**
@@ -13,9 +13,7 @@ import ProjectsComponent from 'app-ui/components/Development/Projects/Projects';
 const DevelopmentProjects = () => {
 	return (
 		<PageHeader title='Projects'>
-			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
-				<ProjectsComponent />
-			</Card>
+			<ProjectsComponent />
 		</PageHeader>
 	);
 };
