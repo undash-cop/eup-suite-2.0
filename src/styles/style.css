@@ -39,6 +39,10 @@ span.menu-wrapper {
 	align-items: center;
 }
 
+.company-popover {
+	width: 20vw;
+}
+
 .spaceWrapper {
 	margin-top: 20px !important;
 }

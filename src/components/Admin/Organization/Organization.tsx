@@ -54,6 +54,7 @@ const OrganizationDetails: React.FC = () => {
 				</p>
 			),
 			onOk: async () => {
+				values.logo = logo;
 				return await updateOrganization.mutateAsync({
 					id: data?.id,
 					values,

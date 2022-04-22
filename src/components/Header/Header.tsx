@@ -5,13 +5,14 @@
 
 import React, { useState } from 'react';
 import { useValues } from 'kea';
-import { Avatar, Layout, Dropdown, Menu } from 'antd';
+import { Avatar, Layout, Dropdown, Menu, Popover, Descriptions } from 'antd';
 import { BankOutlined, LogoutOutlined, SettingOutlined, UserOutlined, WalletOutlined } from '@ant-design/icons';
 import _ from 'lodash';
 import Link from 'components/CustomLink';
 import appLogic from 'logics/appLogic';
 import { useKeycloak } from 'app-ui/lib/react-keycloak';
 
+import useOrganization from 'hooks/useOrganization';
 /**
  * functional component for Header
  */
@@ -21,6 +22,7 @@ const Header = () => {
 	const { brandName, userDetails, realmRoles } = useValues(appLogic);
 	const isAdmin = _.includes(realmRoles, 'view-admin');
 	const canUseSettings = _.includes(realmRoles, 'view-settings');
+	const { data } = useOrganization();
 
 	const menu = (
 		<Menu>
@@ -60,6 +62,16 @@ const Header = () => {
 		</Menu>
 	);
 
+	const companyContent = () => {
+		return (
+			<Descriptions className='company-popover' column={1}>
+				<Descriptions.Item label='TimeZone'> {data?.timezone}</Descriptions.Item>
+				<Descriptions.Item label='Main Phone'> {data?.mainphone}</Descriptions.Item>
+				{data?.companyaddress && <Descriptions.Item label='Address'> {data?.companyaddress}</Descriptions.Item>}
+			</Descriptions>
+		);
+	};
+
 	return (
 		<Layout.Header className='headerStyle' style={{ position: 'fixed', zIndex: 1, width: '100%' }}>
 			<div className={'imageWrapperStyle'}>
@@ -72,6 +84,14 @@ const Header = () => {
 						className='attachment-large size-large'
 					/>
 				</a>
+				<Popover
+					title={<span style={{ display: 'block', textAlign: 'center' }}>{data?.companyname} </span>}
+					content={companyContent}
+					placement='rightTop'
+					trigger={'click'}
+				>
+					<img height={60} src={data?.logo} className='attachment-large size-large' />
+				</Popover>
 			</div>
 			<div>
 				<Dropdown overlay={menu} trigger={['click']}>
