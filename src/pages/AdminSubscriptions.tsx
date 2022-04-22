@@ -13,7 +13,7 @@ import SubscriptionsComponent from 'app-ui/components/Admin/Subscriptions/Subscr
 const AdminSubscriptions = () => {
 	return (
 		<PageHeader title='Manage Subscriptions'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<SubscriptionsComponent />
 			</Card>
 		</PageHeader>

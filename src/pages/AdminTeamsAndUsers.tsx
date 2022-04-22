@@ -13,7 +13,7 @@ import TeamsAndUsersComponent from 'app-ui/components/Admin/TeamsAndUsers/TeamsA
 const AdminTeamsAndUsers = () => {
 	return (
 		<PageHeader title='Teams & Users'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<TeamsAndUsersComponent />
 			</Card>
 		</PageHeader>

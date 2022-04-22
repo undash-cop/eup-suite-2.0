@@ -13,7 +13,7 @@ import DNSRecordsComponent from 'app-ui/components/WebHosting/DNSRecords/DNSReco
 const WebHostingDNSRecords = () => {
 	return (
 		<PageHeader title='DNS Records'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<DNSRecordsComponent />
 			</Card>
 		</PageHeader>

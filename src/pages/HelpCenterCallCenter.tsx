@@ -13,7 +13,7 @@ import CallCenterComponent from 'app-ui/components/HelpCenter/CallCenter/CallCen
 const HelpCenterCallCenter = () => {
 	return (
 		<PageHeader title='Call Center'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<CallCenterComponent />
 			</Card>
 		</PageHeader>

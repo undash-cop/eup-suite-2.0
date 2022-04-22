@@ -13,7 +13,7 @@ import TransactionsComponent from 'app-ui/components/Accounts/Transactions/Trans
 const AccountsTransactions = () => {
 	return (
 		<PageHeader title='Transactions'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<TransactionsComponent />
 			</Card>
 		</PageHeader>

@@ -13,7 +13,7 @@ import ProjectsComponent from 'app-ui/components/Development/Projects/Projects';
 const DevelopmentProjects = () => {
 	return (
 		<PageHeader title='Projects'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<ProjectsComponent />
 			</Card>
 		</PageHeader>

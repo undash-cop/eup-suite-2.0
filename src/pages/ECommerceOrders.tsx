@@ -13,7 +13,7 @@ import OrdersComponent from 'app-ui/components/ECommerce/Orders/Orders';
 const ECommerceOrders = () => {
 	return (
 		<PageHeader title='Orders'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<OrdersComponent />
 			</Card>
 		</PageHeader>

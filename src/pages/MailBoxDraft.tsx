@@ -13,7 +13,7 @@ import DraftComponent from 'app-ui/components/MailBox/Draft/Draft';
 const MailBoxDraft = () => {
 	return (
 		<PageHeader title='Draft'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<DraftComponent />
 			</Card>
 		</PageHeader>

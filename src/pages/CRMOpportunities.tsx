@@ -13,7 +13,7 @@ import OpportunitiesComponent from 'app-ui/components/CRM/Opportunities/Opportun
 const CRMOpportunities = () => {
 	return (
 		<PageHeader title='Opportunities'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<OpportunitiesComponent />
 			</Card>
 		</PageHeader>

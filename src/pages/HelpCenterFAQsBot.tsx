@@ -13,7 +13,7 @@ import FAQsBotComponent from 'app-ui/components/HelpCenter/FAQsBots/FAQsBots';
 const HelpCenterFAQsBot = () => {
 	return (
 		<PageHeader title='FAQs Bots'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<FAQsBotComponent />
 			</Card>
 		</PageHeader>

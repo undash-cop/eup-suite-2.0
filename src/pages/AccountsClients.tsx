@@ -13,7 +13,7 @@ import ClientsComponent from 'app-ui/components/Accounts/Clients/Clients';
 const AccountsClients = () => {
 	return (
 		<PageHeader title='Clients'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<ClientsComponent />
 			</Card>
 		</PageHeader>

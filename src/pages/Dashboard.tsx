@@ -13,7 +13,7 @@ import DashboardComponent from 'app-ui/components/Dashboard/Dashboard';
 const Dashboard = () => {
 	return (
 		<PageHeader title='Dashboard'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<DashboardComponent />
 			</Card>
 		</PageHeader>

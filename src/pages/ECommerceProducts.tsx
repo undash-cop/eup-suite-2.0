@@ -13,7 +13,7 @@ import ProductsComponent from 'app-ui/components/ECommerce/Products/Products';
 const ECommerceProducts = () => {
 	return (
 		<PageHeader title='Products'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<ProductsComponent />
 			</Card>
 		</PageHeader>

@@ -13,7 +13,7 @@ import SurveysComponent from 'app-ui/components/HelpCenter/Surveys/Surveys';
 const HelpCenterSurveys = () => {
 	return (
 		<PageHeader title='Surveys & Feedbacks'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<SurveysComponent />
 			</Card>
 		</PageHeader>

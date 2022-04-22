@@ -88,9 +88,12 @@ const Header = () => {
 					title={<span style={{ display: 'block', textAlign: 'center' }}>{data?.companyname} </span>}
 					content={companyContent}
 					placement='rightTop'
-					trigger={'click'}
 				>
-					<img height={60} src={data?.logo} className='attachment-large size-large' />
+					{data?.logo ? (
+						<img height={60} src={data?.logo} className='attachment-large size-large' />
+					) : (
+						_.upperCase(data?.companyname)
+					)}
 				</Popover>
 			</div>
 			<div>

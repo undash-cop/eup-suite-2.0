@@ -13,7 +13,7 @@ import MailQueriesComponent from 'app-ui/components/HelpCenter/MailQueries/MailQ
 const HelpCenterMailQueries = () => {
 	return (
 		<PageHeader title='Mail Queries'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<MailQueriesComponent />
 			</Card>
 		</PageHeader>

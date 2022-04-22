@@ -13,7 +13,7 @@ import OrganizationComponent from 'app-ui/components/Admin/Organization/Organiza
 const AdminOrganization = () => {
 	return (
 		<PageHeader title='Organization Profile'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<OrganizationComponent />
 			</Card>
 		</PageHeader>

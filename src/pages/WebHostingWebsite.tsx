@@ -13,7 +13,7 @@ import WebsiteComponent from 'app-ui/components/WebHosting/Website/Website';
 const WebHostingWebsite = () => {
 	return (
 		<PageHeader title='Website Preview'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<WebsiteComponent />
 			</Card>
 		</PageHeader>

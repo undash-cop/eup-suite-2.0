@@ -13,7 +13,7 @@ import ContactsComponent from 'app-ui/components/CRM/Contacts/Contacts';
 const CRMContacts = () => {
 	return (
 		<PageHeader title='Contacts'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<ContactsComponent />
 			</Card>
 		</PageHeader>

@@ -13,7 +13,7 @@ import PaymentGatewayComponent from 'app-ui/components/Accounts/PaymentGateway/P
 const AccountsPaymentGateway = () => {
 	return (
 		<PageHeader title='Payment Gateway'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<PaymentGatewayComponent />
 			</Card>
 		</PageHeader>

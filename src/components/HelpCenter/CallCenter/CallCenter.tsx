@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { Space } from 'antd';
+import { Space, Empty } from 'antd';
 
 class CallCenter extends React.Component<any, any> {
 	constructor(props: any) {
@@ -12,7 +12,11 @@ class CallCenter extends React.Component<any, any> {
 	}
 
 	render() {
-		return <Space direction='vertical'></Space>;
+		return (
+			<Space direction='vertical'>
+				<Empty />
+			</Space>
+		);
 	}
 }
 

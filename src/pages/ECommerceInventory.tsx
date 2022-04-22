@@ -13,7 +13,7 @@ import InventoryComponent from 'app-ui/components/ECommerce/Inventory/Inventory'
 const ECommerceInventory = () => {
 	return (
 		<PageHeader title='Inventory Management'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<InventoryComponent />
 			</Card>
 		</PageHeader>

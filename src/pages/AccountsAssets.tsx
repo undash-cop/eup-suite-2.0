@@ -13,7 +13,7 @@ import AssetsComponent from 'app-ui/components/Accounts/Assets/Assets';
 const AccountsAssets = () => {
 	return (
 		<PageHeader title='Assets'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<AssetsComponent />
 			</Card>
 		</PageHeader>

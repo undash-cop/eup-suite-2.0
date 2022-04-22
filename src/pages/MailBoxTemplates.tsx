@@ -13,7 +13,7 @@ import TemplatesComponent from 'app-ui/components/MailBox/Templates/Templates';
 const MailBoxTemplates = () => {
 	return (
 		<PageHeader title='Templates'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<TemplatesComponent />
 			</Card>
 		</PageHeader>

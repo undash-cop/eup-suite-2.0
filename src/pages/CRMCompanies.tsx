@@ -13,7 +13,7 @@ import CompaniesComponent from 'app-ui/components/CRM/Companies/Companies';
 const CRMCompanies = () => {
 	return (
 		<PageHeader title='Companies'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<CompaniesComponent />
 			</Card>
 		</PageHeader>

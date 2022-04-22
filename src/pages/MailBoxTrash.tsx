@@ -13,7 +13,7 @@ import TrashComponent from 'app-ui/components/MailBox/Trash/Trash';
 const MailBoxTrash = () => {
 	return (
 		<PageHeader title='Trash'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<TrashComponent />
 			</Card>
 		</PageHeader>

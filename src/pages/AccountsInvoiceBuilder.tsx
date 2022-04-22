@@ -13,7 +13,7 @@ import InvoiceBuilderComponent from 'app-ui/components/Accounts/InvoiceBuilder/I
 const AccountsInvoiceBuilder = () => {
 	return (
 		<PageHeader title='Invoice Builder'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<InvoiceBuilderComponent />
 			</Card>
 		</PageHeader>

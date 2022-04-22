@@ -13,7 +13,7 @@ import SentComponent from 'app-ui/components/MailBox/Sent/Sent';
 const MailBoxSent = () => {
 	return (
 		<PageHeader title='Sent'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<SentComponent />
 			</Card>
 		</PageHeader>

@@ -13,7 +13,7 @@ import TestsAndBugsComponent from 'app-ui/components/Development/TestsAndBugs/Te
 const DevelopmentTestsAndBugs = () => {
 	return (
 		<PageHeader title='Tests And Bugs Report'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<TestsAndBugsComponent />
 			</Card>
 		</PageHeader>

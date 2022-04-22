@@ -13,7 +13,7 @@ import EmployeesComponent from 'app-ui/components/Accounts/Employees/Employees';
 const AccountsEmployees = () => {
 	return (
 		<PageHeader title='Employees Directory'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<EmployeesComponent />
 			</Card>
 		</PageHeader>

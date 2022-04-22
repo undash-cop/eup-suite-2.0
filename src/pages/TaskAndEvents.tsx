@@ -13,7 +13,7 @@ import TaskAndEventsComponent from 'app-ui/components/TaskAndEvents/TaskAndEvent
 const TaskAndEvents = () => {
 	return (
 		<PageHeader title='Tasks And Events'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<TaskAndEventsComponent />
 			</Card>
 		</PageHeader>

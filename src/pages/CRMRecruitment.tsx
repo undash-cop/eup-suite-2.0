@@ -13,7 +13,7 @@ import RecruitmentComponent from 'app-ui/components/CRM/Recruitment/Recruitment'
 const CRMRecruitment = () => {
 	return (
 		<PageHeader title='Recruitment'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<RecruitmentComponent />
 			</Card>
 		</PageHeader>

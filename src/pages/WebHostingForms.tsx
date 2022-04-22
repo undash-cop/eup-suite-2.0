@@ -13,7 +13,7 @@ import FormsComponent from 'app-ui/components/WebHosting/Forms/Forms';
 const WebHostingForms = () => {
 	return (
 		<PageHeader title='Forms & Response'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<FormsComponent />
 			</Card>
 		</PageHeader>

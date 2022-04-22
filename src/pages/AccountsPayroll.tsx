@@ -13,7 +13,7 @@ import PayrollComponent from 'app-ui/components/Accounts/Payroll/Payroll';
 const AccountsPayroll = () => {
 	return (
 		<PageHeader title='Payroll'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<PayrollComponent />
 			</Card>
 		</PageHeader>

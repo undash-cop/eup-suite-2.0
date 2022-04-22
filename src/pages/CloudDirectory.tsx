@@ -13,7 +13,7 @@ import CloudDirectoryComponent from 'app-ui/components/CloudDirectory/CloudDirec
 const CloudDirectory = () => {
 	return (
 		<PageHeader title='Cloud Directories'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<CloudDirectoryComponent />
 			</Card>
 		</PageHeader>

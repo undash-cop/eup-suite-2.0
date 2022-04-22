@@ -13,7 +13,7 @@ import ManageFieldsComponent from 'app-ui/components/Admin/ManageFields/ManageFi
 const AdminManageFields = () => {
 	return (
 		<PageHeader title='Manage Fields'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<ManageFieldsComponent />
 			</Card>
 		</PageHeader>

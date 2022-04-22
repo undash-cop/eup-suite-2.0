@@ -13,7 +13,7 @@ import InformationCenterComponent from 'app-ui/components/InformationCenter/Info
 const InformationCenter = () => {
 	return (
 		<PageHeader title='Information Center'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<InformationCenterComponent />
 			</Card>
 		</PageHeader>

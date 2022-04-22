@@ -13,7 +13,7 @@ import InboxComponent from 'app-ui/components/MailBox/Inbox/Inbox';
 const MailBoxInbox = () => {
 	return (
 		<PageHeader title='Inbox'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<InboxComponent />
 			</Card>
 		</PageHeader>

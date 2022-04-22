@@ -13,7 +13,7 @@ import SellersComponent from 'app-ui/components/ECommerce/Sellers/Sellers';
 const ECommerceSellers = () => {
 	return (
 		<PageHeader title='Sellers / Merchants'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<SellersComponent />
 			</Card>
 		</PageHeader>

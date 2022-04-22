@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { Space } from 'antd';
+import { Space, Empty } from 'antd';
 
 class DNSRecords extends React.Component<any, any> {
 	constructor(props: any) {
@@ -12,7 +12,11 @@ class DNSRecords extends React.Component<any, any> {
 	}
 
 	render() {
-		return <Space direction='vertical'></Space>;
+		return (
+			<Space direction='vertical'>
+				<Empty />
+			</Space>
+		);
 	}
 }
 

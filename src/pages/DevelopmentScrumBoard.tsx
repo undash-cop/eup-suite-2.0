@@ -13,7 +13,7 @@ import ScrumBoardComponent from 'app-ui/components/Development/ScrumBoard/ScrumB
 const DevelopmentScrumBoard = () => {
 	return (
 		<PageHeader title='Scrum Board'>
-			<Card style={{ alignItems: 'center' }}>
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
 				<ScrumBoardComponent />
 			</Card>
 		</PageHeader>
