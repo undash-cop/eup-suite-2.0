@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { PageHeader, Card } from 'antd';
+import { PageHeader } from 'antd';
 
 import CloudDirectoryComponent from 'app-ui/components/CloudDirectory/CloudDirectory';
 /**
@@ -13,9 +13,7 @@ import CloudDirectoryComponent from 'app-ui/components/CloudDirectory/CloudDirec
 const CloudDirectory = () => {
 	return (
 		<PageHeader title='Cloud Directories'>
-			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
-				<CloudDirectoryComponent />
-			</Card>
+			<CloudDirectoryComponent />
 		</PageHeader>
 	);
 };
