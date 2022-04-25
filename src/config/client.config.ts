@@ -7,7 +7,7 @@ import Environment from 'app-ui/utils/Environment';
 import { DEFAULT_SERVER_URL } from 'app-ui/utils/constants';
 
 export default {
-	baseURL: Environment.isLocalhost() ? DEFAULT_SERVER_URL : window.location.origin,
+	baseURL: Environment.isLocalhost() ? DEFAULT_SERVER_URL : DEFAULT_SERVER_URL,
 	headers: { 'Content-Type': 'application/json' },
 	withCredentials: true,
 };
