@@ -1,0 +1,9 @@
+[build]
+    command = "yarn run generate-integration-open-api && yarn run build"
+    publish = "/dist"
+    base = "/"
+
+[[redirects]]
+    from = "/*"
+    to = "/"
+    status = 200
