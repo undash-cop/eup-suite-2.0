@@ -1,13 +1,17 @@
 import { useQuery, UseQueryResult } from 'react-query';
 import client from 'app-ui/client/index';
 import moment from 'moment';
+import _ from 'lodash';
 const CACHE_KEY_ALL_USERS = 'query-users';
 
 const useUsers = (): UseQueryResult<Users[]> => {
 	return useQuery([CACHE_KEY_ALL_USERS], async () => {
 		const { data } = await client.UsersApi.getUsers();
-		data.dateadded = moment(data.dateadded).format('DD MMM, YYYY');
-		return data;
+		return _.map(data, (user) => {
+			user.dateadded = moment(user.dateadded).format('DD MMM, YYYY');
+			user.name = `${user.firstname} ${user.lastname ? user.lastname : ''}`;
+			return user;
+		});
 	});
 };
 

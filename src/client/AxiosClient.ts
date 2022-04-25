@@ -14,8 +14,8 @@ import { OrganizationApi } from 'client/api/Apis/organization-api';
 import { SettingsApi } from 'client/api/Apis/settings-api';
 import { UsersApi } from 'client/api/Apis/users-api';
 import { EntityDefinitionApi } from 'client/api/Apis/entity-definition-api';
+import { ProjectApi } from 'client/api/Apis/project-api';
 
-// import { AccountApi } from '@penknife/common/openapi/Apis/account-api';
 // import { ActivitiesApi } from '@penknife/common/openapi/Apis/activities-api';
 // import { OpportunityApi } from 'common/openapi/Apis/opportunity-api';
 // import { AppointmentSchedulerApi } from '@penknife/common/openapi/Apis/appointment-scheduler-api';
@@ -44,7 +44,7 @@ class AxiosClient {
 	SettingsApi!: SettingsApi;
 	UsersApi!: UsersApi;
 	EntityDefinitionApi!: EntityDefinitionApi;
-	// AccountApi!: AccountApi;
+	ProjectApi!: ProjectApi;
 	// AccountContactApi!: AccountContactApi;
 	// ActivitiesApi!: ActivitiesApi;
 	// AppointmentSchedulerApi!: AppointmentSchedulerApi;
@@ -78,8 +78,8 @@ class AxiosClient {
 		this.SettingsApi = new SettingsApi(undefined, basePath, client);
 		this.UsersApi = new UsersApi(undefined, basePath, client);
 		this.EntityDefinitionApi = new EntityDefinitionApi(undefined, basePath, client);
+		this.ProjectApi = new ProjectApi(undefined, basePath, client);
 
-		// this.AccountApi = new AccountApi(undefined, basePath, client);
 		// this.AccountContactApi = new AccountContactApi(undefined, basePath, client);
 		// this.ActivitiesApi = new ActivitiesApi(undefined, basePath, client);
 		// this.AppointmentSchedulerApi = new AppointmentSchedulerApi(undefined, basePath, client);

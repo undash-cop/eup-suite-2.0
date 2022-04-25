@@ -19,7 +19,7 @@ interface IProp {
 	teamName?: string;
 }
 
-const PenknifeUsers: React.FC<IProp> = ({ teamName }) => {
+const Users: React.FC<IProp> = ({ teamName }) => {
 	const queryClient = useQueryClient();
 	const [visible, setVisible] = useState(false);
 	const [record, setRecord] = useState<Users>();
@@ -166,7 +166,7 @@ const PenknifeUsers: React.FC<IProp> = ({ teamName }) => {
 		<QueryBoundary {...userResult}>
 			<Table
 				title={() => (
-					<div className='flex-end'>
+					<div style={{ display: 'flex', justifyContent: 'flex-end' }}>
 						<Button onClick={handleClick}>Add +</Button>
 					</div>
 				)}
@@ -190,4 +190,4 @@ const PenknifeUsers: React.FC<IProp> = ({ teamName }) => {
 	);
 };
 
-export default PenknifeUsers;
+export default Users;
