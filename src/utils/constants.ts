@@ -478,3 +478,14 @@ export const SCRUM_BOARD_COLUMNS = {
 		items: [],
 	},
 };
+
+export const SCRUM_TAGS = [
+	{ color: 'gold', name: 'Features' },
+	{ color: 'red', name: 'High' },
+	{ color: 'lime', name: 'Low' },
+	{ color: 'green', name: 'Enhancement' },
+	{ color: 'cyan', name: 'Design' },
+	{ color: 'orange', name: 'Bugs' },
+	{ color: 'lightgrey', name: 'Security Issues' },
+	{ color: 'lightblue', name: 'Implementation' },
+];
