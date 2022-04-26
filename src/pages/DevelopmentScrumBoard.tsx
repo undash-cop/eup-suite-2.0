@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { PageHeader, Card } from 'antd';
+import { PageHeader } from 'antd';
 
 import ScrumBoardComponent from 'app-ui/components/Development/ScrumBoard/ScrumBoard';
 /**
@@ -13,9 +13,7 @@ import ScrumBoardComponent from 'app-ui/components/Development/ScrumBoard/ScrumB
 const DevelopmentScrumBoard = () => {
 	return (
 		<PageHeader title='Scrum Board'>
-			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
-				<ScrumBoardComponent />
-			</Card>
+			<ScrumBoardComponent />
 		</PageHeader>
 	);
 };

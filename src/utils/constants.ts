@@ -260,7 +260,7 @@ export const ORG_STATUS = ['Active', 'Archive', 'Closed', 'Pre-registration'];
 
 export { DATE_FORMATS, TIME_FORMATS, NO_OF_EMPLOYEES };
 
-export const DEFAULT_SERVER_URL = 'https://fast-eup-server.herokuapp.com';
+export const DEFAULT_SERVER_URL = 'http://localhost:7000';
 
 export const ROLES = {};
 
@@ -459,3 +459,22 @@ const WEB_PATH = {
 export { ENTITY, WEB_PATH, META, CORE_ENTITY };
 
 export const GENDER_OPTIONS = ['Male', 'Female', 'Preferred Not To Say'];
+
+export const SCRUM_BOARD_COLUMNS = {
+	'1': {
+		name: 'Features',
+		items: [],
+	},
+	'2': {
+		name: 'TODO',
+		items: [],
+	},
+	'3': {
+		name: 'In Progress',
+		items: [],
+	},
+	'4': {
+		name: 'Done',
+		items: [],
+	},
+};

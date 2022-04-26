@@ -613,3 +613,11 @@ td.ant-descriptions-item-content {
 	padding-right: 10px !important;
 	padding-top: 10px !important;
 }
+
+.card-text-scrum-board {
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}

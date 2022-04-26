@@ -13,3 +13,9 @@ type TProjects = import('client/api/Models/projects').Projects;
 declare interface Projects extends TProjects {
 	id: number;
 }
+
+type TScrumBoard = import('client/api/Models/scrum-board').ScrumBoard;
+declare interface ScrumBoard extends TScrumBoard {
+	id?: number;
+	members?: any;
+}
