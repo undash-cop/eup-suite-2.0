@@ -11,13 +11,12 @@ const EditDocument: React.FC = () => {
 	const documentId = search.get('document_id');
 	const documentType = search.get('document_type');
 	const uploadParam = search.get('uploaded') == '1' ? true : false;
-	const url = search.get('url');
 
 	return (
 		<Page title={pageTitle}>
 			<Row gutter={16}>
 				<Col span={12}>
-					<PreviewDocument url={url} />
+					<PreviewDocument url={search.get('url')} />
 				</Col>
 				<Col span={12}>
 					<Card style={{ alignItems: 'center' }}>

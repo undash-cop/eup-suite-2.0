@@ -154,6 +154,7 @@ const DATE_TIME = 'MM/DD/YYYY HH:mm:ss';
  * ISO Date
  */
 const ISO_DATE_FORMAT = 'YYYY-MM-DD';
+const DATE_TIME_FORMAT = 'YYYY-MM-DDThh:mm';
 
 enum StatusEnum {
 	Unpublished = 'unpublished',
@@ -226,6 +227,7 @@ export {
 	DISPLAY_DATE,
 	YEAR_DATE_WITH_AM,
 	ISO_DATE_FORMAT,
+	DATE_TIME_FORMAT,
 	DATE_TIME,
 	StatusEnum,
 	GRID_FILTER_ICONS,
@@ -488,4 +490,16 @@ export const SCRUM_TAGS = [
 	{ color: 'orange', name: 'Bugs' },
 	{ color: 'lightgrey', name: 'Security Issues' },
 	{ color: 'lightblue', name: 'Implementation' },
+];
+
+export const TAGS_DATA = [
+	{ title: 'Holidays List', color: '#87d068', type: 'holiday' },
+	{ title: 'Upcoming Events', color: '#2db7f5', type: 'event' },
+	{ title: 'My Tasks', color: '#f50', type: 'task' },
+	{ title: 'Meetings', color: '#108ee9', type: 'meeting' },
+];
+
+export const TASKS_STATUS = [
+	{ label: 'Pending', value: 'pending' },
+	{ label: 'Done', value: 'done' },
 ];

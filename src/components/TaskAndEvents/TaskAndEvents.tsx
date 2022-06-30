@@ -3,82 +3,214 @@
  * @description  renders the Task And Events component
  */
 
-import React from 'react';
-import { Calendar, Space, Alert, Row, Col, List, Avatar, Typography, Card, Select, Radio, Tag, Button } from 'antd';
+import React, { useState } from 'react';
+import {
+	Empty,
+	Calendar,
+	Space,
+	Alert,
+	Row,
+	Col,
+	List,
+	Avatar,
+	Typography,
+	Card,
+	Select,
+	Tag,
+	Button,
+	Badge,
+	Segmented,
+	Modal,
+} from 'antd';
 import moment from 'moment';
 import _ from 'lodash';
+import { PushpinOutlined } from '@ant-design/icons';
+import { useQueryClient } from 'react-query';
+import { useForm } from 'antd/lib/form/Form';
+
+import QueryBoundary from 'app-ui/components/QueryBoundary/QueryBoundary';
+import { ISO_DATE_FORMAT, TAGS_DATA } from 'utils/constants';
+import TaskForm from './TaskForm';
+import useTasks, { CACHE_KEY_TASKS } from 'hooks/useTasks';
+import useAddTask from 'hooks/useAddTask';
+import useUpdateTask from 'hooks/useUpdateTask';
 
 const { CheckableTag } = Tag;
 
-const tagsData = [
-	{ title: 'Holidays List', color: '#87d068' },
-	{ title: 'Upcoming Events', color: '#2db7f5' },
-	{ title: 'My Tasks', color: '#f50' },
-	{ title: 'Meetings', color: '#108ee9' },
-];
+const TaskAndEvents: React.FC = () => {
+	const queryClient = useQueryClient();
+	const [value, setValue] = useState(moment());
+	const [form] = useForm();
+	const [visible, setVisible] = useState(false);
+	const [record, setRecord] = useState<Tasks>();
+	const [openRightNav, setRightNav] = useState(true);
+	const [selectedValue, setSelectedValue] = useState(moment());
+	const [selectedTags, setSelectedTags] = useState(_.map(TAGS_DATA, (tag) => tag.type));
 
-const data = [
-	{
-		title: 'Ant Design Title 1',
-	},
-	{
-		title: 'Ant Design Title 2',
-	},
-	{
-		title: 'Ant Design Title 3',
-	},
-	{
-		title: 'Ant Design Title 4',
-	},
-	{
-		title: 'Ant Design Title 5',
-	},
-	{
-		title: 'Ant Design Title 6',
-	},
-	{
-		title: 'Ant Design Title 7',
-	},
-	{
-		title: 'Ant Design Title 8',
-	},
-];
-class TaskAndEvents extends React.Component<unknown, any> {
-	constructor(props: unknown) {
-		super(props);
-		this.state = {
-			value: moment(),
-			selectedValue: moment(),
-			selectedTags: _.map(tagsData, (tag) => tag.title),
-		};
-	}
+	const taskResult = useTasks();
+	const addTask = useAddTask();
+	const updateTask = useUpdateTask();
+	const { data } = taskResult;
+	const tasks = _.filter(
+		data,
+		(d) => d.activitytype === 'task' && moment(d?.startdate).isSameOrAfter(moment(), 'date'),
+	);
+	const events = _.filter(
+		data,
+		(d) =>
+			moment(d?.startdate).isSameOrAfter(moment()) &&
+			(d.activitytype === 'event' || d.activitytype === 'holiday'),
+	);
 
-	onSelect = (value: Moment) => {
-		this.setState({
-			value,
-			selectedValue: value,
-		});
+	const onSelect = (value: Moment) => {
+		setValue(value);
+		setSelectedValue(value);
 	};
-	handleChange(tag: any, checked: any) {
-		const { selectedTags } = this.state;
-		const nextSelectedTags = checked ? [...selectedTags, tag] : selectedTags.filter((t: any) => t !== tag);
-		this.setState({ selectedTags: nextSelectedTags });
-	}
 
-	onPanelChange = (value: Moment) => {
-		this.setState({ value });
+	const handleRightNavChange = () => {
+		setRightNav(!openRightNav);
 	};
-	render() {
-		const { value, selectedValue, selectedTags } = this.state;
+
+	const handleChange = (tag: string, checked: boolean) => {
+		const nextSelectedTags = checked ? [...selectedTags, tag] : _.filter(selectedTags, (t: string) => t !== tag);
+		setSelectedTags(nextSelectedTags);
+	};
+
+	const onPanelChange = (value: Moment) => {
+		setValue(value);
+	};
+	const handleSubmit = (value: Tasks) => {
+		if (value?.range) {
+			value.startdate = value?.range?.[0];
+			value.enddate = value?.range?.[1];
+		}
+		if (!record) {
+			const payload = {
+				payload: _.omit(value, 'id'),
+			};
+			addTask.mutate(payload, {
+				onSuccess: () => {
+					void queryClient.invalidateQueries(CACHE_KEY_TASKS);
+					setVisible(false);
+					form.resetFields();
+				},
+			});
+		} else {
+			const payload = {
+				id: value.id,
+				payload: value,
+			};
+
+			updateTask.mutate(payload, {
+				onSuccess: () => {
+					setVisible(false);
+					void queryClient.invalidateQueries(CACHE_KEY_TASKS);
+					form.resetFields();
+				},
+			});
+		}
+	};
+
+	const handleEdit = (value: Tasks) => {
+		setRecord(value);
+		setVisible(true);
+	};
+
+	const handleCancel = () => {
+		setRecord(undefined);
+		setVisible(false);
+		form.resetFields();
+	};
+
+	const handleClick = () => {
+		setRecord(undefined);
+		setVisible(true);
+	};
+
+	const handleOk = () => {
+		form.submit();
+	};
+
+	const dateCellRender = (value: moment.Moment) => {
+		let listData = _.get(
+			_.groupBy(data, (d) => moment(d.startdate).format('YYYY-MM-DD')),
+			value.format(ISO_DATE_FORMAT),
+			[],
+		);
+		listData = _.filter(listData, (d) => _.includes(selectedTags, d.activitytype));
 
 		return (
+			<ul className='events'>
+				{_.map(listData, (item: Tasks) => (
+					<li key={item.title}>
+						<Button
+							size={'small'}
+							type={item.activitytype === 'holiday' ? 'default' : 'text'}
+							style={{
+								color: '#fff',
+								backgroundColor:
+									item.activitytype === 'holiday'
+										? _.get(
+												_.first(_.filter(TAGS_DATA, (d) => d.type === item.activitytype)),
+												'color',
+												'#fff',
+										  )
+										: '#fff',
+								fontSize: '10px',
+								marginBottom: '1px',
+								width: '100%',
+								padding: 0,
+								textAlign: 'left',
+							}}
+							onClick={() => handleEdit(item)}
+						>
+							{item.activitytype === 'holiday' ? (
+								<Typography.Text style={{ color: '#fff', paddingLeft: '10px' }}>
+									{item.title}
+								</Typography.Text>
+							) : (
+								<Badge
+									// type={'ghost'}
+									size={'small'}
+									color={_.get(
+										_.first(_.filter(TAGS_DATA, (d) => d.type === item.activitytype)),
+										'color',
+										'#fff',
+									)}
+									style={{
+										backgroundColor: '#fff',
+										width: '100%',
+									}}
+									text={item.title}
+								/>
+							)}
+						</Button>
+					</li>
+				))}
+			</ul>
+		);
+	};
+
+	if (_.isEmpty(taskResult)) {
+		return (
+			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
+				<Space direction='vertical'>
+					<Empty />
+				</Space>
+			</Card>
+		);
+	}
+
+	return (
+		<QueryBoundary {...taskResult}>
 			<Space direction='vertical'>
 				<Row gutter={16}>
-					<Col span={18}>
+					<Col span={openRightNav ? 18 : 24}>
 						<Calendar
 							value={value}
-							onSelect={this.onSelect}
-							onPanelChange={this.onPanelChange}
+							onSelect={onSelect}
+							onPanelChange={onPanelChange}
+							dateCellRender={dateCellRender}
 							headerRender={({ value, type, onChange, onTypeChange }) => {
 								const start = 0;
 								const end = 12;
@@ -113,11 +245,13 @@ class TaskAndEvents extends React.Component<unknown, any> {
 								return (
 									<div style={{ padding: 8 }}>
 										<Space style={{ justifyContent: 'space-between', width: '100%' }}>
-											<Alert
-												message={`Today: ${
-													selectedValue && selectedValue.format('YYYY-MM-DD')
-												}`}
-											/>
+											<Space>
+												<Alert
+													message={`Today: ${
+														selectedValue && selectedValue.format('YYYY-MM-DD')
+													}`}
+												/>
+											</Space>
 											<Row gutter={8}>
 												<Col>
 													<Select
@@ -147,28 +281,33 @@ class TaskAndEvents extends React.Component<unknown, any> {
 														</Select>
 													</Col>
 												)}
-
 												<Col>
-													<Radio.Group
-														onChange={(e) => onTypeChange(e.target.value)}
+													<Segmented
+														options={[
+															{ label: 'Month', value: 'month' },
+															{ label: 'Year', value: 'year' },
+														]}
 														value={type}
-													>
-														<Radio.Button value='month'>Month</Radio.Button>
-														<Radio.Button value='year'>Year</Radio.Button>
-													</Radio.Group>
+														onChange={(value: any) => onTypeChange(value)}
+													/>
+												</Col>
+												<Col>
+													<Button onClick={handleRightNavChange} icon={<PushpinOutlined />}>
+														{openRightNav ? 'Hide' : 'Show'} Today&apos;s Tasks
+													</Button>
 												</Col>
 											</Row>
 										</Space>
 										<Row style={{ margin: '2% 0' }}>
 											<Col span={16}>
 												<span style={{ marginRight: 8 }}>Calendars:</span>
-												{tagsData.map((tag) => (
+												{TAGS_DATA.map((tag) => (
 													<CheckableTag
-														key={tag.title}
-														checked={selectedTags.indexOf(tag.title) > -1}
-														onChange={(checked) => this.handleChange(tag.title, checked)}
+														key={tag.type}
+														checked={selectedTags.indexOf(tag.type) > -1}
+														onChange={(checked) => handleChange(tag.type, checked)}
 														style={{
-															backgroundColor: _.includes(selectedTags, tag.title)
+															backgroundColor: _.includes(selectedTags, tag.type)
 																? tag.color
 																: '#fff',
 														}}
@@ -178,7 +317,9 @@ class TaskAndEvents extends React.Component<unknown, any> {
 												))}
 											</Col>
 											<Col span={8} style={{ textAlign: 'end' }}>
-												<Button size={'small'}>Add New Task</Button>
+												<Button size={'small'} onClick={handleClick}>
+													Add New Task
+												</Button>
 											</Col>
 										</Row>
 									</div>
@@ -186,7 +327,7 @@ class TaskAndEvents extends React.Component<unknown, any> {
 							}}
 						/>
 					</Col>
-					<Col span={6}>
+					<Col span={openRightNav ? 6 : 0}>
 						<Card
 							title={<Typography.Title level={4}>Todays Tasks:</Typography.Title>}
 							size={'small'}
@@ -194,20 +335,43 @@ class TaskAndEvents extends React.Component<unknown, any> {
 						>
 							<List
 								itemLayout='horizontal'
-								dataSource={data}
+								dataSource={tasks}
 								size={'small'}
-								style={{ overflow: 'overlay', height: '40vh', display: 'block', maxHeight: '40vh' }}
+								style={{
+									overflow: 'overlay',
+									height: '40vh',
+									display: 'block',
+									maxHeight: '40vh',
+									textAlign: 'initial',
+								}}
 								renderItem={(item) => (
-									<List.Item>
+									<List.Item onClick={() => handleEdit(item)}>
 										<List.Item.Meta
 											style={{
 												whiteSpace: 'nowrap',
 												overflow: 'hidden',
 												textOverflow: 'ellipsis',
 											}}
-											avatar={<Avatar src='https://joeschmoe.io/api/v1/random' />}
-											title={<a href='https://ant.design'>{item.title}</a>}
-											description='Ant Design, a design language for background applications, is refined by Ant UED Team'
+											avatar={
+												<Avatar style={{ backgroundColor: '#f56a00' }}>
+													{_.upperCase(_.get(item, ['owner', 0], 'T'))}
+												</Avatar>
+											}
+											title={item.title}
+											description={
+												<div>
+													<span>{item.description}</span>
+													<p>
+														{item.startdate
+															? moment(_.get(item, ['startdate'])).format('hh:mm A')
+															: ''}{' '}
+														-{' '}
+														{item.startdate
+															? moment(_.get(item, ['enddate'])).format('hh:mm A')
+															: ''}
+													</p>
+												</div>
+											}
 										/>
 									</List.Item>
 								)}
@@ -220,9 +384,15 @@ class TaskAndEvents extends React.Component<unknown, any> {
 						>
 							<List
 								itemLayout='horizontal'
-								dataSource={data}
+								dataSource={events}
 								size={'small'}
-								style={{ overflow: 'overlay', height: '40vh', display: 'block', maxHeight: '40vh' }}
+								style={{
+									overflow: 'overlay',
+									height: '40vh',
+									display: 'block',
+									maxHeight: '40vh',
+									textAlign: 'initial',
+								}}
 								renderItem={(item) => (
 									<List.Item>
 										<List.Item.Meta
@@ -231,9 +401,13 @@ class TaskAndEvents extends React.Component<unknown, any> {
 												overflow: 'hidden',
 												textOverflow: 'ellipsis',
 											}}
-											avatar={<Avatar src='https://joeschmoe.io/api/v1/random' />}
-											title={<a href='https://ant.design'>{item.title}</a>}
-											description='Ant Design, a design language for background applications, is refined by Ant UED Team'
+											avatar={
+												<Avatar style={{ backgroundColor: '#87d068' }}>
+													{_.upperCase(_.get(item, ['owner', 0], 'T'))}
+												</Avatar>
+											}
+											title={item.title}
+											description={item.description}
 										/>
 									</List.Item>
 								)}
@@ -242,8 +416,18 @@ class TaskAndEvents extends React.Component<unknown, any> {
 					</Col>
 				</Row>
 			</Space>
-		);
-	}
-}
+			<Modal
+				visible={visible}
+				title={record ? 'Update Task' : 'Add New Task'}
+				okText={record ? 'Update Task' : 'Add Task'}
+				okButtonProps={{ loading: updateTask.isLoading || addTask.isLoading }}
+				onOk={handleOk}
+				onCancel={handleCancel}
+			>
+				<TaskForm form={form} record={record} onSubmit={handleSubmit} />
+			</Modal>
+		</QueryBoundary>
+	);
+};
 
 export default TaskAndEvents;

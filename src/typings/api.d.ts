@@ -19,3 +19,10 @@ declare interface ScrumBoard extends TScrumBoard {
 	id: number;
 	members?: any;
 }
+
+type TTasks = import('client/api/Models/task').Task;
+declare interface Tasks extends TTasks {
+	id: number;
+	attendees?: any;
+	range?: [moment, moment];
+}

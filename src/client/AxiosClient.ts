@@ -16,9 +16,9 @@ import { UsersApi } from 'client/api/Apis/users-api';
 import { EntityDefinitionApi } from 'client/api/Apis/entity-definition-api';
 import { ProjectApi } from 'client/api/Apis/project-api';
 import { ScrumBoardApi } from 'client/api/Apis/scrum-board-api';
+import { TaskApi } from 'client/api/Apis/task-api';
 
 // import { OpportunityApi } from 'common/openapi/Apis/opportunity-api';
-// import { AppointmentSchedulerApi } from '@penknife/common/openapi/Apis/appointment-scheduler-api';
 // import { AuditHistoryApi } from '@penknife/common/openapi/Apis/audit-history-api';
 // import { CandidateApi } from '@penknife/common/openapi/Apis/candidate-api';
 // import { ContactApi } from '@penknife/common/openapi/Apis/contact-api';
@@ -46,7 +46,7 @@ class AxiosClient {
 	EntityDefinitionApi!: EntityDefinitionApi;
 	ProjectApi!: ProjectApi;
 	ScrumBoardApi!: ScrumBoardApi;
-	// ActivitiesApi!: ActivitiesApi;
+	TaskApi!: TaskApi;
 	// AppointmentSchedulerApi!: AppointmentSchedulerApi;
 	// AuditHistoryApi!: AuditHistoryApi;
 	// CandidateApi!: CandidateApi;
@@ -80,8 +80,8 @@ class AxiosClient {
 		this.EntityDefinitionApi = new EntityDefinitionApi(undefined, basePath, client);
 		this.ProjectApi = new ProjectApi(undefined, basePath, client);
 		this.ScrumBoardApi = new ScrumBoardApi(undefined, basePath, client);
+		this.TaskApi = new TaskApi(undefined, basePath, client);
 
-		// this.ActivitiesApi = new ActivitiesApi(undefined, basePath, client);
 		// this.AppointmentSchedulerApi = new AppointmentSchedulerApi(undefined, basePath, client);
 		// this.AuditHistoryApi = new AuditHistoryApi(undefined, basePath, client);
 		// this.CandidateApi = new CandidateApi(undefined, basePath, client);
