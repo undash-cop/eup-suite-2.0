@@ -119,7 +119,7 @@
 		"@ant-design/compatible": "^1.0.8",
 		"@datapunt/matomo-tracker-react": "^0.5.1",
 		"antd": "^4.19.5",
-		"antd-img-crop": "4.2.0",
+		"antd-img-crop": "4.2.3",
 		"array-move": "^4.0.0",
 		"axios": "^0.26.1",
 		"bytes": "^3.1.0",
