@@ -125,7 +125,7 @@
 		"bytes": "^3.1.0",
 		"classnames": "^2.3.1",
 		"diff": "^5.0.0",
-		"fuse.js": "^6.5.3",
+		"fuse.js": "^6.6.2",
 		"history": "^5.0.0",
 		"html-to-text": "^7.0.0",
 		"jspdf": "^2.3.1",
