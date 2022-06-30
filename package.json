@@ -121,7 +121,7 @@
 		"antd": "^4.19.5",
 		"antd-img-crop": "4.2.0",
 		"array-move": "^4.0.0",
-		"axios": "^0.26.1",
+		"axios": "^0.27.2",
 		"bytes": "^3.1.0",
 		"classnames": "^2.3.1",
 		"diff": "^5.0.0",
