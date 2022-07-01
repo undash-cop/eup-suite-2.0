@@ -129,7 +129,7 @@
 		"history": "^5.0.0",
 		"html-to-text": "^7.0.0",
 		"jspdf": "^2.3.1",
-		"kea": "^2.3.5",
+		"kea": "^2.6.0",
 		"kea-localstorage": "^1.0.2",
 		"kea-waitfor": "^0.1.0",
 		"keycloak-js": "^17.0.0",
