@@ -131,7 +131,7 @@
 		"jspdf": "^2.3.1",
 		"kea": "^2.3.5",
 		"kea-localstorage": "^1.0.2",
-		"kea-waitfor": "^0.1.0",
+		"kea-waitfor": "^0.2.1",
 		"keycloak-js": "^17.0.0",
 		"lodash": "^4.17.15",
 		"loglevel": "^1.8.0",
