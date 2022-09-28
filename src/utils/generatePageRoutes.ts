@@ -15,9 +15,6 @@ const pageRoutes = () => {
 	const basePath = getBasePath();
 	return {
 		dashboard: `${basePath}${URL_CONFIG.dashboard}`,
-		search: `${basePath}${URL_CONFIG.search}`,
-		manageDocuments: `${basePath}${URL_CONFIG.manageDocuments}`,
-		addDocument: `${basePath}${URL_CONFIG.addDocument}`,
 		settings: `${basePath}${URL_CONFIG.settings}`,
 	};
 };

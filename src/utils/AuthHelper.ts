@@ -74,7 +74,7 @@ export const getTenantName = () => {
 export const getConfig = () => {
 	// const { env, domain } = getEnivironment(); // tech or com
 	// const baseURL = window.API_BASE_URL ? window.API_BASE_URL : `https://${tenant}.${domain}.${env}`;
-	const baseURL = 'http://localhost:8000'; //`https://${tenant}.${domain}.${env}`;
+	const baseURL = 'http://localhost:9000'; //`https://${tenant}.${domain}.${env}`;
 
 	let authClientId = 'app'; // TODO will be changing this to APP_NAME_CLIENT_ID
 	try {

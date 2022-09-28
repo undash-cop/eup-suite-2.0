@@ -3,11 +3,11 @@
  * @description KeycloakClient
  */
 
-import KeycloakJS, { KeycloakInstance, KeycloakInitOptions } from 'keycloak-js';
+import Keycloak, { KeycloakInstance, KeycloakInitOptions } from 'keycloak-js';
 import { set } from 'lodash';
 
 interface Config {
-	keycloak?: string | KeycloakJS.KeycloakConfig | undefined;
+	keycloak?: string | Keycloak.KeycloakConfig | undefined;
 	initOptions: KeycloakInitOptions;
 }
 
@@ -16,7 +16,7 @@ class KeycloakClient {
 	initOptions: KeycloakInitOptions;
 	constructor({ keycloak, initOptions }: Config) {
 		this.initOptions = initOptions;
-		this.keycloak = KeycloakJS(keycloak);
+		this.keycloak = Keycloak(keycloak);
 
 		// https://issues.redhat.com/browse/KEYCLOAK-14911
 		const login = this.keycloak.login;
