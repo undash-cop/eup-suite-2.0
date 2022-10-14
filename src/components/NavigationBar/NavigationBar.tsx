@@ -51,7 +51,7 @@ class NavigationBar extends React.PureComponent<NavigationNS.Props> {
 	 * @param menuItem
 	 */
 	renderMenuItem = (menuItem: NavigationNS.IMenuItem): JSX.Element => {
-		const link = `${menuItem.url}`;
+		const link = `/ui${menuItem.url}`;
 		return (
 			<Menu.Item
 				hidden={!menuItem.visible}

@@ -11,6 +11,7 @@ import lazy from 'app-ui/components/App/LazyComponent';
 import { createPath } from 'app-ui/utils/generatePageRoutes';
 
 const App = lazy(() => import('app-ui/components/App/App'));
+const AppSite = lazy(() => import('app-ui/components/Website/AppSite'));
 
 const rootPath = createPath('*');
 
@@ -19,7 +20,8 @@ const Entry: React.FC = () => {
 	return (
 		<BrowserRouter>
 			<Routes>
-				<Route path={rootPath} element={<App />} />
+				<Route path={rootPath} element={<AppSite />} />
+				<Route path={'ui/*'} element={<App />} />
 			</Routes>
 		</BrowserRouter>
 	);

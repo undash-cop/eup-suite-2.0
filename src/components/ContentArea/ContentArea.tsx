@@ -51,7 +51,7 @@ class ContentArea extends React.PureComponent<any> {
 							);
 						})}
 
-						<Route key={'notFound'} path='*' element={<ErrorPage error={404} showHomeButton />} />
+						<Route key={'notFound'} path='/*' element={<ErrorPage error={404} showHomeButton />} />
 					</Routes>
 				</ErrorBoundary>
 			</Layout.Content>
