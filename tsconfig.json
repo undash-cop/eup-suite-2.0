@@ -34,7 +34,8 @@
 			"logics/*": ["src/logic/*"],
 			"client/*": ["src/client/*"],
 			"store/*": ["src/store/*"],
-			"config/*": ["src/config/*"]
+			"config/*": ["src/config/*"],
+			"public/*": ["public/*"]
 		}
 	},
 	"include": ["src"]

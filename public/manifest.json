@@ -9,7 +9,7 @@
 	"description": "Enterprise Unified Process Dashboard for handling the startups face lite managements software",
 	"icons": [
 		{
-			"src": "/svg/android-icon-192x192.png",
+			"src": "/svg/android-icon-512x512.png",
 			"type": "image/png",
 			"sizes": "192x192",
 			"purpose": "maskable"

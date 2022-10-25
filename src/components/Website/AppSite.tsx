@@ -7,12 +7,15 @@ import React, { useEffect } from 'react';
 import { message, notification, Modal } from 'antd';
 import { useValues } from 'kea';
 
-import 'styles/antd.less';
-import 'styles/style.css';
+import 'styles/website/bootstrap.min.css';
+import 'styles/website/boxicon.min.css';
+import 'styles/website/templatemo.min.css';
+
 import EventBus, { Events } from 'utils/EventBus';
 import appLogic from 'logics/appLogic';
 import withProviders from '../App/withProviders';
 import { detachedAppLoader } from 'app-ui/utils/common';
+import WebApp from 'components/Website/WebApp';
 
 
 const AppSite: React.FC = () => {
@@ -45,7 +48,7 @@ const AppSite: React.FC = () => {
 		 EventBus.subscribe(Events.M_Warn, Modal.warn);
 	 }, []);
 	 detachedAppLoader();
-	 return (<h1>Welcome to home page</h1>);
+	 return <WebApp />;
 };
 
 export default withProviders(AppSite);
