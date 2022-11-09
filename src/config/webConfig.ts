@@ -50,6 +50,16 @@ const webConfig = {
 			'path': '/graphic'
 		}
 	],
+	team: [
+		{
+			name: 'Suman KN',
+			title: 'CEO'
+		},
+		{
+			name: 'Mohammed Nawaz A',
+			title: 'CFO'
+		}
+	]
 };
 
 export default webConfig;

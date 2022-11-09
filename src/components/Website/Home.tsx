@@ -1,4 +1,5 @@
 import React from 'react';
+import { HashLink } from 'react-router-hash-link';
 
 
 class AppHome extends React.Component<any, any> {
@@ -202,7 +203,7 @@ class AppHome extends React.Component<any, any> {
 
 					{/* <!-- Start Recent Work --> */}
 					<div className="col-xl-3 col-md-4 col-sm-6 project branding">
-						<a href="#" className="service-work card border-0 text-white shadow-sm overflow-hidden mx-5 m-sm-0">
+						<HashLink to="/pricing#ps3" className="service-work card border-0 text-white shadow-sm overflow-hidden mx-5 m-sm-0">
 							<img className="card-img" src="/img/services-07.jpg" alt="Card image"/>
 							<div className="service-work-vertical card-img-overlay d-flex align-items-end">
 								<div className="service-work-content text-left text-light">
@@ -210,7 +211,7 @@ class AppHome extends React.Component<any, any> {
 									<p className="card-text">Lorem ipsum dolor sit amet, consectetur adipisicing</p>
 								</div>
 							</div>
-						</a>
+						</HashLink>
 					</div>
 					{/* <!-- End Recent Work --> */}
 
@@ -243,7 +244,7 @@ class AppHome extends React.Component<any, any> {
 							<p className="light-300">Quis ipsum suspendisse ultrices gravida.</p>
 						</div>
 						<div className="col-lg-3 col-12 pt-4">
-							<a href="#" className="btn btn-primary rounded-pill btn-block shadow px-4 py-2">View Our Work</a>
+							<a href="#ourwork" className="btn btn-primary rounded-pill btn-block shadow px-4 py-2">View Our Work</a>
 						</div>
 					</div>
 				</div>
@@ -251,7 +252,7 @@ class AppHome extends React.Component<any, any> {
 			{/* <!-- End View Work --> */}
 
 			{/* <!-- Start Recent Work --> */}
-			<section className="py-5 mb-5">
+			<section className="py-5 mb-5" id="ourwork">
 				<div className="container">
 					<div className="recent-work-header row text-center pb-5">
 						<h2 className="col-md-6 m-auto h2 semi-bold-600 py-5">Recent Works</h2>

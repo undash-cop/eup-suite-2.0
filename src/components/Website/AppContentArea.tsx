@@ -32,10 +32,10 @@ const accessableFeatures: any[] = [
 		'visible': true
 	},
 	{
-		'key': 'work',
-		'component': 'Works',
-		'url': '/work',
-		'title': 'Work',
+		'key': 'News',
+		'component': 'WebNews',
+		'url': '/news',
+		'title': 'News',
 		'visible': true
 	},
 	{

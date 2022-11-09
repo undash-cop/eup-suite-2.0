@@ -156,7 +156,7 @@ class Pricing extends React.Component<any, any> {
 				</section>
 				{/* <!--End Pricing Horizontal Section--> */}
 
-				<section className="container py-5">
+				<section className="container py-5" id="ps3">
 
 					<h1 className="h2 semi-bold-600 text-center pt-5">Pricing</h1>
 					<p className="text-center pb-5 light-300">

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Menu, Layout, Button } from 'antd';
-import { Icon } from '@ant-design/compatible';
+import Icon from '@ant-design/icons';
 import Link from 'components/CustomLink';
 import _ from 'lodash';
 import { LeftOutlined, RightOutlined } from '@ant-design/icons';
