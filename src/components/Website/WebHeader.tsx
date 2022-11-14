@@ -30,7 +30,7 @@ const WebHeader: React.FC = () => {
 									<a className="nav-link btn-outline-primary rounded-pill px-3" href="/products">Products</a>
 								</li>
 								<li className="nav-item">
-									<a className="nav-link btn-outline-primary rounded-pill px-3" href="/pricing">Pricing</a>
+									<a className="nav-link btn-outline-primary rounded-pill px-3" href="/career">Career</a>
 								</li>
 								<li className="nav-item">
 									<a className="nav-link btn-outline-primary rounded-pill px-3" href="/contact">Contact</a>

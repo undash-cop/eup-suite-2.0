@@ -78,7 +78,7 @@ class WebFooter extends React.Component<any, any> {
 										<i className='bx-fw bx bxs-chevron-right bx-xs'></i><a className="text-decoration-none text-light py-1" href="/news">News</a>
 									</li>
 									<li className="pb-2">
-										<i className='bx-fw bx bxs-chevron-right bx-xs'></i><a className="text-decoration-none text-light py-1" href="/pricing">Price</a>
+										<i className='bx-fw bx bxs-chevron-right bx-xs'></i><a className="text-decoration-none text-light py-1" href="/career">Career</a>
 									</li>
 									<li className="pb-2">
 										<i className='bx-fw bx bxs-chevron-right bx-xs'></i><a className="text-decoration-none text-light py-1" href="/contact">Contact</a>

@@ -53,10 +53,10 @@ const accessableFeatures: any[] = [
 		'visible': true
 	},
 	{
-		'key': 'pricing',
-		'component': 'Pricing',
-		'url': '/pricing',
-		'title': 'Pricing',
+		'key': 'career',
+		'component': 'Career',
+		'url': '/career',
+		'title': 'Career',
 		'visible': true
 	}
 ];
