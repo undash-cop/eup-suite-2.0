@@ -52,4 +52,25 @@ const convertBase64 = (file: any) => {
 	});
 };
 
-export { detachedAppLoader, sorter, convertBase64 };
+const getEntityDisplayName = (settings: any, entityname: string): string => {
+	const entityNameSetting = _.get(settings, ['ui', 'entity', entityname]);
+	if (entityNameSetting) {
+		const { displayname, defaultname } = entityNameSetting;
+		return _.isEmpty(displayname) ? defaultname : displayname;
+	}
+
+	return _.capitalize(entityname);
+};
+
+const getOwnerName = (owner?: Users | null): string => {
+	if (owner?.name) {
+		return owner?.name;
+	}
+	if (owner?.email) {
+		return owner?.email;
+	}
+
+	return 'Unknown';
+};
+
+export { detachedAppLoader, sorter, convertBase64, getEntityDisplayName, getOwnerName };

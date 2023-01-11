@@ -126,7 +126,6 @@ declare namespace ManageDocumentsNS {
 		loadingApplications: boolean;
 		spekiRoles: string[];
 		applyRoleFilter: boolean;
-		shouldEnableMatomo: boolean;
 	}
 
 	interface IDrawerState {

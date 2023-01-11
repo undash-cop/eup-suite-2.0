@@ -1,7 +1,7 @@
 /**
  * Event Bus using pub/sub design pattern
  *
- * @author Karthik <karthik.x@314ecorp.com>
+ * @author Suman KN <sumankn@undash-cop.com>
  */
 
 import _ from 'lodash';

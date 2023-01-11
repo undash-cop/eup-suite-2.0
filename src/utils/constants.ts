@@ -156,6 +156,14 @@ const DATE_TIME = 'MM/DD/YYYY HH:mm:ss';
 const ISO_DATE_FORMAT = 'YYYY-MM-DD';
 const DATE_TIME_FORMAT = 'YYYY-MM-DDThh:mm';
 
+const DEFAULT_DATE_FORMAT = 'MM/DD/YYYY';
+const DEFAULT_TIME_FORMAT = 'hh:mm A';
+const DEFAULT_TIMEZONE = 'America/Los_Angeles';
+
+const DEFAULT_PAGE_SIZE = 50;
+
+export { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, DEFAULT_TIMEZONE, DEFAULT_PAGE_SIZE };
+
 enum StatusEnum {
 	Unpublished = 'unpublished',
 	Published = 'published',
@@ -262,58 +270,58 @@ export const ORG_STATUS = ['Active', 'Archive', 'Closed', 'Pre-registration'];
 
 export { DATE_FORMATS, TIME_FORMATS, NO_OF_EMPLOYEES };
 
-export const DEFAULT_SERVER_URL = 'https://fast-eup.undash-cop.com';
+export const DEFAULT_SERVER_URL = 'http://localhost:7000';
 
 export const ROLES = {};
 
 export const SETTINGS_PATH = {
 	root: {
-		url: createPath('/settings/*'),
+		url: createPath('/ui/crm/settings/*'),
 		routeUrl: undefined,
 		key: '*',
 	},
 	entity: {
-		url: createPath('/settings/entity'),
+		url: createPath('/ui/crm/settings/entity'),
 		routeUrl: 'entity',
 		key: 'entity',
 	},
 	manageField: {
-		url: createPath('/settings/manage-field'),
+		url: createPath('/ui/crm/settings/manage-field'),
 		routeUrl: 'manage-field',
 		key: 'manage-field',
 	},
 	manageActivity: {
-		url: createPath('/settings/manage-activity'),
+		url: createPath('/ui/crm/settings/manage-activity'),
 		routeUrl: 'manage-activity',
 		key: 'manage-activity',
 	},
 	meetings: {
-		url: createPath('/settings/meetings'),
+		url: createPath('/ui/crm/settings/meetings'),
 		routeUrl: 'meetings',
 		key: 'meetings',
 	},
 	edit_team: {
 		key: 'teams-&-users',
-		url: createPath('/settings/teams-&-users/:teamName'),
+		url: createPath('/ui/crm/settings/teams-&-users/:teamName'),
 		routeUrl: 'teams-&-users/:teamName',
 	},
 	profile: {
-		url: createPath('/settings/profile'),
+		url: createPath('/ui/crm/settings/profile'),
 		routeUrl: 'profile',
 		key: 'profile',
 	},
 	managePipeline: {
-		url: createPath('/settings/manage-pipeline'),
+		url: createPath('/ui/crm/settings/manage-pipeline'),
 		routeUrl: 'manage-pipeline',
 		key: 'manage-pipeline',
 	},
 	accountDetails: {
-		url: createPath('/settings/account-details'),
+		url: createPath('/ui/crm/settings/account-details'),
 		routeUrl: 'account-details',
 		key: 'account-details',
 	},
 	teamsAndUsers: {
-		url: createPath('/settings/teams-&-users'),
+		url: createPath('/ui/crm/settings/teams-&-users'),
 		routeUrl: 'teams-&-users',
 		key: 'teams-&-users',
 	},
@@ -324,7 +332,7 @@ const ENTITY = {
 		name: 'contact',
 		title: 'CRM Contact',
 		plural: 'Contacts',
-		url: createPath('/contacts/:id'),
+		url: createPath('/ui/crm/contacts/:id'),
 		// icon: Person,
 		color: '#fa4',
 		events: {
@@ -339,7 +347,7 @@ const ENTITY = {
 		name: 'company',
 		title: 'CRM Company',
 		plural: 'Companies',
-		url: createPath('/companies/:id'),
+		url: createPath('/ui/crm/companies/:id'),
 		// icon: Company,
 		color: '#39d',
 		events: { add: 'add-company', update: 'update-company' },
@@ -348,7 +356,7 @@ const ENTITY = {
 		name: 'recruitment',
 		title: 'CRM Recruitment',
 		plural: 'Recruitment',
-		url: createPath('/recruitment/:id'),
+		url: createPath('/ui/crm/recruitment/:id'),
 		// icon: JobOrder,
 		color: '#b56',
 		events: { add: 'add-recruitment', update: 'update-recruitment', activity: 'add-activity' },
@@ -357,7 +365,7 @@ const ENTITY = {
 		name: 'opportunity',
 		title: 'CRM Opportunity',
 		plural: 'Opportunities',
-		url: createPath('/opportunities/:id'),
+		url: createPath('/ui/crm/opportunities/:id'),
 		// icon: Opportunity,
 		color: '#625',
 		events: { add: 'add-opportunity', update: 'update-opportunity', activity: 'add-activity' },
@@ -397,64 +405,46 @@ const CORE_ENTITY = {
 
 const WEB_PATH = {
 	candidate: {
-		url: createPath('/candidates'),
+		url: createPath('/ui/crm/candidates'),
 		key: 'candidates',
 		title: 'Candidates',
 		routeUrl: 'candidates',
 	},
 	job: {
-		url: createPath('/jobs'),
+		url: createPath('/ui/crm/jobs'),
 		key: 'jobs',
 		title: 'Jobs',
 		routeUrl: 'jobs',
 	},
-	placement: {
-		url: createPath('/placements'),
-		key: 'placements',
-		title: 'Placements',
-		routeUrl: 'placements',
-	},
 	submission: {
-		url: createPath('/job-submissions'),
+		url: createPath('/ui/crm/job-submissions'),
 		key: 'job-submissions',
 		title: 'Job-submissions',
 		routeUrl: 'job-submissions',
 	},
 	contact: {
-		url: createPath('/contacts'),
+		url: createPath('/ui/crm/contacts'),
 		key: 'contacts',
 		title: 'Contacts',
 		routeUrl: 'contacts',
 	},
 	opportunity: {
-		url: createPath('/opportunities'),
+		url: createPath('/ui/crm/opportunities'),
 		key: 'opportunities',
 		title: 'Opportunities',
 		routeUrl: 'opportunities',
 	},
 	staticlist: {
-		url: createPath('/staticlists'),
+		url: createPath('/ui/crm/staticlists'),
 		key: 'staticlists',
 		title: 'Staticlists',
 		routeUrl: 'staticlists',
 	},
 	account: {
-		url: createPath('/accounts'),
+		url: createPath('/ui/crm/accounts'),
 		key: 'accounts',
 		title: 'Accounts',
 		routeUrl: 'accounts',
-	},
-	task: {
-		url: createPath('/tasks'),
-		key: 'tasks',
-		title: 'Tasks',
-		routeUrl: 'tasks',
-	},
-	insight: {
-		url: createPath('/insights'),
-		key: 'insights',
-		title: 'Insights',
-		routeUrl: 'insights',
 	},
 };
 

@@ -253,3 +253,97 @@ td.ant-table-column-sort {
 .ag-react-container {
 	width: 100%;
 }
+
+
+@profile-prefix-cls: ~'eup-profile-panel';
+@preview-profile-prefix-cls: ~'eup-preview-profile-panel';
+
+.@{profile-prefix-cls} {
+	display: flex;
+	flex-direction: column;
+	background: #fff;
+	max-height: calc(100vh - 72px);
+
+	& > div:first-child {
+		display: flex;
+		justify-content: flex-end;
+		padding: 3px 7px 0px 0px;
+	}
+	& > div:nth-child(2) {
+		flex-grow: 2;
+		padding: 0px 12px 8px 17px;
+
+		& > div {
+			margin-bottom: 16px;
+		}
+
+		& > div:last-child {
+			margin-bottom: 8px;
+		}
+	}
+	& > div:last-child {
+		padding: 0px 17px 0px 12px;
+		overflow: auto;
+	}
+	&-title {
+		font-weight: 600;
+		font-size: 1.2rem;
+	}
+
+	&-description {
+		color: rgba(0, 0, 0, 0.45);
+		font-size: 0.8rem;
+		line-height: 1.66667;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+}
+
+.ant-drawer-body .@{profile-prefix-cls} {
+	.ant-card-body {
+		height: calc(100% - 23px) !important;
+	}
+}
+
+.@{preview-profile-prefix-cls} {
+	display: flex;
+	flex-direction: column;
+	background: #fff;
+	max-height: 100vh;
+
+	& > div:first-child {
+		display: flex;
+		justify-content: flex-end;
+		padding: 3px 7px 0px 0px;
+	}
+	& > div:nth-child(2) {
+		flex-grow: 2;
+		padding: 0px 12px 8px 17px;
+
+		& > div {
+			margin-bottom: 16px;
+		}
+
+		& > div:last-child {
+			margin-bottom: 8px;
+		}
+	}
+	& > div:last-child {
+		padding: 0px 17px 0px 12px;
+		overflow: auto;
+	}
+	&-title {
+		font-weight: 600;
+		font-size: 1.2rem;
+	}
+
+	&-description {
+		color: rgba(0, 0, 0, 0.45);
+		font-size: 0.8rem;
+		line-height: 1.66667;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+}

@@ -1,5 +1,5 @@
 import { SCREEN_ROLES_CONFIG } from './rolesConfig';
-
+import { ENTITY } from 'app-ui/utils/constants';
 export interface MenuItem {
 	key: string;
 	title: string;
@@ -534,6 +534,130 @@ export const MENU_CONFIG: MenuItem[] = [
 		url: URL_CONFIG.profile,
 		visible: false,
 		role: SCREEN_ROLES_CONFIG.profile.role,
+	},
+];
+
+export const EXTRA_PATHS: any = [
+	/** Account */
+	{
+		key: 'create-account-form',
+		title: '',
+		subTitle: '',
+		url: '/companies/create',
+		visible: true,
+		component: 'CreateAccountForm',
+	},
+	{
+		key: 'update-account-form',
+		title: '',
+		subTitle: '',
+		url: `${ENTITY.account.url}/update`,
+		visible: true,
+		component: 'UpdateAccountForm',
+	},
+	{
+		key: 'account',
+		title: 'Company',
+		subTitle: '',
+		url: ENTITY.account.url,
+		visible: true,
+		component: 'Account',
+	},
+
+	/** Contact */
+	{
+		key: 'create-contact-form',
+		title: '',
+		subTitle: '',
+		url: '/crm/contacts/create',
+		visible: true,
+		component: 'CreateContactForm',
+	},
+	{
+		key: 'update-contact-form',
+		title: '',
+		subTitle: '',
+		url: `/crm/contacts/update`,
+		visible: true,
+		component: 'UpdateContactForm',
+	},
+	{
+		key: 'contact',
+		title: 'Contact',
+		subTitle: '',
+		url: '/crm/contacts/:id',
+		visible: true,
+		component: 'Contact',
+	},
+
+	/** Job Order */
+	{
+		key: 'create-recruitment-form',
+		title: '',
+		subTitle: '',
+		url: '/jobs/create',
+		visible: true,
+		component: 'CreateJobOrderForm',
+	},
+	{
+		key: 'update-recruitment-form',
+		title: '',
+		subTitle: '',
+		url: `${ENTITY.recruitment.url}/update`,
+		visible: true,
+		component: 'UpdateJobOrderForm',
+	},
+	{
+		key: 'recruitment',
+		title: 'Recruitment',
+		subTitle: '',
+		url: ENTITY.recruitment.url,
+		visible: true,
+		component: 'Recruitment',
+	},
+
+	/** Opportunity */
+	{
+		key: 'create-opportunity-form',
+		title: '',
+		subTitle: '',
+		url: '/opportunities/create',
+		visible: true,
+		component: 'CreateOpportunityForm',
+	},
+	{
+		key: 'update-opportunity-form',
+		title: '',
+		subTitle: '',
+		url: `${ENTITY.opportunity.url}/update`,
+		visible: true,
+		component: 'UpdateOpportunityForm',
+	},
+	{
+		key: 'opportunity',
+		title: 'Opportunity',
+		subTitle: '',
+		url: ENTITY.opportunity.url,
+		visible: true,
+		component: 'Opportunity',
+	},
+
+	/** Setting Editor */
+	{
+		key: 'settings-editor',
+		title: 'Settings Editor',
+		subTitle: '',
+		url: '/admin/setting-editor',
+		visible: true,
+		component: 'SettingsEditor',
+	},
+	{
+		key: 'audit-history',
+		title: 'Audit History',
+		subTitle: 'No Description',
+		url: '/admin/audit-history',
+		visible: true,
+		component: 'AuditHistory',
 	},
 ];
 

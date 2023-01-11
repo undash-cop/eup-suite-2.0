@@ -4,6 +4,19 @@
  */
 import _ from 'lodash';
 
+const getBasename = (): string => {
+	const wBranchname = _.get(window, 'branchname');
+	const wBasename = _.get(window, 'basename');
+	const basename = _.compact([wBranchname, wBasename]);
+	return `/${_.join(basename, '/')}`;
+};
+
+const getBaseUrl = (): string => {
+	const basename = getBasename();
+	return basename === '/' ? '' : basename;
+};
+
+
 const getBasePath = (): string | undefined => {
 	let path = _.get(window, 'basePath') as string;
 	path = _.isString(path) ? path.slice(1, -1) : '';
@@ -16,4 +29,4 @@ const createPath = (url: string): string => {
 	return basePath ? `/${basePath}${url}` : url;
 };
 
-export { getBasePath, createPath };
+export { getBasename, getBaseUrl, getBasePath, createPath };

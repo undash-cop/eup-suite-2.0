@@ -1,15 +1,25 @@
 import { kea, MakeLogicType } from 'kea';
 import _ from 'lodash';
+import moment from 'moment-timezone';
+import env from 'utils/Environment';
+import api from 'client/index';
 import { findAccess, get } from 'utils/logicUtils';
-import { DEFAULT_LANDING_PAGE, MENU_CONFIG } from 'config/menuconfig';
+import { DEFAULT_LANDING_PAGE, MENU_CONFIG, EXTRA_PATHS } from 'config/menuconfig';
 import AppEvents, { Events } from 'utils/AppEvents';
-import authHelper from 'utils/AuthHelper';
 import { DEFAULT_REALM_ROLES, ENTITY_ACTIONS, SCREEN_ROLES_LIST, APP_ADMIN_ROLE } from 'app-ui/config/rolesConfig';
-import { DEFAULT_APP_NAME, EUP_PRIMARY_COLOR } from 'app-ui/utils/constants';
+import { DEFAULT_APP_NAME, EUP_PRIMARY_COLOR, DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, DEFAULT_TIMEZONE } from 'app-ui/utils/constants';
+import { getEntityDefinition, getEntityGraphDefinition } from 'app-ui/utils/definition';
 
 const { Document } = ENTITY_ACTIONS;
 
 type AppLogicType = MakeLogicType<AppNS.IValues, AppNS.IActions>;
+
+interface IOrganization {
+	companydomain: string;
+	dateformat: string;
+	timeformat: string;
+	timezone: string;
+}
 
 const appLogic = kea<AppLogicType>({
 	path: () => ['app'],
@@ -19,6 +29,12 @@ const appLogic = kea<AppLogicType>({
 		error: false,
 		menuConfig: [],
 		accessableFeatures: [],
+		status: {
+			isLoading: true,
+			isError: false,
+			status: 200,
+			message: 'Initializing ... ',
+		},
 		landingPage: {},
 		basePath: '',
 		userDetails: {},
@@ -27,8 +43,11 @@ const appLogic = kea<AppLogicType>({
 		brandName: '',
 		logo: '',
 		primaryColor: EUP_PRIMARY_COLOR,
-		settings: {},
-		shouldEnableMatomo: false,
+		definitions: {},
+		settings: null,
+		dateFormat: DEFAULT_DATE_FORMAT,
+		timeFormat: DEFAULT_TIME_FORMAT,
+		timezone: moment.tz.guess(),
 	},
 	actions: {
 		setError: true,
@@ -38,15 +57,72 @@ const appLogic = kea<AppLogicType>({
 			basePath,
 		}),
 		setBrandName: (brandName: string) => ({ brandName }),
-		fetchSettings: true,
+		fetchSettings: () => ({}),
+		setStatus: (status: any) => ({
+			status,
+		}),
 		setPrimaryColor: (primaryColor: string) => ({ primaryColor }),
-		setSettings: (settings: AppNS.ISettings) => ({ settings }),
-		setShouldEnableMatomo: (shouldEnable: boolean) => ({ shouldEnable }),
+		setSettings: (settings, definitions) => ({
+			settings,
+			definitions,
+		}),
+		setFormats: (dateFormat, timeFormat, timezone) => ({
+			dateFormat,
+			timeFormat,
+			timezone,
+		}),
 	},
 
-	listeners: ({ sharedListeners }: any) => ({
+	listeners: ({ actions, sharedListeners }: any) => ({
 		syncAppData: sharedListeners.fetchBrandName,
-		fetchSettings: sharedListeners.fetchBrandName,
+		fetchSettings: async () => {
+			try {
+				const [{ data: settings }, { data: definitions }, { data: graphDefinition }, { data: formats }] =
+					await Promise.all([
+						api.SettingsApi.getSettings(env.getEnvironment()),
+						api.EntityDefinitionApi.getEntityDefinition(undefined, undefined, true),
+						api.EntityGraphDefinitionApi.getEntityGraphDefinition(),
+						api.OrganizationApi.getOrganization(),
+					]);
+
+				// if (settings) {
+				// 	void i18n.use(initReactI18next).init({
+				// 		fallbackLng: 'en',
+				// 		debug: true,
+				// 		detection: {
+				// 			order: ['queryString', 'cookie'],
+				// 			cache: ['cookie'],
+				// 		},
+				// 		resources,
+				// 	});
+				// }
+				const entityDef = getEntityDefinition(definitions, graphDefinition);
+				const entityGraphDef = getEntityGraphDefinition(definitions, graphDefinition);
+
+				const allDefinitions = _.chain({
+					...entityDef,
+					JobSubmission: entityGraphDef,
+				})
+					.mapValues((def) => _.orderBy(def, 'sortindex'))
+					.value();
+				const frozenDefinitions = Object.freeze(allDefinitions);
+				actions.setSettings(settings, frozenDefinitions);
+
+				const organizationRecord = _.first(formats as any) as IOrganization;
+				const dateformat = _.get(organizationRecord, 'dateformat', DEFAULT_DATE_FORMAT);
+				const timeformat = _.get(organizationRecord, 'timeformat', DEFAULT_TIME_FORMAT);
+				const timezone = _.get(organizationRecord, 'timezone', DEFAULT_TIMEZONE);
+				actions.setFormats(dateformat, timeformat, timezone);
+			} catch (e) {
+				// TODO - enhance errors
+				actions.setStatus({
+					isLoading: false,
+					isError: true,
+					status: 503,
+					message: e instanceof Error ? e.message : 'OOPS! Something went wrong',
+				});
+			}
+		},
 	}),
 
 	sharedListeners: ({ actions }) => ({
@@ -59,23 +135,13 @@ const appLogic = kea<AppLogicType>({
 				const primaryColor = _.get(response, 'primary_color', EUP_PRIMARY_COLOR);
 				actions.setPrimaryColor(primaryColor);
 				actions.setBrandName(brandName);
-				const ignoreabeleDomains = _.get(response, ['ignored_domains_for_reporting'], []);
-				const ignoreUsersEmail = _.get(response, ['ignored_emails_for_reporting'], []);
-				const shouldEnable =
-					_.isEmpty(
-						_.filter(
-							ignoreabeleDomains,
-							(domain) => _.endsWith(authHelper.user.email, domain) || authHelper.user.email === domain,
-						),
-					) && !_.includes(ignoreUsersEmail, authHelper.user.email);
-
-				actions.setShouldEnableMatomo(shouldEnable);
-				actions.setSettings(response as any);
+				actions.fetchSettings();
 			} catch (er) {
 				actions.setError();
 				AppEvents.publish(Events.Error, 'Failed to fetch data');
 			}
 		},
+
 	}),
 	reducers: {
 		basePath: {
@@ -87,11 +153,36 @@ const appLogic = kea<AppLogicType>({
 		launchedFromEpic: {
 			syncAppData: get<boolean>('launchedFromEpic'),
 		},
-		settings: {
-			setSettings: get<any>('settings'),
+		status: {
+			setStatus: (__, { status }) => status,
+			init: (status) => ({
+				...status,
+				message: 'Initializing ... ',
+			}),
+			fetchSettings: (status) => ({
+				...status,
+				message: 'Loading settings ... ',
+			}),
+			setSettings: (status) => ({
+				...status,
+				isLoading: false,
+				message: 'Success! Welcome back to EUP Suite 2.0',
+			}),
 		},
-		shouldEnableMatomo: {
-			setShouldEnableMatomo: get<boolean>('shouldEnable'),
+		settings: {
+			setSettings: (__, { settings }) => settings,
+		},
+		definitions: {
+			setSettings: (__, { definitions }) => definitions,
+		},
+		dateFormat: {
+			setFormats: (__, { dateFormat }) => dateFormat,
+		},
+		timeFormat: {
+			setFormats: (__, { timeFormat }) => timeFormat,
+		},
+		timezone: {
+			setFormats: (__, { timezone }) => timezone,
 		},
 		brandName: {
 			setBrandName: get<string>('brandName'),
@@ -169,7 +260,7 @@ const appLogic = kea<AppLogicType>({
 				};
 
 				const result: NavigationNS.IMenuItem[] = [];
-				generateFlattenMap(result, menuConfig);
+				generateFlattenMap(result, _.union(menuConfig, EXTRA_PATHS));
 				return result;
 			},
 		],

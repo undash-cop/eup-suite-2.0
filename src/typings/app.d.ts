@@ -6,11 +6,28 @@ declare namespace AppNS {
 			basePath: string,
 		) => { userDetails; launchedFromEpic; basePath };
 		setError: () => void;
+		setStatus: (status: Status) => {
+			status: Status;
+		};
 		fetchSettings: () => void;
 		setBrandName: (brandName: string) => { brandName };
 		setPrimaryColor: (primaryColor: string) => { primaryColor };
-		setSettings: (settings: ISettings) => { settings };
-		setShouldEnableMatomo: (shouldEnable: boolean) => { shouldEnable };
+		setSettings: (
+			settings: AppLogicType.Value['settings'],
+			definitions: Record<string, IEntityDefinition[]>,
+		) => {
+			settings: AppLogicType.Value['settings'];
+			definitions: Record<string, IEntityDefinition[]>;
+		};
+		setFormats: (
+			dateFormat: string,
+			timeFormat: string,
+			timezone: string,
+		) => {
+			dateFormat: string;
+			timeFormat: string;
+			timezone: string;
+		};
 	}
 
 	interface IUser {
@@ -32,7 +49,6 @@ declare namespace AppNS {
 		actions: IActions;
 		keycloak: import('keycloak-js').KeycloakInstance;
 		realmRoles: string[];
-		shouldEnableMatomo: boolean;
 	}
 
 	interface ISettings {
@@ -68,7 +84,11 @@ declare namespace AppNS {
 		isAppAdmin: boolean;
 		screenRoles: any;
 		settings: ISettings;
-		shouldEnableMatomo: boolean;
+		definitions: any;
+		status: any;
+		dateFormat: any;
+		timeFormat: any;
+		timezone: any;
 	}
 
 	interface IAccessRoles {
@@ -77,4 +97,38 @@ declare namespace AppNS {
 		canDeleteDocument: boolean;
 		canPublishUnpublishDocument: boolean;
 	}
+}
+
+
+declare interface IEntity {
+	color: string;
+	linkage?: string;
+	icon: import('react').FC<any>;
+	name: string;
+	title: string;
+	url: string;
+	pipeline?: IManagePipeline;
+}
+
+declare interface IEntityDefinition {
+	id: string;
+	entityname: string;
+	fieldtype: 'system' | 'reference';
+	field: string;
+	displayname: string;
+	datatype: string;
+	enabled: boolean;
+	isrequired: boolean;
+	widgettype: string;
+	relation?: IEntityDefinition;
+	relationfield: string | null;
+	'widget-props'?: {
+		selflink?: boolean;
+		readonly?: boolean;
+		options?: any[];
+		defaultValue?: any;
+		api?: string;
+		apiparams?: record<string, any>;
+		'x-reactions'?: import('@formily/react').SchemaReaction;
+	};
 }

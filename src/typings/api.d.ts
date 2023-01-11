@@ -26,3 +26,13 @@ declare interface Tasks extends TTasks {
 	attendees?: any;
 	range?: [moment, moment];
 }
+
+type TContacts = import('client/api/Models/Contact').Contact;
+declare interface Contact extends TContacts {
+	id: number;
+}
+
+type TFormSubmissions = import('client/api/Models/form-submissions').FormSubmissions;
+declare interface FormSubmissions extends TFormSubmissions {
+	id: number;
+}
