@@ -106,7 +106,7 @@ const Contacts: React.FC<any> = () => {
 			key: 'fullname',
 			width: 200,
 			render: (__: string, value: Contact) => {
-				return <Link to={generatePath(ENTITY.contact.url, { id: String(value.id) })}>{value.fullname}</Link>;
+				return <Link to={generatePath(ENTITY.contact.url, { id: String(value.id) })}>{value?.fullname}</Link>;
 			},
 			sorter: sorter.text('fullname'),
 		},
@@ -116,7 +116,7 @@ const Contacts: React.FC<any> = () => {
 			key: 'id',
 			width: 200,
 			render: (__: string, value: Contact) => {
-				return value.firstname;
+				return value?.firstname;
 			},
 		},
 		{
@@ -125,7 +125,7 @@ const Contacts: React.FC<any> = () => {
 			key: 'id',
 			width: 200,
 			render: (__: string, value: Contact) => {
-				return value.lastname;
+				return value?.lastname;
 			},
 		},
 		{
@@ -140,7 +140,7 @@ const Contacts: React.FC<any> = () => {
 			dataIndex: 'status',
 			key: 'status',
 			width: 200,
-			render: (__: string, value: Contact) => value.status,
+			render: (__: string, value: Contact) => value?.status,
 		},
 		{
 			title: 'Email 1',
@@ -175,7 +175,7 @@ const Contacts: React.FC<any> = () => {
 			dataIndex: 'gender',
 			key: 'gender',
 			width: 200,
-			render: (__: string, value: Contact) => value.gender,
+			render: (__: string, value: Contact) => value?.gender,
 		},
 		{
 			title: 'Owner',
@@ -183,21 +183,21 @@ const Contacts: React.FC<any> = () => {
 			key: 'owner',
 			width: 200,
 			// filters: _.map(data, (item: Contact) => ({ text: item.owner, value: item.owner })),
-			onFilter: (value, user) => _.includes(user.owner, value),
+			onFilter: (value, user) => _.includes(user?.owner, value),
 		},
 		{
 			title: 'Linkedin',
 			dataIndex: 'linkedinurl',
 			key: 'linkedinurl',
 			width: 200,
-			render: (__: string, value: Contact) => value.linkedinurl,
+			render: (__: string, value: Contact) => value?.linkedinurl,
 		},
 		{
 			title: 'Twitter',
 			dataIndex: 'twitterhandle',
 			key: 'twitterhandle',
 			width: 200,
-			render: (__: string, value: Contact) => value.twitterhandle,
+			render: (__: string, value: Contact) => value?.twitterhandle,
 		},
 		{
 			title: 'DOB',
