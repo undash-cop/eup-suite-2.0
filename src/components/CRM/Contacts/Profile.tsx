@@ -11,7 +11,6 @@ import { LinkedinFilled, TwitterSquareFilled, BankOutlined } from '@ant-design/i
 import EntityFields from 'app-ui/components/Widget/EntityDescription';
 
 import { ENTITY } from 'app-ui/utils/constants';
-// import { IContactAccountRelation } from 'hooks/useAccountsByContact';
 
 interface IProps {
 	data?: Contact;

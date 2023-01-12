@@ -27,7 +27,7 @@ declare interface Tasks extends TTasks {
 	range?: [moment, moment];
 }
 
-type TContacts = import('client/api/Models/Contact').Contact;
+type TContacts = import('client/api/Models/contact').Contact;
 declare interface Contact extends TContacts {
 	id: number;
 }
