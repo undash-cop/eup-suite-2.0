@@ -23,7 +23,7 @@ import { ContactApi } from 'client/api/Apis/contact-api';
 import { AuditHistoryApi } from 'client/api/Apis/audit-history-api';
 import { CompanyContactApi } from 'client/api/Apis/company-contact-api';
 import { FormSubmissionApi } from 'client/api/Apis/form-submission-api';
-// import { CountryStatesApi } from '@penknife/common/openapi/Apis/country-states-api';
+import { FormsApi } from 'client/api/Apis/forms-api';
 // import { DocumentApi } from '@penknife/common/openapi/Apis/document-api';
 // import { ElasticSearchApi } from '@penknife/common/openapi/Apis/elastic-search-api';
 // import { JobOrderApi } from '@penknife/common/openapi/Apis/job-order-api';
@@ -53,7 +53,7 @@ class AxiosClient {
 	CompanyApi!: CompanyApi;
 	CompanyContactApi!: CompanyContactApi;
 	FormSubmissionApi!: FormSubmissionApi;
-	// DocumentApi!: DocumentApi;
+	FormsApi!: FormsApi;
 	// ElasticSearchApi!: ElasticSearchApi;
 	// JobOrderApi!: JobOrderApi;
 	// JobSubmissionApi!: JobSubmissionApi;
@@ -87,7 +87,7 @@ class AxiosClient {
 		this.CompanyApi = new CompanyApi(undefined, basePath, client);
 		this.CompanyContactApi = new CompanyContactApi(undefined, basePath, client);
 		this.FormSubmissionApi = new FormSubmissionApi(undefined, basePath, client);
-		// this.DocumentApi = new DocumentApi(undefined, basePath, client);
+		this.FormsApi = new FormsApi(undefined, basePath, client);
 		// this.ElasticSearchApi = new ElasticSearchApi(undefined, basePath, client);
 		// this.JobOrderApi = new JobOrderApi(undefined, basePath, client);
 		// this.JobSubmissionApi = new JobSubmissionApi(undefined, basePath, client);

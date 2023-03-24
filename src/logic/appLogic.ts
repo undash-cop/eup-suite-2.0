@@ -14,12 +14,6 @@ const { Document } = ENTITY_ACTIONS;
 
 type AppLogicType = MakeLogicType<AppNS.IValues, AppNS.IActions>;
 
-interface IOrganization {
-	companydomain: string;
-	dateformat: string;
-	timeformat: string;
-	timezone: string;
-}
 
 const appLogic = kea<AppLogicType>({
 	path: () => ['app'],
@@ -48,6 +42,7 @@ const appLogic = kea<AppLogicType>({
 		dateFormat: DEFAULT_DATE_FORMAT,
 		timeFormat: DEFAULT_TIME_FORMAT,
 		timezone: moment.tz.guess(),
+		organization: {}
 	},
 	actions: {
 		setError: true,
@@ -71,6 +66,7 @@ const appLogic = kea<AppLogicType>({
 			timeFormat,
 			timezone,
 		}),
+		setOrganization: (organization) => ({organization})
 	},
 
 	listeners: ({ actions, sharedListeners }: any) => ({
@@ -108,11 +104,12 @@ const appLogic = kea<AppLogicType>({
 				const frozenDefinitions = Object.freeze(allDefinitions);
 				actions.setSettings(settings, frozenDefinitions);
 
-				const organizationRecord = _.first(formats as any) as IOrganization;
+				const organizationRecord = _.first(formats as any) as Organization;
 				const dateformat = _.get(organizationRecord, 'dateformat', DEFAULT_DATE_FORMAT);
 				const timeformat = _.get(organizationRecord, 'timeformat', DEFAULT_TIME_FORMAT);
 				const timezone = _.get(organizationRecord, 'timezone', DEFAULT_TIMEZONE);
 				actions.setFormats(dateformat, timeformat, timezone);
+				actions.setOrganization(formats);
 			} catch (e) {
 				// TODO - enhance errors
 				actions.setStatus({
@@ -183,6 +180,9 @@ const appLogic = kea<AppLogicType>({
 		},
 		timezone: {
 			setFormats: (__, { timezone }) => timezone,
+		},
+		organization: {
+			setOrganization: (__, { organization }) => organization,
 		},
 		brandName: {
 			setBrandName: get<string>('brandName'),

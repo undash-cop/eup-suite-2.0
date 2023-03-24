@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { PageHeader, Card } from 'antd';
+import { PageHeader } from 'antd';
 
 import WebsiteComponent from 'app-ui/components/WebHosting/Website/Website';
 /**
@@ -13,9 +13,7 @@ import WebsiteComponent from 'app-ui/components/WebHosting/Website/Website';
 const WebHostingWebsite = () => {
 	return (
 		<PageHeader title='Website Preview'>
-			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
-				<WebsiteComponent />
-			</Card>
+			<WebsiteComponent />
 		</PageHeader>
 	);
 };

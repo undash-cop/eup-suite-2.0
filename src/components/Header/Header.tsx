@@ -12,22 +12,20 @@ import Link from 'components/CustomLink';
 import appLogic from 'logics/appLogic';
 import { useKeycloak } from 'app-ui/lib/react-keycloak';
 
-import useOrganization from 'hooks/useOrganization';
 /**
  * functional component for Header
  */
 const Header = () => {
 	const { keycloak } = useKeycloak();
 	const [imgSrc, updateSrc] = useState(window.LOGO);
-	const { brandName, userDetails, realmRoles } = useValues(appLogic);
+	const { brandName, userDetails, realmRoles, organization } = useValues(appLogic);
 	const isAdmin = _.includes(realmRoles, 'view-admin');
 	const canUseSettings = _.includes(realmRoles, 'view-settings');
-	const { data } = useOrganization();
 
 	const menu = (
 		<Menu>
 			<Menu.Item key={1} icon={<UserOutlined />}>
-				<Link to={'/profile'} key={11}>
+				<Link to={'/ui/profile'} key={11}>
 					<div>{userDetails.name}</div>
 					<div>({userDetails.email})</div>
 				</Link>
@@ -35,14 +33,14 @@ const Header = () => {
 			{isAdmin && <Menu.Divider />}
 			{isAdmin && (
 				<Menu.Item key={2} icon={<BankOutlined />}>
-					<Link to={'/admin/organization'} key={21}>
+					<Link to={'/ui/admin/organization'} key={21}>
 						Organization Profile
 					</Link>
 				</Menu.Item>
 			)}
 			{isAdmin && (
 				<Menu.Item key={3} icon={<WalletOutlined />}>
-					<Link to={'/admin/subscriptions'} key={31}>
+					<Link to={'/ui/admin/subscriptions'} key={31}>
 						Billing Information
 					</Link>
 				</Menu.Item>
@@ -50,7 +48,7 @@ const Header = () => {
 			{canUseSettings && <Menu.Divider />}
 			{canUseSettings && (
 				<Menu.Item key={4} icon={<SettingOutlined />}>
-					<Link to={'/settings'} key={41}>
+					<Link to={'/ui/settings'} key={41}>
 						Settings
 					</Link>
 				</Menu.Item>
@@ -65,9 +63,11 @@ const Header = () => {
 	const companyContent = () => {
 		return (
 			<Descriptions className='company-popover' column={1}>
-				<Descriptions.Item label='TimeZone'> {data?.timezone}</Descriptions.Item>
-				<Descriptions.Item label='Main Phone'> {data?.mainphone}</Descriptions.Item>
-				{data?.companyaddress && <Descriptions.Item label='Address'> {data?.companyaddress}</Descriptions.Item>}
+				<Descriptions.Item label='TimeZone'> {organization?.timezone}</Descriptions.Item>
+				<Descriptions.Item label='Main Phone'> {organization?.mainphone}</Descriptions.Item>
+				{organization?.companyaddress && (
+					<Descriptions.Item label='Address'> {organization?.companyaddress}</Descriptions.Item>
+				)}
 			</Descriptions>
 		);
 	};
@@ -85,14 +85,14 @@ const Header = () => {
 					/>
 				</a>
 				<Popover
-					title={<span style={{ display: 'block', textAlign: 'center' }}>{data?.companyname} </span>}
+					title={<span style={{ display: 'block', textAlign: 'center' }}>{organization?.companyname} </span>}
 					content={companyContent}
 					placement='rightTop'
 				>
-					{data?.logo ? (
-						<img height={60} src={data?.logo} className='attachment-large size-large' />
+					{organization?.logo ? (
+						<img height={60} src={organization?.logo} className='attachment-large size-large' />
 					) : (
-						_.upperCase(data?.companyname)
+						_.upperCase(organization?.companyname)
 					)}
 				</Popover>
 			</div>

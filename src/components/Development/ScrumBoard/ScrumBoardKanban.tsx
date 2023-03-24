@@ -37,7 +37,7 @@ const ScrumBoardKanban: React.FC<IProjectProps> = ({ selectedProject, handleCard
 			const [removed] = sourceItems.splice(source.index, 1);
 			destItems.splice(destination.index, 0, removed);
 			const payload = {
-				id: parseInt(source.droppableId),
+				id: parseInt(result.draggableId),
 				payload: { status: destColumn.name },
 			};
 			updateScrumCard.mutate(payload, {

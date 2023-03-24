@@ -19,6 +19,7 @@ declare namespace AppNS {
 			settings: AppLogicType.Value['settings'];
 			definitions: Record<string, IEntityDefinition[]>;
 		};
+		setOrganization: (organization: Organization) => { organization };
 		setFormats: (
 			dateFormat: string,
 			timeFormat: string,
@@ -89,6 +90,7 @@ declare namespace AppNS {
 		dateFormat: any;
 		timeFormat: any;
 		timezone: any;
+		organization: any;
 	}
 
 	interface IAccessRoles {

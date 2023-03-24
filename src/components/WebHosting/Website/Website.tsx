@@ -4,20 +4,32 @@
  */
 
 import React from 'react';
-import { Space, Empty } from 'antd';
+import _ from 'lodash';
+import { Space, Row, Empty } from 'antd';
+import { useValues } from 'kea';
 
-class Website extends React.Component<any, any> {
-	constructor(props: any) {
-		super(props);
-	}
+import appLogic from 'logics/appLogic';
 
-	render() {
+const Website: React.FC = () => {
+	const { organization } = useValues(appLogic);
+
+	if (_.isEmpty(organization)) {
 		return (
 			<Space direction='vertical'>
 				<Empty />
 			</Space>
 		);
 	}
-}
+
+	return (
+		<Row style={{ height: '100vh' }}>
+			{organization?.domain ? (
+				<iframe src={`//${organization?.domain}`} height={'100%'} width={'100%'} />
+			) : (
+				<Empty />
+			)}
+		</Row>
+	);
+};
 
 export default Website;

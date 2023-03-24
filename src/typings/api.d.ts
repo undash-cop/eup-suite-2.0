@@ -36,3 +36,10 @@ type TFormSubmissions = import('client/api/Models/form-submissions').FormSubmiss
 declare interface FormSubmissions extends TFormSubmissions {
 	id: number;
 }
+
+
+type TForms = import('client/api/Models/forms').Forms;
+declare interface Forms extends TForms {
+	id: number;
+	fields: Array;
+}
