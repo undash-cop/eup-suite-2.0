@@ -16,7 +16,7 @@ class KeycloakClient {
 	initOptions: KeycloakInitOptions;
 	constructor({ keycloak, initOptions }: Config) {
 		this.initOptions = initOptions;
-		this.keycloak = Keycloak(keycloak);
+		this.keycloak = new Keycloak(keycloak);
 
 		// https://issues.redhat.com/browse/KEYCLOAK-14911
 		const login = this.keycloak.login;

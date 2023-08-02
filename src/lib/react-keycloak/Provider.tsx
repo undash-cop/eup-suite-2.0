@@ -18,7 +18,7 @@ interface KeycloakProps {
 	onTokenExpired?: KeycloakInstance['onTokenExpired'];
 }
 
-const Provider: React.FC<KeycloakProps> = (props) => {
+const Provider: React.FC<React.PropsWithChildren<KeycloakProps>> = (props) => {
 	const { children, client, autoInit, onReady, onTokenExpired, onSuccess, onError } = props;
 	const keycloak = client.keycloak;
 	const [value, setValue] = useState({ isAuthenticated: false, keycloak, initOptions: client.initOptions });
