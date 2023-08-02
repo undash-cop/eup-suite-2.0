@@ -88,7 +88,7 @@ export const getConfig = () => {
 		keycloak: {
 			config: {
 				realm: 'eup',
-				url: window.AUTH_URL ? window.AUTH_URL : 'https://secure.undash-cop.com/auth',
+				url: window.AUTH_URL ? window.AUTH_URL : 'https://secure.undash-cop.com',
 				clientId: authClientId,
 			},
 			initOptions: {
