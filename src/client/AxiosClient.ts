@@ -24,7 +24,7 @@ import { AuditHistoryApi } from 'client/api/Apis/audit-history-api';
 import { CompanyContactApi } from 'client/api/Apis/company-contact-api';
 import { FormSubmissionApi } from 'client/api/Apis/form-submission-api';
 import { FormsApi } from 'client/api/Apis/forms-api';
-// import { DocumentApi } from '@penknife/common/openapi/Apis/document-api';
+import { WebApi } from 'client/api/Apis/web-api';
 // import { ElasticSearchApi } from '@penknife/common/openapi/Apis/elastic-search-api';
 // import { JobOrderApi } from '@penknife/common/openapi/Apis/job-order-api';
 // import { JobSubmissionApi } from '@penknife/common/openapi/Apis/job-submission-api';
@@ -35,7 +35,6 @@ import { FormsApi } from 'client/api/Apis/forms-api';
 // import { SavedSearchApi } from '@penknife/common/openapi/Apis/saved-search-api';
 // import { StaticListApi } from '@penknife/common/openapi/Apis/static-list-api';
 // import { UpdateAttributesApi } from '@penknife/common/openapi/Apis/update-attributes-api';
-
 
 class AxiosClient {
 	minValidity!: number;
@@ -54,7 +53,7 @@ class AxiosClient {
 	CompanyContactApi!: CompanyContactApi;
 	FormSubmissionApi!: FormSubmissionApi;
 	FormsApi!: FormsApi;
-	// ElasticSearchApi!: ElasticSearchApi;
+	WebApi!: WebApi;
 	// JobOrderApi!: JobOrderApi;
 	// JobSubmissionApi!: JobSubmissionApi;
 	// KeycloakApi!: KeycloakApi;
@@ -88,7 +87,7 @@ class AxiosClient {
 		this.CompanyContactApi = new CompanyContactApi(undefined, basePath, client);
 		this.FormSubmissionApi = new FormSubmissionApi(undefined, basePath, client);
 		this.FormsApi = new FormsApi(undefined, basePath, client);
-		// this.ElasticSearchApi = new ElasticSearchApi(undefined, basePath, client);
+		this.WebApi = new WebApi(undefined, basePath, client);
 		// this.JobOrderApi = new JobOrderApi(undefined, basePath, client);
 		// this.JobSubmissionApi = new JobSubmissionApi(undefined, basePath, client);
 		// this.KeycloakApi = new KeycloakApi(undefined, basePath, client);
@@ -101,7 +100,7 @@ class AxiosClient {
 		// this.UpdateAttributesApi = new UpdateAttributesApi(undefined, basePath, client);
 	};
 
-	requestInterceptor = async (requestConfig: AxiosRequestConfig): Promise<AxiosRequestConfig> => {
+	requestInterceptor: any = async (requestConfig: AxiosRequestConfig): Promise<AxiosRequestConfig> => {
 		try {
 			await this.keycloak.updateToken(this.minValidity);
 			if (_.isString(this.keycloak.token)) {
@@ -117,7 +116,7 @@ class AxiosClient {
 		}
 	};
 
-	responseInterceptor = (response: AxiosResponse): unknown => {
+	responseInterceptor: any = (response: AxiosResponse): unknown => {
 		const { data, headers } = response;
 
 		if (data && data.status === 'Success') {

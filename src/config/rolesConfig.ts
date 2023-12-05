@@ -65,6 +65,7 @@ export const SCREEN_ROLES_CONFIG = {
 	webHostingDNS: { label: 'DNS Records', role: 'view-web-hosting-dns' },
 	webHostingSite: { label: 'Website', role: 'view-web-hosting-website' },
 	webHostingForms: { label: 'Forms', role: 'view-web-hosting-forms' },
+	webHostingGallery: { label: 'Forms', role: 'view-web-hosting-gallery' },
 	eCommerce: { label: 'E-Commerce', role: 'view-e-commerce' },
 	eCommerceProducts: { label: 'Products', role: 'view-e-commerce-products' },
 	eCommerceCustomers: { label: 'Customers', role: 'view-e-commerce-customers' },
