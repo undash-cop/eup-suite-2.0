@@ -16,6 +16,7 @@ import useUpdateScrumCard from 'hooks/useUpdateScrumCard';
 import useAddScrumCard from 'hooks/useAddScrumCard';
 import useDeleteScrumCard from 'hooks/useDeleteScrumCard';
 import { CACHE_KEY_SCRUM_BOARD } from 'app-ui/hooks/useScrumBoard';
+import { ScrumBoard } from 'app-ui/client/api';
 
 const ScrumBoard: React.FC = () => {
 	const queryClient = useQueryClient();
@@ -56,7 +57,7 @@ const ScrumBoard: React.FC = () => {
 		value.projectid = selectedProject;
 		if (!selectedCard) {
 			const payload = {
-				payload: _.omit(value, 'id'),
+				payload: _.omit(value, 'id') as ScrumBoard,
 			};
 			addScrumCard.mutate(payload, {
 				onSuccess: () => {
@@ -67,8 +68,8 @@ const ScrumBoard: React.FC = () => {
 			});
 		} else {
 			const payload = {
-				id: value.id,
-				payload: value,
+				id: value.id as number,
+				payload: value as ScrumBoard,
 			};
 
 			updateScrumCard.mutate(payload, {

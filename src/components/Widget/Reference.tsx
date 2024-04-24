@@ -20,7 +20,7 @@ interface IReference {
 }
 
 interface IReferenceProps {
-	value?: IReference[];
+	value?: IReference[] | null;
 }
 
 const Reference: React.FC<IReferenceProps> = ({ value }) => {

@@ -15,7 +15,7 @@ interface IProps {
 	data: FormSubmissions;
 	entity?: string;
 	entityId?: number;
-	recordName?: string;
+	recordName?: string | null;
 	areActionsVisible?: boolean;
 	onClick: (id: number) => void;
 }

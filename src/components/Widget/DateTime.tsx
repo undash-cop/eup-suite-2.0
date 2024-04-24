@@ -8,11 +8,10 @@ import moment from 'moment';
 import { DISPLAY_DATE } from 'app-ui/utils/constants';
 
 interface IDateTimeProps {
-	value?: string;
+	value?: string | null;
 }
 
 const DateTime: React.FC<IDateTimeProps> = ({ value }) => {
-
 	if (!value) {
 		return null;
 	}

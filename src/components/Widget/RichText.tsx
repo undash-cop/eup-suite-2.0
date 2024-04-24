@@ -8,7 +8,7 @@ import React from 'react';
 import ReactShadowRoot from 'react-shadow-root';
 
 interface IRichTextProps {
-	value?: string;
+	value?: string | null;
 }
 
 const RichText: React.FC<IRichTextProps> = ({ value }) => {

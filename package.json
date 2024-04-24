@@ -12,7 +12,7 @@
 		"project:init": "npm run project:install",
 		"lint": "eslint app/",
 		"lint:fix": "eslint app/ --fix",
-		"openapi-generator": "openapi-generator-cli generate -g typescript-axios -c openapi.config.json --skip-validate-spec  -o ./src/client/api",
+		"openapi-generator": "rm -rf ./src/client/api && openapi-generator-cli generate -g typescript-axios -c ./openapi.config.json --skip-validate-spec  -o ./src/client/api",
 		"generate-integration-open-api": "yarn run openapi-generator -i http://localhost:7000/api/v1/openapi.json",
 		"generate-production-open-api": "yarn run openapi-generator -i https://fast-eup-server.undash-cop.com/api/v1/openapi.json",
 		"generate-integration-open-api-local": "yarn run openapi-generator -i http://localhost:7000/api/v1/openapi.json",

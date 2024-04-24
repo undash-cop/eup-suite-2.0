@@ -18,7 +18,7 @@ import { getEntityDisplayName } from 'utils/common';
 
 export interface IRecord {
 	id?: number;
-	name?: string;
+	name?: string | null;
 }
 interface IProps {
 	entity: any;

@@ -15,7 +15,7 @@ import { getBaseUrl } from 'utils/url';
 
 interface IProps {
 	entity: string;
-	entityId?: number;
+	entityId?: number | null;
 	detailViewVisibility?: boolean;
 }
 

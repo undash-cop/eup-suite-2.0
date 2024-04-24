@@ -34,6 +34,7 @@ import TaskForm from './TaskForm';
 import useTasks, { CACHE_KEY_TASKS } from 'hooks/useTasks';
 import useAddTask from 'hooks/useAddTask';
 import useUpdateTask from 'hooks/useUpdateTask';
+import { Task } from 'app-ui/client/api';
 
 const { CheckableTag } = Tag;
 
@@ -86,7 +87,7 @@ const TaskAndEvents: React.FC = () => {
 		}
 		if (!record) {
 			const payload = {
-				payload: _.omit(value, 'id'),
+				payload: _.omit(value, 'id') as Task,
 			};
 			addTask.mutate(payload, {
 				onSuccess: () => {
