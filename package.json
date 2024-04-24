@@ -18,7 +18,7 @@
 		"generate-integration-open-api-local": "yarn run openapi-generator -i http://localhost:7000/api/v1/openapi.json",
 		"dev": "yarn run generate-integration-open-api && webpack serve --env development",
 		"local": "yarn run generate-integration-open-api-local && webpack serve --env development",
-		"build": "yarn run generate-production-open-api && webpack --env production",
+		"build": "webpack --env production",
 		"start": "webpack serve --env development",
 		"serve": "serve dist -p 3000",
 		"tslint": "tslint -p ."

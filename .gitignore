@@ -7,7 +7,7 @@
 # Reference: https://intellij-support.jetbrains.com/hc/en-us/articles/206544839
 
 ### Open api
-src/client/api
+# src/client/api
 
 # User-specific stuff
 .idea/**/workspace.xml
