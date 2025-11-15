@@ -170,15 +170,15 @@ export const EntityGraphDefinitionApiAxiosParamCreator = function (configuration
          * Updates EntityGraphDefinition for a given id with a given payload
          * @summary Updates EntityGraphDefinition for a given id with a given payload
          * @param {string} id 
-         * @param {object} body 
+         * @param {{ [key: string]: any; }} requestBody 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateEntityGraphDefinition: async (id: string, body: object, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        updateEntityGraphDefinition: async (id: string, requestBody: { [key: string]: any; }, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('updateEntityGraphDefinition', 'id', id)
-            // verify required parameter 'body' is not null or undefined
-            assertParamExists('updateEntityGraphDefinition', 'body', body)
+            // verify required parameter 'requestBody' is not null or undefined
+            assertParamExists('updateEntityGraphDefinition', 'requestBody', requestBody)
             const localVarPath = `/api/v1/EntityGraphDefinition/`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -206,7 +206,7 @@ export const EntityGraphDefinitionApiAxiosParamCreator = function (configuration
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(body, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(requestBody, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -269,12 +269,12 @@ export const EntityGraphDefinitionApiFp = function(configuration?: Configuration
          * Updates EntityGraphDefinition for a given id with a given payload
          * @summary Updates EntityGraphDefinition for a given id with a given payload
          * @param {string} id 
-         * @param {object} body 
+         * @param {{ [key: string]: any; }} requestBody 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async updateEntityGraphDefinition(id: string, body: object, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<any>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.updateEntityGraphDefinition(id, body, options);
+        async updateEntityGraphDefinition(id: string, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<any>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateEntityGraphDefinition(id, requestBody, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['EntityGraphDefinitionApi.updateEntityGraphDefinition']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -326,12 +326,12 @@ export const EntityGraphDefinitionApiFactory = function (configuration?: Configu
          * Updates EntityGraphDefinition for a given id with a given payload
          * @summary Updates EntityGraphDefinition for a given id with a given payload
          * @param {string} id 
-         * @param {object} body 
+         * @param {{ [key: string]: any; }} requestBody 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateEntityGraphDefinition(id: string, body: object, options?: any): AxiosPromise<any> {
-            return localVarFp.updateEntityGraphDefinition(id, body, options).then((request) => request(axios, basePath));
+        updateEntityGraphDefinition(id: string, requestBody: { [key: string]: any; }, options?: any): AxiosPromise<any> {
+            return localVarFp.updateEntityGraphDefinition(id, requestBody, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -379,12 +379,12 @@ export interface EntityGraphDefinitionApiInterface {
      * Updates EntityGraphDefinition for a given id with a given payload
      * @summary Updates EntityGraphDefinition for a given id with a given payload
      * @param {string} id 
-     * @param {object} body 
+     * @param {{ [key: string]: any; }} requestBody 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof EntityGraphDefinitionApiInterface
      */
-    updateEntityGraphDefinition(id: string, body: object, options?: RawAxiosRequestConfig): AxiosPromise<any>;
+    updateEntityGraphDefinition(id: string, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig): AxiosPromise<any>;
 
 }
 
@@ -438,13 +438,13 @@ export class EntityGraphDefinitionApi extends BaseAPI implements EntityGraphDefi
      * Updates EntityGraphDefinition for a given id with a given payload
      * @summary Updates EntityGraphDefinition for a given id with a given payload
      * @param {string} id 
-     * @param {object} body 
+     * @param {{ [key: string]: any; }} requestBody 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof EntityGraphDefinitionApi
      */
-    public updateEntityGraphDefinition(id: string, body: object, options?: RawAxiosRequestConfig) {
-        return EntityGraphDefinitionApiFp(this.configuration).updateEntityGraphDefinition(id, body, options).then((request) => request(this.axios, this.basePath));
+    public updateEntityGraphDefinition(id: string, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig) {
+        return EntityGraphDefinitionApiFp(this.configuration).updateEntityGraphDefinition(id, requestBody, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

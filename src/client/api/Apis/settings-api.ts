@@ -119,16 +119,16 @@ export const SettingsApiAxiosParamCreator = function (configuration?: Configurat
          * Updates a Settings Record to Eup
          * @summary Updates a Settings Record to Eup
          * @param {string} environment 
-         * @param {object} body 
+         * @param {{ [key: string]: any; }} requestBody 
          * @param {string} [path] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateSettings: async (environment: string, body: object, path?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        updateSettings: async (environment: string, requestBody: { [key: string]: any; }, path?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'environment' is not null or undefined
             assertParamExists('updateSettings', 'environment', environment)
-            // verify required parameter 'body' is not null or undefined
-            assertParamExists('updateSettings', 'body', body)
+            // verify required parameter 'requestBody' is not null or undefined
+            assertParamExists('updateSettings', 'requestBody', requestBody)
             const localVarPath = `/api/v1/Settings/`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -160,7 +160,7 @@ export const SettingsApiAxiosParamCreator = function (configuration?: Configurat
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(body, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(requestBody, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -208,13 +208,13 @@ export const SettingsApiFp = function(configuration?: Configuration) {
          * Updates a Settings Record to Eup
          * @summary Updates a Settings Record to Eup
          * @param {string} environment 
-         * @param {object} body 
+         * @param {{ [key: string]: any; }} requestBody 
          * @param {string} [path] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async updateSettings(environment: string, body: object, path?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<any>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.updateSettings(environment, body, path, options);
+        async updateSettings(environment: string, requestBody: { [key: string]: any; }, path?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<any>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateSettings(environment, requestBody, path, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['SettingsApi.updateSettings']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -254,13 +254,13 @@ export const SettingsApiFactory = function (configuration?: Configuration, baseP
          * Updates a Settings Record to Eup
          * @summary Updates a Settings Record to Eup
          * @param {string} environment 
-         * @param {object} body 
+         * @param {{ [key: string]: any; }} requestBody 
          * @param {string} [path] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateSettings(environment: string, body: object, path?: string, options?: any): AxiosPromise<any> {
-            return localVarFp.updateSettings(environment, body, path, options).then((request) => request(axios, basePath));
+        updateSettings(environment: string, requestBody: { [key: string]: any; }, path?: string, options?: any): AxiosPromise<any> {
+            return localVarFp.updateSettings(environment, requestBody, path, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -296,13 +296,13 @@ export interface SettingsApiInterface {
      * Updates a Settings Record to Eup
      * @summary Updates a Settings Record to Eup
      * @param {string} environment 
-     * @param {object} body 
+     * @param {{ [key: string]: any; }} requestBody 
      * @param {string} [path] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof SettingsApiInterface
      */
-    updateSettings(environment: string, body: object, path?: string, options?: RawAxiosRequestConfig): AxiosPromise<any>;
+    updateSettings(environment: string, requestBody: { [key: string]: any; }, path?: string, options?: RawAxiosRequestConfig): AxiosPromise<any>;
 
 }
 
@@ -342,14 +342,14 @@ export class SettingsApi extends BaseAPI implements SettingsApiInterface {
      * Updates a Settings Record to Eup
      * @summary Updates a Settings Record to Eup
      * @param {string} environment 
-     * @param {object} body 
+     * @param {{ [key: string]: any; }} requestBody 
      * @param {string} [path] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof SettingsApi
      */
-    public updateSettings(environment: string, body: object, path?: string, options?: RawAxiosRequestConfig) {
-        return SettingsApiFp(this.configuration).updateSettings(environment, body, path, options).then((request) => request(this.axios, this.basePath));
+    public updateSettings(environment: string, requestBody: { [key: string]: any; }, path?: string, options?: RawAxiosRequestConfig) {
+        return SettingsApiFp(this.configuration).updateSettings(environment, requestBody, path, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

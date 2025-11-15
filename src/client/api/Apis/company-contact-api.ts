@@ -213,17 +213,17 @@ export const CompanyContactApiAxiosParamCreator = function (configuration?: Conf
          * @summary Updates Company-Contact Relation to EUP
          * @param {string} companyid 
          * @param {string} contactid 
-         * @param {object} body 
+         * @param {{ [key: string]: any; }} requestBody 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateCompanyContact: async (companyid: string, contactid: string, body: object, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        updateCompanyContact: async (companyid: string, contactid: string, requestBody: { [key: string]: any; }, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'companyid' is not null or undefined
             assertParamExists('updateCompanyContact', 'companyid', companyid)
             // verify required parameter 'contactid' is not null or undefined
             assertParamExists('updateCompanyContact', 'contactid', contactid)
-            // verify required parameter 'body' is not null or undefined
-            assertParamExists('updateCompanyContact', 'body', body)
+            // verify required parameter 'requestBody' is not null or undefined
+            assertParamExists('updateCompanyContact', 'requestBody', requestBody)
             const localVarPath = `/api/v1/CompanyContact/`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -255,7 +255,7 @@ export const CompanyContactApiAxiosParamCreator = function (configuration?: Conf
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(body, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(requestBody, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -331,12 +331,12 @@ export const CompanyContactApiFp = function(configuration?: Configuration) {
          * @summary Updates Company-Contact Relation to EUP
          * @param {string} companyid 
          * @param {string} contactid 
-         * @param {object} body 
+         * @param {{ [key: string]: any; }} requestBody 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async updateCompanyContact(companyid: string, contactid: string, body: object, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<any>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.updateCompanyContact(companyid, contactid, body, options);
+        async updateCompanyContact(companyid: string, contactid: string, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<any>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateCompanyContact(companyid, contactid, requestBody, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['CompanyContactApi.updateCompanyContact']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -398,12 +398,12 @@ export const CompanyContactApiFactory = function (configuration?: Configuration,
          * @summary Updates Company-Contact Relation to EUP
          * @param {string} companyid 
          * @param {string} contactid 
-         * @param {object} body 
+         * @param {{ [key: string]: any; }} requestBody 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateCompanyContact(companyid: string, contactid: string, body: object, options?: any): AxiosPromise<any> {
-            return localVarFp.updateCompanyContact(companyid, contactid, body, options).then((request) => request(axios, basePath));
+        updateCompanyContact(companyid: string, contactid: string, requestBody: { [key: string]: any; }, options?: any): AxiosPromise<any> {
+            return localVarFp.updateCompanyContact(companyid, contactid, requestBody, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -461,12 +461,12 @@ export interface CompanyContactApiInterface {
      * @summary Updates Company-Contact Relation to EUP
      * @param {string} companyid 
      * @param {string} contactid 
-     * @param {object} body 
+     * @param {{ [key: string]: any; }} requestBody 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof CompanyContactApiInterface
      */
-    updateCompanyContact(companyid: string, contactid: string, body: object, options?: RawAxiosRequestConfig): AxiosPromise<any>;
+    updateCompanyContact(companyid: string, contactid: string, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig): AxiosPromise<any>;
 
 }
 
@@ -532,13 +532,13 @@ export class CompanyContactApi extends BaseAPI implements CompanyContactApiInter
      * @summary Updates Company-Contact Relation to EUP
      * @param {string} companyid 
      * @param {string} contactid 
-     * @param {object} body 
+     * @param {{ [key: string]: any; }} requestBody 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof CompanyContactApi
      */
-    public updateCompanyContact(companyid: string, contactid: string, body: object, options?: RawAxiosRequestConfig) {
-        return CompanyContactApiFp(this.configuration).updateCompanyContact(companyid, contactid, body, options).then((request) => request(this.axios, this.basePath));
+    public updateCompanyContact(companyid: string, contactid: string, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig) {
+        return CompanyContactApiFp(this.configuration).updateCompanyContact(companyid, contactid, requestBody, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

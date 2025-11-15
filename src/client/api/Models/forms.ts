@@ -42,10 +42,10 @@ export interface Forms {
     'title'?: string;
     /**
      * 
-     * @type {object}
+     * @type {{ [key: string]: any; }}
      * @memberof Forms
      */
-    'fields': object;
+    'fields': { [key: string]: any; };
     /**
      * 
      * @type {string}

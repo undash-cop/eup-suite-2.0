@@ -13,7 +13,7 @@
 		"lint": "eslint app/",
 		"lint:fix": "eslint app/ --fix",
 		"openapi-generator": "rm -rf ./src/client/api && openapi-generator-cli generate -g typescript-axios -c ./openapi.config.json --skip-validate-spec  -o ./src/client/api",
-		"generate-integration-open-api": "yarn run openapi-generator -i http://localhost:7000/api/v1/openapi.json",
+		"generate-integration-open-api": "yarn run openapi-generator -i http://fast-eup-server.undash-cop.com/api/v1/openapi.json",
 		"generate-production-open-api": "yarn run openapi-generator -i https://fast-eup-server.undash-cop.com/api/v1/openapi.json",
 		"generate-integration-open-api-local": "yarn run openapi-generator -i http://localhost:7000/api/v1/openapi.json",
 		"dev": "yarn run generate-integration-open-api && webpack serve --env development",
@@ -161,7 +161,8 @@
 		"reselect": "4.1.6",
 		"short-unique-id": "^3.2.3",
 		"styled-components": "^5.3.1",
-		"styled-icons": "^10.38.0"
+		"styled-icons": "^10.38.0",
+		"yarn": "^1.22.22"
 	},
 	"resolutions": {
 		"@types/react": "17.0.44"

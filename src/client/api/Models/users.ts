@@ -54,10 +54,10 @@ export interface Users {
     'phone'?: string;
     /**
      * 
-     * @type {object}
+     * @type {{ [key: string]: any; }}
      * @memberof Users
      */
-    'address'?: object | null;
+    'address'?: { [key: string]: any; } | null;
     /**
      * 
      * @type {number}

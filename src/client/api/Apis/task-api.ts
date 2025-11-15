@@ -164,15 +164,15 @@ export const TaskApiAxiosParamCreator = function (configuration?: Configuration)
          * Updates a Task Record to EUP Suite
          * @summary Updates a Task Record to EUP Suite
          * @param {number} taskId 
-         * @param {object} body 
+         * @param {{ [key: string]: any; }} requestBody 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateTask: async (taskId: number, body: object, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        updateTask: async (taskId: number, requestBody: { [key: string]: any; }, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'taskId' is not null or undefined
             assertParamExists('updateTask', 'taskId', taskId)
-            // verify required parameter 'body' is not null or undefined
-            assertParamExists('updateTask', 'body', body)
+            // verify required parameter 'requestBody' is not null or undefined
+            assertParamExists('updateTask', 'requestBody', requestBody)
             const localVarPath = `/api/v1/Task/`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -200,7 +200,7 @@ export const TaskApiAxiosParamCreator = function (configuration?: Configuration)
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(body, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(requestBody, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -262,12 +262,12 @@ export const TaskApiFp = function(configuration?: Configuration) {
          * Updates a Task Record to EUP Suite
          * @summary Updates a Task Record to EUP Suite
          * @param {number} taskId 
-         * @param {object} body 
+         * @param {{ [key: string]: any; }} requestBody 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async updateTask(taskId: number, body: object, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<any>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.updateTask(taskId, body, options);
+        async updateTask(taskId: number, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<any>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateTask(taskId, requestBody, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['TaskApi.updateTask']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -318,12 +318,12 @@ export const TaskApiFactory = function (configuration?: Configuration, basePath?
          * Updates a Task Record to EUP Suite
          * @summary Updates a Task Record to EUP Suite
          * @param {number} taskId 
-         * @param {object} body 
+         * @param {{ [key: string]: any; }} requestBody 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateTask(taskId: number, body: object, options?: any): AxiosPromise<any> {
-            return localVarFp.updateTask(taskId, body, options).then((request) => request(axios, basePath));
+        updateTask(taskId: number, requestBody: { [key: string]: any; }, options?: any): AxiosPromise<any> {
+            return localVarFp.updateTask(taskId, requestBody, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -370,12 +370,12 @@ export interface TaskApiInterface {
      * Updates a Task Record to EUP Suite
      * @summary Updates a Task Record to EUP Suite
      * @param {number} taskId 
-     * @param {object} body 
+     * @param {{ [key: string]: any; }} requestBody 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof TaskApiInterface
      */
-    updateTask(taskId: number, body: object, options?: RawAxiosRequestConfig): AxiosPromise<any>;
+    updateTask(taskId: number, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig): AxiosPromise<any>;
 
 }
 
@@ -428,13 +428,13 @@ export class TaskApi extends BaseAPI implements TaskApiInterface {
      * Updates a Task Record to EUP Suite
      * @summary Updates a Task Record to EUP Suite
      * @param {number} taskId 
-     * @param {object} body 
+     * @param {{ [key: string]: any; }} requestBody 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof TaskApi
      */
-    public updateTask(taskId: number, body: object, options?: RawAxiosRequestConfig) {
-        return TaskApiFp(this.configuration).updateTask(taskId, body, options).then((request) => request(this.axios, this.basePath));
+    public updateTask(taskId: number, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig) {
+        return TaskApiFp(this.configuration).updateTask(taskId, requestBody, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

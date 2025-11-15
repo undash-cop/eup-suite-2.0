@@ -84,16 +84,16 @@ export interface Contact {
     'phone2'?: string | null;
     /**
      * 
-     * @type {object}
+     * @type {{ [key: string]: any; }}
      * @memberof Contact
      */
-    'address1'?: object | null;
+    'address1'?: { [key: string]: any; } | null;
     /**
      * 
-     * @type {object}
+     * @type {{ [key: string]: any; }}
      * @memberof Contact
      */
-    'address2'?: object | null;
+    'address2'?: { [key: string]: any; } | null;
     /**
      * 
      * @type {string}

@@ -28,9 +28,9 @@ export interface BulkUpdateOpportunityRecords {
     'opportunity_ids': Array<number>;
     /**
      * 
-     * @type {object}
+     * @type {{ [key: string]: any; }}
      * @memberof BulkUpdateOpportunityRecords
      */
-    'payload': object;
+    'payload': { [key: string]: any; };
 }
 

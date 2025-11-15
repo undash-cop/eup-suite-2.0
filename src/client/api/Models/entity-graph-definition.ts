@@ -46,9 +46,9 @@ export interface EntityGraphDefinition {
     'to': string;
     /**
      * 
-     * @type {Array<object>}
+     * @type {Array<{ [key: string]: any; }>}
      * @memberof EntityGraphDefinition
      */
-    'xattrs'?: Array<object>;
+    'xattrs'?: Array<{ [key: string]: any; }>;
 }
 

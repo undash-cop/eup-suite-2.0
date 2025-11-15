@@ -42,10 +42,10 @@ export interface Opportunity {
     'title'?: string | null;
     /**
      * 
-     * @type {object}
+     * @type {{ [key: string]: any; }}
      * @memberof Opportunity
      */
-    'address'?: object | null;
+    'address'?: { [key: string]: any; } | null;
     /**
      * 
      * @type {string}

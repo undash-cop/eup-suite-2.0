@@ -159,15 +159,15 @@ export const ProjectApiAxiosParamCreator = function (configuration?: Configurati
          * Updates a Projects Record to EUP Suite
          * @summary Updates a Projects Record to EUP Suite
          * @param {number} projectId 
-         * @param {object} body 
+         * @param {{ [key: string]: any; }} requestBody 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateProjects: async (projectId: number, body: object, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        updateProjects: async (projectId: number, requestBody: { [key: string]: any; }, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'projectId' is not null or undefined
             assertParamExists('updateProjects', 'projectId', projectId)
-            // verify required parameter 'body' is not null or undefined
-            assertParamExists('updateProjects', 'body', body)
+            // verify required parameter 'requestBody' is not null or undefined
+            assertParamExists('updateProjects', 'requestBody', requestBody)
             const localVarPath = `/api/v1/Project/`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -195,7 +195,7 @@ export const ProjectApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(body, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(requestBody, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -256,12 +256,12 @@ export const ProjectApiFp = function(configuration?: Configuration) {
          * Updates a Projects Record to EUP Suite
          * @summary Updates a Projects Record to EUP Suite
          * @param {number} projectId 
-         * @param {object} body 
+         * @param {{ [key: string]: any; }} requestBody 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async updateProjects(projectId: number, body: object, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<any>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.updateProjects(projectId, body, options);
+        async updateProjects(projectId: number, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<any>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateProjects(projectId, requestBody, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ProjectApi.updateProjects']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -311,12 +311,12 @@ export const ProjectApiFactory = function (configuration?: Configuration, basePa
          * Updates a Projects Record to EUP Suite
          * @summary Updates a Projects Record to EUP Suite
          * @param {number} projectId 
-         * @param {object} body 
+         * @param {{ [key: string]: any; }} requestBody 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateProjects(projectId: number, body: object, options?: any): AxiosPromise<any> {
-            return localVarFp.updateProjects(projectId, body, options).then((request) => request(axios, basePath));
+        updateProjects(projectId: number, requestBody: { [key: string]: any; }, options?: any): AxiosPromise<any> {
+            return localVarFp.updateProjects(projectId, requestBody, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -362,12 +362,12 @@ export interface ProjectApiInterface {
      * Updates a Projects Record to EUP Suite
      * @summary Updates a Projects Record to EUP Suite
      * @param {number} projectId 
-     * @param {object} body 
+     * @param {{ [key: string]: any; }} requestBody 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof ProjectApiInterface
      */
-    updateProjects(projectId: number, body: object, options?: RawAxiosRequestConfig): AxiosPromise<any>;
+    updateProjects(projectId: number, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig): AxiosPromise<any>;
 
 }
 
@@ -419,13 +419,13 @@ export class ProjectApi extends BaseAPI implements ProjectApiInterface {
      * Updates a Projects Record to EUP Suite
      * @summary Updates a Projects Record to EUP Suite
      * @param {number} projectId 
-     * @param {object} body 
+     * @param {{ [key: string]: any; }} requestBody 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof ProjectApi
      */
-    public updateProjects(projectId: number, body: object, options?: RawAxiosRequestConfig) {
-        return ProjectApiFp(this.configuration).updateProjects(projectId, body, options).then((request) => request(this.axios, this.basePath));
+    public updateProjects(projectId: number, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig) {
+        return ProjectApiFp(this.configuration).updateProjects(projectId, requestBody, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
