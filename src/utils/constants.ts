@@ -270,7 +270,7 @@ export const ORG_STATUS = ['Active', 'Archive', 'Closed', 'Pre-registration'];
 
 export { DATE_FORMATS, TIME_FORMATS, NO_OF_EMPLOYEES };
 
-export const DEFAULT_SERVER_URL = 'http://fast-eup-server.undash-cop.com';
+export const DEFAULT_SERVER_URL = 'https://fast-eup-server.undash-cop.com';
 
 export const ROLES = {};
 
