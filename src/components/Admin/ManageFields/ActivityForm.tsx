@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Form, Input } from 'antd';
-import { FormInstance } from 'antd/lib/form/Form';
+import { FormInstance } from 'antd/es/form';
 
 interface IProps {
 	record?: ManageFieldsNS.IActivity;

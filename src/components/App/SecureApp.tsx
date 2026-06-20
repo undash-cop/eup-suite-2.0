@@ -8,6 +8,7 @@ import _ from 'lodash';
 import { useActions } from 'kea';
 
 import appLogic from 'logics/appLogic';
+import type Keycloak from 'keycloak-js';
 import { KeycloakProvider } from 'lib/react-keycloak';
 import { client } from 'app-ui/utils/AuthHelper';
 import { detachedAppLoader } from 'app-ui/utils/common';
@@ -18,7 +19,7 @@ const LazyLayout = React.lazy(() => import('./AppLayout'));
 const SecureApp: React.FC = () => {
 	const { syncAppData } = useActions(appLogic);
 
-	const handleAuthSuccess = (keycloak: Keycloak.KeycloakInstance): void => {
+	const handleAuthSuccess = (keycloak: Keycloak): void => {
 		const { tokenParsed } = keycloak;
 		const user = {
 			id: _.get(tokenParsed, 'sub') as string,

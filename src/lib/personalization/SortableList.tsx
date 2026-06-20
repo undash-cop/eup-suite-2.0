@@ -37,7 +37,7 @@ const DragHandle = SortableHandle(() => (
 	</Button>
 ));
 
-const SortableItem = SortableElement(
+const SortableItemComponent = SortableElement(
 	({
 		selectedColumns,
 		item,
@@ -93,8 +93,9 @@ const SortableList = (props: ISortableListProps) => {
 	const { listItems, selectedColumns, handleCheckBoxClick, modifiedColumns, setPinnedItems, pinnedItems } = props;
 
 	const renderListItem = (item: string, index: number) => {
+		const Item = SortableItemComponent as unknown as React.ComponentType<ISortableItemProps & { index: number }>;
 		return (
-			<SortableItem
+			<Item
 				key={index}
 				index={index}
 				selectedColumns={selectedColumns}
@@ -110,4 +111,6 @@ const SortableList = (props: ISortableListProps) => {
 	return <List dataSource={listItems} renderItem={renderListItem} />;
 };
 
-export default SortableContainer(SortableList);
+const SortableListContainer = SortableContainer(SortableList) as React.ComponentType<ISortableListProps>;
+
+export default SortableListContainer;

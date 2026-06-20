@@ -5,9 +5,8 @@
 
 import React, { useState } from 'react';
 import _ from 'lodash';
-import { Space, Empty, Card, Col, Row, Avatar, Button, Modal } from 'antd';
+import { Space, Empty, Card, Col, Row, Avatar, Button, Modal, Form } from 'antd';
 import { EditOutlined, EllipsisOutlined, SettingOutlined } from '@ant-design/icons';
-import { useForm } from 'antd/lib/form/Form';
 import { useQueryClient } from 'react-query';
 import randomColor from 'randomcolor';
 
@@ -25,7 +24,7 @@ const Projects: React.FC = () => {
 	const queryClient = useQueryClient();
 	const [visible, setVisible] = useState(false);
 	const [record, setRecord] = useState<Projects>();
-	const [form] = useForm();
+	const [form] = Form.useForm();
 
 	const userResult = useUsers();
 	const projectsResult = useProjects();
@@ -146,7 +145,7 @@ const Projects: React.FC = () => {
 				</Row>
 			</Card>
 			<Modal
-				visible={visible}
+				open={visible}
 				title={record ? 'Update Project' : 'Add New Project'}
 				okText={record ? 'Update Project' : 'Add Project'}
 				okButtonProps={{ loading: updateProject.isLoading || createProject.isLoading }}

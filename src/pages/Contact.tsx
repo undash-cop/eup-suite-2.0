@@ -5,7 +5,8 @@
 
 import React, { useState } from 'react';
 // import _ from 'lodash';
-import { Row, Col, PageHeader } from 'antd';
+import PageHeader from 'app-ui/lib/antd/PageHeader';
+import { Row, Col } from 'antd';
 import { useParams } from 'react-router-dom';
 
 import QueryBoundary from 'components/QueryBoundary/QueryBoundary';

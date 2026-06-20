@@ -53,10 +53,6 @@ export const EntityDefinitionApiAxiosParamCreator = function (configuration?: Co
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
 
     
             localVarHeaderParameter['Content-Type'] = 'application/json';
@@ -93,10 +89,6 @@ export const EntityDefinitionApiAxiosParamCreator = function (configuration?: Co
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
-
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
 
             if (entityName !== undefined) {
                 localVarQueryParameter['entity_name'] = entityName;
@@ -138,10 +130,6 @@ export const EntityDefinitionApiAxiosParamCreator = function (configuration?: Co
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
-
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
 
             if (entityDefinitionId !== undefined) {
                 localVarQueryParameter['entity_definition_id'] = entityDefinitionId;
@@ -188,10 +176,6 @@ export const EntityDefinitionApiAxiosParamCreator = function (configuration?: Co
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
             const localVarFormParams = new ((configuration && configuration.formDataCtor) || FormData)();
-
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
 
             if (payload) {
                 localVarFormParams.append('payload', payload.join(COLLECTION_FORMATS.csv));

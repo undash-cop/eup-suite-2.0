@@ -3,7 +3,7 @@
  * @description common function
  */
 import _ from 'lodash';
-import { CompareFn } from 'antd/lib/table/interface';
+import { CompareFn } from 'antd/es/table/interface';
 
 const detachedAppLoader = (): void => {
 	const initialLoader: HTMLElement | null = document.getElementById('splash-screen');

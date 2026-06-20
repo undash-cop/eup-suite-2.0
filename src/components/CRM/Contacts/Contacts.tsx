@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import { Button, Space, Table } from 'antd';
 import _ from 'lodash';
 // import { useQueryClient } from 'react-query';
-import { ColumnsType } from 'antd/lib/table';
+import { ColumnsType } from 'antd/es/table';
 
 import { sorter } from 'utils/common';
 import useContacts from 'hooks/useContacts';
@@ -249,7 +249,7 @@ const Contacts: React.FC<any> = () => {
 				scroll={{ x: 'max-content' }}
 			/>
 			{/* <Modal
-				visible={visible}
+				open={visible}
 				title={record ? 'Update User' : 'Add New User'}
 				okText={record ? 'Update User' : 'Add User'}
 				okButtonProps={{ loading: updateUserGroups.isLoading || addNewUserToGroups.isLoading }}

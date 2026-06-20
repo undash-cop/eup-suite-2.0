@@ -1,0 +1,8 @@
+/**
+ * Copy to main.js and adjust for your environment.
+ */
+window.AUTH_URL = 'https://secure.undash-cop.com';
+window.API_BASE_URL = 'https://fast-eup-server.undash-cop.com';
+// window.MATOMO_API_URL = '';
+// window.MATOMO_TOKEN_AUTH = '';
+// window.MATOMO_SITE_ID = 0;

@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import _ from 'lodash';
 import { CloseOutlined, EditOutlined } from '@ant-design/icons';
-import { Table, Button, Tag, Modal, Space } from 'antd';
-import { useForm } from 'antd/lib/form/Form';
+import { Table, Button, Tag, Modal, Space, Form } from 'antd';
 import { useQueryClient } from 'react-query';
 
 import QueryBoundary from 'app-ui/components/QueryBoundary/QueryBoundary';
@@ -13,7 +12,7 @@ import useAddNewUserToGroups from 'hooks/useAddNewUserToGroups';
 import useUpdateUserGroups from 'hooks/useUpdateUserGroups';
 import useUpdateUserInfo from 'hooks/useUpdateUserInfo';
 import { sorter } from 'utils/common';
-import { ColumnsType } from 'antd/lib/table';
+import { ColumnsType } from 'antd/es/table';
 
 interface IProp {
 	teamName?: string;
@@ -23,7 +22,7 @@ const Users: React.FC<IProp> = ({ teamName }) => {
 	const queryClient = useQueryClient();
 	const [visible, setVisible] = useState(false);
 	const [record, setRecord] = useState<Users>();
-	const [form] = useForm();
+	const [form] = Form.useForm();
 	const addNewUserToGroups = useAddNewUserToGroups();
 	const updateUserGroups = useUpdateUserGroups();
 	// const teamResult = useTeams();
@@ -177,7 +176,7 @@ const Users: React.FC<IProp> = ({ teamName }) => {
 				scroll={{ x: 'max-content' }}
 			/>
 			<Modal
-				visible={visible}
+				open={visible}
 				title={record ? 'Update User' : 'Add New User'}
 				okText={record ? 'Update User' : 'Add User'}
 				okButtonProps={{ loading: updateUserGroups.isLoading || addNewUserToGroups.isLoading }}

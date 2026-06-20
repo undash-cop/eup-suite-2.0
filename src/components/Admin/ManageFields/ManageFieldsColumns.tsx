@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button, Space, Typography, Switch } from 'antd';
-import { ColumnsType } from 'antd/lib/table';
+import { ColumnsType } from 'antd/es/table';
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
 
 interface IManageFieldsColumnsProps {

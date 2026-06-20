@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { Button, Result, Space } from 'antd';
 import { HomeOutlined, ReloadOutlined, WarningFilled } from '@ant-design/icons';
 
-import { ResultProps } from 'antd/lib/result';
+import { ResultProps } from 'antd/es/result';
 import pageRoutes from 'app-ui/utils/generatePageRoutes';
 /**
  * interface for Error

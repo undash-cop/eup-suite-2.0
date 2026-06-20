@@ -5,9 +5,11 @@ import axios from 'axios';
 import { DEFAULT_APP_NAME, DEFAULT_SERVER_URL } from './constants';
 import { KeycloakClient } from 'app-ui/lib/react-keycloak';
 
-type KeycloakConfig = import('keycloak-js').KeycloakConfig;
+export { getKeycloakRedirectUri } from './keycloakRedirect';
 
-interface Config extends KeycloakConfig {
+type KeycloakServerConfig = import('keycloak-js').KeycloakServerConfig;
+
+interface Config extends KeycloakServerConfig {
 	issuer?: string;
 }
 
@@ -94,7 +96,8 @@ export const getConfig = () => {
 			initOptions: {
 				onLoad: 'login-required',
 				checkLoginIframe: false,
-				token: '',
+				pkceMethod: 'S256',
+				enableLogging: window.location.hostname === 'localhost',
 			},
 		},
 		agent: {

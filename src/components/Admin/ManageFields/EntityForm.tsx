@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
 import { Button, Form, Input } from 'antd';
-import { useForm } from 'antd/lib/form/Form';
 
 interface IEntityFormProps {
 	onSubmit: (values: ManageFieldsNS.IEntityFormData) => void;
@@ -9,7 +8,7 @@ interface IEntityFormProps {
 }
 
 const EntityForm: React.FC<IEntityFormProps> = ({ onSubmit, entityName, loading }) => {
-	const [form] = useForm();
+	const [form] = Form.useForm();
 
 	useEffect(() => {
 		form.setFieldsValue({ entityName });

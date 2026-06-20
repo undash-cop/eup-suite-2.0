@@ -28,9 +28,11 @@ const FileUpload: React.FC<PriceInputProps> = ({
 				className='inputfile'
 				accept={accept}
 				onChange={(e) => {
-					const file = _.get(e.target, ['files', 0]);
-					setFilename(file.name);
-					onChange(file);
+					const file = _.get(e.target, ['files', 0]) as File | undefined;
+					if (file) {
+						setFilename(file.name);
+						onChange(file);
+					}
 				}}
 			/>
 			<Space>

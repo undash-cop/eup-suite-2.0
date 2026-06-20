@@ -4,7 +4,8 @@
  */
 
 import React from 'react';
-import { PageHeader } from 'antd';
+import PageHeader from 'app-ui/lib/antd/PageHeader';
+
 
 import ScrumBoardComponent from 'app-ui/components/Development/ScrumBoard/ScrumBoard';
 /**

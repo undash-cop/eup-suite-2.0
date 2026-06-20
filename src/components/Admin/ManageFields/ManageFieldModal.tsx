@@ -43,7 +43,7 @@ const ManageFieldModal: React.FC<IProps> = ({ record, onSubmit, visible, onClose
 	return (
 		<Modal
 			title={visible === 'edit' ? 'Edit Custom Field' : 'Create Custom Field'}
-			visible={!!visible}
+			open={!!visible}
 			footer={null}
 			maskClosable={false}
 			onCancel={handleCancel}

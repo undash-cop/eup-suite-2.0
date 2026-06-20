@@ -4,16 +4,16 @@
  */
 
 import React from 'react';
-import { KeycloakInitOptions, KeycloakInstance } from 'keycloak-js';
+import Keycloak, { KeycloakInitOptions } from 'keycloak-js';
 
 export interface IKeycloakContext {
 	isAuthenticated: boolean;
-	keycloak: KeycloakInstance;
+	keycloak: Keycloak;
 	initOptions: KeycloakInitOptions;
 }
 
 export default React.createContext<IKeycloakContext>({
 	isAuthenticated: false,
-	keycloak: {} as KeycloakInstance,
+	keycloak: {} as Keycloak,
 	initOptions: {},
 });

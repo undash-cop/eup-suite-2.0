@@ -6,7 +6,7 @@
 import React from 'react';
 import classnames from 'classnames';
 import { List } from 'antd';
-import { PaginationConfig } from 'antd/lib/pagination';
+import type { ListProps } from 'antd';
 
 import ActivityItem from './ActivityItem';
 import { IRecord } from './Activities';
@@ -14,7 +14,7 @@ import { IRecord } from './Activities';
 interface IProps {
 	previewMode: boolean;
 	dataSource?: FormSubmissions[];
-	pagination: PaginationConfig | false;
+	pagination: ListProps<FormSubmissions>['pagination'];
 	header?: JSX.Element;
 	entity: string;
 	record: IRecord;

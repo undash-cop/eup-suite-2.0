@@ -6,10 +6,12 @@
 import React from 'react';
 import { Provider } from 'react-redux';
 import { QueryClient, QueryClientProvider } from 'react-query';
+import { ConfigProvider } from 'antd';
 // import { ReactQueryDevtools } from 'react-query/devtools';
 
 import RQConfig from './../../react-query.config';
 import store from 'store/index';
+import { antdTheme } from 'app-ui/lib/antd/theme';
 
 const withProviders = (Component: React.JSXElementConstructor<any>): React.FC<any> => {
 	const queryClient = new QueryClient(RQConfig);
@@ -18,7 +20,9 @@ const withProviders = (Component: React.JSXElementConstructor<any>): React.FC<an
 		return (
 			<Provider store={store}>
 				<QueryClientProvider client={queryClient}>
-					<Component {...props} />
+					<ConfigProvider theme={antdTheme}>
+						<Component {...props} />
+					</ConfigProvider>
 					{/* <ReactQueryDevtools /> */}
 				</QueryClientProvider>
 			</Provider>

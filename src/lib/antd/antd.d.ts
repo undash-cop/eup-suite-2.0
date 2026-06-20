@@ -1,8 +1,8 @@
-declare type Moment = import('antd/node_modules/moment/ts3.1-typings/moment').Moment;
+declare type Dayjs = import('dayjs').Dayjs;
 declare type RangeValue<DateType> = import('rc-picker/lib/interface').RangeValue<DateType>;
 declare type EventValue<DateType> = import('rc-picker/lib/interface').EventValue<DateType>;
 
-type RangesType = [EventValue<Moment>, EventValue<Moment>];
+type RangesType = [EventValue<Dayjs>, EventValue<Dayjs>];
 declare type Ranges = Record<string, RangesType | (() => RangesType)>;
 
 /**
@@ -14,19 +14,21 @@ interface IRangePickerExtraProps {
 	disablePast?: boolean;
 	showToday?: boolean;
 	ranges?: true | Ranges;
+	value?: string[];
+	onChange?: (dates: string[], formatString: [string, string]) => void;
 }
 
-declare type IRangePickerProps = IRangePickerExtraProps & Omit<RangePickerProps, 'ranges'>;
+declare type IRangePickerProps = IRangePickerExtraProps & Omit<import('antd/es/date-picker').RangePickerProps, 'presets'>;
 
 declare interface ITableExtraProps {
 	error?: boolean | ErrorResult;
 	pageSize?: number;
 }
 
-declare type ITableProps = import('antd/lib/table/Table').TableProps<any> & ITableExtraProps;
+declare type ITableProps = import('antd/es/table').TableProps<any> & ITableExtraProps;
 
 declare interface ITableStates {
 	dataSource: any[] | undefined;
-	pagination?: false | import('antd/lib/table/Table').TablePaginationConfig;
+	pagination?: false | import('antd/es/table').TablePaginationConfig;
 	scrollY?: string | number;
 }

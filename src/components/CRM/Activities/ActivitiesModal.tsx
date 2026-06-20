@@ -44,12 +44,12 @@ const ActivitiesModal: React.FC<IActivitiesModalProps> = (props) => {
 	return (
 		<Modal
 			title={title}
-			visible={visible}
-			bodyStyle={{ position: 'relative' }}
+			open={visible}
+			styles={{ body: { position: 'relative' } }}
 			width='60%'
 			closable
 			footer={null}
-			destroyOnClose
+			destroyOnHidden
 			maskClosable={false}
 			onCancel={handleClose}
 		>

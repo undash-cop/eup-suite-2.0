@@ -53,10 +53,6 @@ export const FormsApiAxiosParamCreator = function (configuration?: Configuration
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
 
     
             localVarHeaderParameter['Content-Type'] = 'application/json';
@@ -93,10 +89,6 @@ export const FormsApiAxiosParamCreator = function (configuration?: Configuration
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
 
     
             localVarHeaderParameter['Content-Type'] = 'application/json';
@@ -130,10 +122,6 @@ export const FormsApiAxiosParamCreator = function (configuration?: Configuration
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
 
     
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -148,13 +136,13 @@ export const FormsApiAxiosParamCreator = function (configuration?: Configuration
         /**
          * Updates a forms Record to EUP
          * @summary Updates a forms Record to EUP
-         * @param {{ [key: string]: any; }} requestBody 
+         * @param {object} body 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateForms: async (requestBody: { [key: string]: any; }, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'requestBody' is not null or undefined
-            assertParamExists('updateForms', 'requestBody', requestBody)
+        updateForms: async (body: object, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'body' is not null or undefined
+            assertParamExists('updateForms', 'body', body)
             const localVarPath = `/api/v1/Forms/`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -167,10 +155,6 @@ export const FormsApiAxiosParamCreator = function (configuration?: Configuration
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
 
     
             localVarHeaderParameter['Content-Type'] = 'application/json';
@@ -178,7 +162,7 @@ export const FormsApiAxiosParamCreator = function (configuration?: Configuration
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(requestBody, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(body, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -236,12 +220,12 @@ export const FormsApiFp = function(configuration?: Configuration) {
         /**
          * Updates a forms Record to EUP
          * @summary Updates a forms Record to EUP
-         * @param {{ [key: string]: any; }} requestBody 
+         * @param {object} body 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async updateForms(requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<any>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.updateForms(requestBody, options);
+        async updateForms(body: object, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<any>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateForms(body, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['FormsApi.updateForms']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -288,12 +272,12 @@ export const FormsApiFactory = function (configuration?: Configuration, basePath
         /**
          * Updates a forms Record to EUP
          * @summary Updates a forms Record to EUP
-         * @param {{ [key: string]: any; }} requestBody 
+         * @param {object} body 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateForms(requestBody: { [key: string]: any; }, options?: any): AxiosPromise<any> {
-            return localVarFp.updateForms(requestBody, options).then((request) => request(axios, basePath));
+        updateForms(body: object, options?: any): AxiosPromise<any> {
+            return localVarFp.updateForms(body, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -336,12 +320,12 @@ export interface FormsApiInterface {
     /**
      * Updates a forms Record to EUP
      * @summary Updates a forms Record to EUP
-     * @param {{ [key: string]: any; }} requestBody 
+     * @param {object} body 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof FormsApiInterface
      */
-    updateForms(requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig): AxiosPromise<any>;
+    updateForms(body: object, options?: RawAxiosRequestConfig): AxiosPromise<any>;
 
 }
 
@@ -390,13 +374,13 @@ export class FormsApi extends BaseAPI implements FormsApiInterface {
     /**
      * Updates a forms Record to EUP
      * @summary Updates a forms Record to EUP
-     * @param {{ [key: string]: any; }} requestBody 
+     * @param {object} body 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof FormsApi
      */
-    public updateForms(requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig) {
-        return FormsApiFp(this.configuration).updateForms(requestBody, options).then((request) => request(this.axios, this.basePath));
+    public updateForms(body: object, options?: RawAxiosRequestConfig) {
+        return FormsApiFp(this.configuration).updateForms(body, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

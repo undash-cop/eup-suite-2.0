@@ -81,6 +81,16 @@
 			window.HEAD_INCLUDE = [];
 			window.BODY_INCLUDE = [];
 		</script>
+		<script>
+			(function () {
+				var hash = window.location.hash || '';
+				var search = window.location.search || '';
+				var hasOAuth = /(^|[&#&])(code|error|state)=/.test(hash + search);
+				if (hasOAuth && !window.location.pathname.startsWith('/ui')) {
+					window.location.replace(window.location.origin + '/ui' + search + hash);
+				}
+			})();
+		</script>
 		<script src="./custom/main.js"></script>
 		<script>
 			if (Array.isArray(window.HEAD_INCLUDE)) {

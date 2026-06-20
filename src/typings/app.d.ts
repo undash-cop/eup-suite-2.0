@@ -48,7 +48,7 @@ declare namespace AppNS {
 		launchedFromEpic: boolean;
 		hasManageAccess: boolean;
 		actions: IActions;
-		keycloak: import('keycloak-js').KeycloakInstance;
+		keycloak: import('keycloak-js').default;
 		realmRoles: string[];
 	}
 

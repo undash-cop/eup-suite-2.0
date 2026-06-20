@@ -3,7 +3,6 @@ import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import { Table, Button, Space, Modal, Form, Input, Row, Col } from 'antd';
 import { generatePath, useNavigate } from 'react-router';
-import { useForm } from 'antd/lib/form/Form';
 import { useQueryClient } from 'react-query';
 
 import QueryBoundary from 'app-ui/components/QueryBoundary/QueryBoundary';
@@ -20,7 +19,7 @@ interface IFormData {
 const Teams: React.FC = () => {
 	const queryClient = useQueryClient();
 	const [visible, setVisible] = useState(false);
-	const [form] = useForm();
+	const [form] = Form.useForm();
 	const navigate = useNavigate();
 	const createGroup = useCreateGroup();
 	const deleteGroup = useDeleteGroup();
@@ -118,7 +117,7 @@ const Teams: React.FC = () => {
 				</Col>
 			</Row>
 			<Modal
-				visible={visible}
+				open={visible}
 				okText={'Add'}
 				title='Add New Team'
 				okButtonProps={{ loading: createGroup.isLoading }}

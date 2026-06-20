@@ -4,32 +4,15 @@
  */
 
 import React, { useState } from 'react';
-import {
-	Empty,
-	Calendar,
-	Space,
-	Alert,
-	Row,
-	Col,
-	List,
-	Avatar,
-	Typography,
-	Card,
-	Select,
-	Tag,
-	Button,
-	Badge,
-	Segmented,
-	Modal,
-} from 'antd';
+import { Empty, Calendar, Space, Alert, Row, Col, List, Avatar, Typography, Card, Select, Tag, Button, Badge, Segmented, Modal, Form } from 'antd';
+import dayjs, { Dayjs } from 'dayjs';
 import moment from 'moment';
 import _ from 'lodash';
 import { PushpinOutlined } from '@ant-design/icons';
 import { useQueryClient } from 'react-query';
-import { useForm } from 'antd/lib/form/Form';
 
 import QueryBoundary from 'app-ui/components/QueryBoundary/QueryBoundary';
-import { ISO_DATE_FORMAT, TAGS_DATA } from 'utils/constants';
+import { TAGS_DATA } from 'utils/constants';
 import TaskForm from './TaskForm';
 import useTasks, { CACHE_KEY_TASKS } from 'hooks/useTasks';
 import useAddTask from 'hooks/useAddTask';
@@ -40,12 +23,12 @@ const { CheckableTag } = Tag;
 
 const TaskAndEvents: React.FC = () => {
 	const queryClient = useQueryClient();
-	const [value, setValue] = useState(moment());
-	const [form] = useForm();
+	const [value, setValue] = useState(dayjs());
+	const [form] = Form.useForm();
 	const [visible, setVisible] = useState(false);
 	const [record, setRecord] = useState<Tasks>();
 	const [openRightNav, setRightNav] = useState(true);
-	const [selectedValue, setSelectedValue] = useState(moment());
+	const [selectedValue, setSelectedValue] = useState(dayjs());
 	const [selectedTags, setSelectedTags] = useState(_.map(TAGS_DATA, (tag) => tag.type));
 
 	const taskResult = useTasks();
@@ -63,9 +46,9 @@ const TaskAndEvents: React.FC = () => {
 			(d.activitytype === 'event' || d.activitytype === 'holiday'),
 	);
 
-	const onSelect = (value: Moment) => {
-		setValue(value);
-		setSelectedValue(value);
+	const onSelect = (selected: Dayjs) => {
+		setValue(selected);
+		setSelectedValue(selected);
 	};
 
 	const handleRightNavChange = () => {
@@ -77,8 +60,8 @@ const TaskAndEvents: React.FC = () => {
 		setSelectedTags(nextSelectedTags);
 	};
 
-	const onPanelChange = (value: Moment) => {
-		setValue(value);
+	const onPanelChange = (panelValue: Dayjs) => {
+		setValue(panelValue);
 	};
 	const handleSubmit = (value: Tasks) => {
 		if (value?.range) {
@@ -132,10 +115,10 @@ const TaskAndEvents: React.FC = () => {
 		form.submit();
 	};
 
-	const dateCellRender = (value: moment.Moment) => {
+	const dateCellRender = (cellValue: Dayjs) => {
 		let listData = _.get(
 			_.groupBy(data, (d) => moment(d.startdate).format('YYYY-MM-DD')),
-			value.format(ISO_DATE_FORMAT),
+			cellValue.format('YYYY-MM-DD'),
 			[],
 		);
 		listData = _.filter(listData, (d) => _.includes(selectedTags, d.activitytype));
@@ -212,18 +195,11 @@ const TaskAndEvents: React.FC = () => {
 							onSelect={onSelect}
 							onPanelChange={onPanelChange}
 							dateCellRender={dateCellRender}
-							headerRender={({ value, type, onChange, onTypeChange }) => {
+							headerRender={({ value: headerValue, type, onChange, onTypeChange }) => {
 								const start = 0;
 								const end = 12;
 								const monthOptions = [];
-
-								const current = value.clone();
-								const localeData = value.localeData();
-								const months = [];
-								for (let i = 0; i < 12; i++) {
-									current.month(i);
-									months.push(localeData.monthsShort(current));
-								}
+								const months = Array.from({ length: 12 }, (_, i) => dayjs().month(i).format('MMM'));
 
 								for (let index = start; index < end; index++) {
 									monthOptions.push(
@@ -232,9 +208,8 @@ const TaskAndEvents: React.FC = () => {
 										</Select.Option>,
 									);
 								}
-								const month = value.month();
-
-								const year = value.year();
+								const month = headerValue.month();
+								const year = headerValue.year();
 								const options = [];
 								for (let i = year - 2; i < year + 15; i += 1) {
 									options.push(
@@ -248,7 +223,7 @@ const TaskAndEvents: React.FC = () => {
 										<Space style={{ justifyContent: 'space-between', width: '100%' }}>
 											<Space>
 												<Alert
-													message={`Today: ${
+													title={`Today: ${
 														selectedValue && selectedValue.format('YYYY-MM-DD')
 													}`}
 												/>
@@ -256,11 +231,10 @@ const TaskAndEvents: React.FC = () => {
 											<Row gutter={8}>
 												<Col>
 													<Select
-														dropdownMatchSelectWidth={false}
+														popupMatchSelectWidth={false}
 														className='my-year-select'
 														onChange={(newYear) => {
-															const now = value.clone().year(parseInt(newYear));
-															onChange(now);
+															onChange(headerValue.year(parseInt(String(newYear), 10)));
 														}}
 														value={String(year)}
 													>
@@ -270,12 +244,10 @@ const TaskAndEvents: React.FC = () => {
 												{type === 'month' && (
 													<Col>
 														<Select
-															dropdownMatchSelectWidth={false}
+															popupMatchSelectWidth={false}
 															value={String(month)}
 															onChange={(selectedMonth) => {
-																const newValue = value.clone();
-																newValue.month(parseInt(selectedMonth, 10));
-																onChange(newValue);
+																onChange(headerValue.month(parseInt(String(selectedMonth), 10)));
 															}}
 														>
 															{monthOptions}
@@ -418,7 +390,7 @@ const TaskAndEvents: React.FC = () => {
 				</Row>
 			</Space>
 			<Modal
-				visible={visible}
+				open={visible}
 				title={record ? 'Update Task' : 'Add New Task'}
 				okText={record ? 'Update Task' : 'Add Task'}
 				okButtonProps={{ loading: updateTask.isLoading || addTask.isLoading }}

@@ -1,7 +1,31 @@
 import React, { createElement, useState } from 'react';
-import { Comment, Tooltip, List } from 'antd';
+import { Avatar, List, Tooltip } from 'antd';
 import { DislikeOutlined, LikeOutlined, DislikeFilled, LikeFilled } from '@ant-design/icons';
 import moment from 'moment';
+
+interface CommentProps {
+	actions?: React.ReactNode[];
+	author?: React.ReactNode;
+	avatar?: React.ReactNode;
+	content?: React.ReactNode;
+	datetime?: React.ReactNode;
+}
+
+const Comment: React.FC<CommentProps> = ({ actions, author, avatar, content, datetime }) => (
+	<div className='ant-comment'>
+		<div className='ant-comment-inner'>
+			<div className='ant-comment-avatar'>{typeof avatar === 'string' ? <Avatar src={avatar} /> : avatar}</div>
+			<div className='ant-comment-content'>
+				<div className='ant-comment-content-author'>
+					<span className='ant-comment-content-author-name'>{author}</span>
+					<span className='ant-comment-content-author-time'>{datetime}</span>
+				</div>
+				<div className='ant-comment-content-detail'>{content}</div>
+				{actions ? <ul className='ant-comment-actions'>{actions}</ul> : null}
+			</div>
+		</div>
+	</div>
+);
 
 const Activities: React.FC = () => {
 	const [likes, setLikes] = useState(0);

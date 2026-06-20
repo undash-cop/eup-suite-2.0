@@ -187,7 +187,7 @@ const ManageAcitvityCard: React.FC = () => {
 				</Row>
 				<Modal
 					title={modalType === 'create' ? 'Add Activity' : 'Edit Activity'}
-					visible={!!modalType}
+					open={!!modalType}
 					maskClosable={false}
 					okText='Add'
 					onCancel={handleCancel}

@@ -10,9 +10,10 @@ declare global {
 		MATOMO_TOKEN_AUTH: string;
 		MATOMO_SITE_ID: number;
 		APP_LOGO: any;
+		basePath: string;
 	}
 }
 
 export {};
 
-declare type ButtonProps = import('antd/lib/button').ButtonProps;
+declare type ButtonProps = import('antd/es/button').ButtonProps;

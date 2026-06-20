@@ -15,7 +15,7 @@ import useOrganization from 'hooks/useOrganization';
 import useUpdateOrganization from 'hooks/useUpdateOrganization';
 import { NO_OF_EMPLOYEES, ORG_STATUS } from 'app-ui/utils/constants';
 import { convertBase64 } from 'app-ui/utils/common';
-import { UploadFile } from 'antd/lib/upload/interface';
+import { UploadFile } from 'antd/es/upload/interface';
 
 const EMPLOYEES_OPTIONS = _.map(NO_OF_EMPLOYEES, (value) => ({ label: value, value }));
 const ORG_STATUS_OPTIONS = _.map(ORG_STATUS, (value) => ({ label: value, value }));
@@ -115,7 +115,7 @@ const OrganizationDetails: React.FC = () => {
 						)}
 						<Col span={8}>
 							<Form.Item name='logo' label={`Upload ${logo ? 'New ' : ''}Company Logo`}>
-								<ImgCrop aspect={1} grid={true} rotate={true} maxZoom={5} modalTitle={'Edit Logo'}>
+								<ImgCrop aspect={1} showGrid rotationSlider maxZoom={5} modalTitle={'Edit Logo'}>
 									<Upload
 										name='logo'
 										listType='picture-card'

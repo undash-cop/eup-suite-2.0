@@ -60,10 +60,10 @@ export interface EntityDefinition {
     'displayname'?: string | null;
     /**
      * 
-     * @type {{ [key: string]: any; }}
+     * @type {object}
      * @memberof EntityDefinition
      */
-    'definition'?: { [key: string]: any; } | null;
+    'definition'?: object | null;
     /**
      * 
      * @type {string}

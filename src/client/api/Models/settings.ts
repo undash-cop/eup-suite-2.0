@@ -36,9 +36,9 @@ export interface Settings {
     'environment': string;
     /**
      * 
-     * @type {{ [key: string]: any; }}
+     * @type {object}
      * @memberof Settings
      */
-    'config': { [key: string]: any; };
+    'config': object;
 }
 

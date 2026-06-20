@@ -4,7 +4,8 @@
  */
 
 import React from 'react';
-import { PageHeader } from 'antd';
+import PageHeader from 'app-ui/lib/antd/PageHeader';
+
 
 import ProjectsComponent from 'app-ui/components/Development/Projects/Projects';
 /**

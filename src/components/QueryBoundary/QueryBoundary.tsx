@@ -7,7 +7,7 @@ import React from 'react';
 import { Button, Result, Spin } from 'antd';
 import { UseQueryResult } from 'react-query';
 
-const QueryBoundary: React.FC<Partial<UseQueryResult>> = (props) => {
+const QueryBoundary: React.FC<React.PropsWithChildren<Partial<UseQueryResult>>> = (props) => {
 	const { children, isError, isFetching, isLoading, refetch } = props;
 
 	if (isLoading) {

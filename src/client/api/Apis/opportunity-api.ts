@@ -59,10 +59,6 @@ export const OpportunityApiAxiosParamCreator = function (configuration?: Configu
             const localVarQueryParameter = {} as any;
             const localVarFormParams = new ((configuration && configuration.formDataCtor) || FormData)();
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
             if (mappings !== undefined) {
                 localVarQueryParameter['mappings'] = mappings;
             }
@@ -107,10 +103,6 @@ export const OpportunityApiAxiosParamCreator = function (configuration?: Configu
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
 
     
             localVarHeaderParameter['Content-Type'] = 'application/json';
@@ -146,10 +138,6 @@ export const OpportunityApiAxiosParamCreator = function (configuration?: Configu
             const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
-
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
 
 
     
@@ -187,10 +175,6 @@ export const OpportunityApiAxiosParamCreator = function (configuration?: Configu
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
 
     
             localVarHeaderParameter['Content-Type'] = 'application/json';
@@ -226,10 +210,6 @@ export const OpportunityApiAxiosParamCreator = function (configuration?: Configu
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
             if (opportunityId !== undefined) {
                 localVarQueryParameter['opportunity_id'] = opportunityId;
             }
@@ -253,15 +233,15 @@ export const OpportunityApiAxiosParamCreator = function (configuration?: Configu
          * Updates a Opportunity Record to EUP Suite
          * @summary Updates a Opportunity Record to EUP Suite
          * @param {number} opportunityId 
-         * @param {{ [key: string]: any; }} requestBody 
+         * @param {object} body 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateOpportunity: async (opportunityId: number, requestBody: { [key: string]: any; }, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        updateOpportunity: async (opportunityId: number, body: object, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'opportunityId' is not null or undefined
             assertParamExists('updateOpportunity', 'opportunityId', opportunityId)
-            // verify required parameter 'requestBody' is not null or undefined
-            assertParamExists('updateOpportunity', 'requestBody', requestBody)
+            // verify required parameter 'body' is not null or undefined
+            assertParamExists('updateOpportunity', 'body', body)
             const localVarPath = `/api/v1/Opportunity/`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -274,10 +254,6 @@ export const OpportunityApiAxiosParamCreator = function (configuration?: Configu
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
             if (opportunityId !== undefined) {
                 localVarQueryParameter['opportunity_id'] = opportunityId;
             }
@@ -289,7 +265,7 @@ export const OpportunityApiAxiosParamCreator = function (configuration?: Configu
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(requestBody, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(body, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -377,12 +353,12 @@ export const OpportunityApiFp = function(configuration?: Configuration) {
          * Updates a Opportunity Record to EUP Suite
          * @summary Updates a Opportunity Record to EUP Suite
          * @param {number} opportunityId 
-         * @param {{ [key: string]: any; }} requestBody 
+         * @param {object} body 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async updateOpportunity(opportunityId: number, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<any>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.updateOpportunity(opportunityId, requestBody, options);
+        async updateOpportunity(opportunityId: number, body: object, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<any>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateOpportunity(opportunityId, body, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['OpportunityApi.updateOpportunity']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -453,12 +429,12 @@ export const OpportunityApiFactory = function (configuration?: Configuration, ba
          * Updates a Opportunity Record to EUP Suite
          * @summary Updates a Opportunity Record to EUP Suite
          * @param {number} opportunityId 
-         * @param {{ [key: string]: any; }} requestBody 
+         * @param {object} body 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateOpportunity(opportunityId: number, requestBody: { [key: string]: any; }, options?: any): AxiosPromise<any> {
-            return localVarFp.updateOpportunity(opportunityId, requestBody, options).then((request) => request(axios, basePath));
+        updateOpportunity(opportunityId: number, body: object, options?: any): AxiosPromise<any> {
+            return localVarFp.updateOpportunity(opportunityId, body, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -525,12 +501,12 @@ export interface OpportunityApiInterface {
      * Updates a Opportunity Record to EUP Suite
      * @summary Updates a Opportunity Record to EUP Suite
      * @param {number} opportunityId 
-     * @param {{ [key: string]: any; }} requestBody 
+     * @param {object} body 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof OpportunityApiInterface
      */
-    updateOpportunity(opportunityId: number, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig): AxiosPromise<any>;
+    updateOpportunity(opportunityId: number, body: object, options?: RawAxiosRequestConfig): AxiosPromise<any>;
 
 }
 
@@ -607,13 +583,13 @@ export class OpportunityApi extends BaseAPI implements OpportunityApiInterface {
      * Updates a Opportunity Record to EUP Suite
      * @summary Updates a Opportunity Record to EUP Suite
      * @param {number} opportunityId 
-     * @param {{ [key: string]: any; }} requestBody 
+     * @param {object} body 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof OpportunityApi
      */
-    public updateOpportunity(opportunityId: number, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig) {
-        return OpportunityApiFp(this.configuration).updateOpportunity(opportunityId, requestBody, options).then((request) => request(this.axios, this.basePath));
+    public updateOpportunity(opportunityId: number, body: object, options?: RawAxiosRequestConfig) {
+        return OpportunityApiFp(this.configuration).updateOpportunity(opportunityId, body, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

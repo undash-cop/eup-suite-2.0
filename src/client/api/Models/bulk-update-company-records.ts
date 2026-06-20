@@ -28,9 +28,9 @@ export interface BulkUpdateCompanyRecords {
     'company_ids': Array<number>;
     /**
      * 
-     * @type {{ [key: string]: any; }}
+     * @type {object}
      * @memberof BulkUpdateCompanyRecords
      */
-    'payload': { [key: string]: any; };
+    'payload': object;
 }
 

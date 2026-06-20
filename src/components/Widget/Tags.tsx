@@ -18,9 +18,9 @@ const Tags: React.FC<ITagsProps> = ({ values }) => {
 
 	return (
 		<>
-			{_.map(values, (value) => {
-				<Tag key={_.toString(value)}>{value}</Tag>;
-			})}
+			{_.map(values, (value) => (
+				<Tag key={_.toString(value)}>{value}</Tag>
+			))}
 		</>
 	);
 };

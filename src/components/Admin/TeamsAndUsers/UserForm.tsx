@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import _ from 'lodash';
 import { Form, Input, Select, Row, Col } from 'antd';
-import { FormInstance } from 'antd/lib/form/Form';
+import { FormInstance } from 'antd/es/form';
 
 import useTeams from 'hooks/useTeams';
 

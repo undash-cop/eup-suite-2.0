@@ -18,8 +18,8 @@ const getBaseUrl = (): string => {
 
 
 const getBasePath = (): string | undefined => {
-	let path = _.get(window, 'basePath') as string;
-	path = _.isString(path) ? path.slice(1, -1) : '';
+	const rawPath = (window as Window & { basePath?: string }).basePath;
+	const path = typeof rawPath === 'string' ? rawPath.slice(1, -1) : '';
 	return _.isEmpty(path) ? undefined : path;
 };
 

@@ -53,10 +53,6 @@ export const ScrumBoardApiAxiosParamCreator = function (configuration?: Configur
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
 
     
             localVarHeaderParameter['Content-Type'] = 'application/json';
@@ -92,10 +88,6 @@ export const ScrumBoardApiAxiosParamCreator = function (configuration?: Configur
             const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
-
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
 
 
     
@@ -134,10 +126,6 @@ export const ScrumBoardApiAxiosParamCreator = function (configuration?: Configur
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
             if (projectId !== undefined) {
                 localVarQueryParameter['project_id'] = projectId;
             }
@@ -161,15 +149,15 @@ export const ScrumBoardApiAxiosParamCreator = function (configuration?: Configur
          * Updates a ScrumBoard Record to EUP Suite
          * @summary Updates a ScrumBoard Record to EUP Suite
          * @param {number} scrumboardId 
-         * @param {{ [key: string]: any; }} requestBody 
+         * @param {object} body 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateScrumBoard: async (scrumboardId: number, requestBody: { [key: string]: any; }, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        updateScrumBoard: async (scrumboardId: number, body: object, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'scrumboardId' is not null or undefined
             assertParamExists('updateScrumBoard', 'scrumboardId', scrumboardId)
-            // verify required parameter 'requestBody' is not null or undefined
-            assertParamExists('updateScrumBoard', 'requestBody', requestBody)
+            // verify required parameter 'body' is not null or undefined
+            assertParamExists('updateScrumBoard', 'body', body)
             const localVarPath = `/api/v1/ScrumBoard/`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -182,10 +170,6 @@ export const ScrumBoardApiAxiosParamCreator = function (configuration?: Configur
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
             if (scrumboardId !== undefined) {
                 localVarQueryParameter['scrumboard_id'] = scrumboardId;
             }
@@ -197,7 +181,7 @@ export const ScrumBoardApiAxiosParamCreator = function (configuration?: Configur
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(requestBody, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(body, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -258,12 +242,12 @@ export const ScrumBoardApiFp = function(configuration?: Configuration) {
          * Updates a ScrumBoard Record to EUP Suite
          * @summary Updates a ScrumBoard Record to EUP Suite
          * @param {number} scrumboardId 
-         * @param {{ [key: string]: any; }} requestBody 
+         * @param {object} body 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async updateScrumBoard(scrumboardId: number, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<any>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.updateScrumBoard(scrumboardId, requestBody, options);
+        async updateScrumBoard(scrumboardId: number, body: object, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<any>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateScrumBoard(scrumboardId, body, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ScrumBoardApi.updateScrumBoard']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -313,12 +297,12 @@ export const ScrumBoardApiFactory = function (configuration?: Configuration, bas
          * Updates a ScrumBoard Record to EUP Suite
          * @summary Updates a ScrumBoard Record to EUP Suite
          * @param {number} scrumboardId 
-         * @param {{ [key: string]: any; }} requestBody 
+         * @param {object} body 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateScrumBoard(scrumboardId: number, requestBody: { [key: string]: any; }, options?: any): AxiosPromise<any> {
-            return localVarFp.updateScrumBoard(scrumboardId, requestBody, options).then((request) => request(axios, basePath));
+        updateScrumBoard(scrumboardId: number, body: object, options?: any): AxiosPromise<any> {
+            return localVarFp.updateScrumBoard(scrumboardId, body, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -364,12 +348,12 @@ export interface ScrumBoardApiInterface {
      * Updates a ScrumBoard Record to EUP Suite
      * @summary Updates a ScrumBoard Record to EUP Suite
      * @param {number} scrumboardId 
-     * @param {{ [key: string]: any; }} requestBody 
+     * @param {object} body 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof ScrumBoardApiInterface
      */
-    updateScrumBoard(scrumboardId: number, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig): AxiosPromise<any>;
+    updateScrumBoard(scrumboardId: number, body: object, options?: RawAxiosRequestConfig): AxiosPromise<any>;
 
 }
 
@@ -421,13 +405,13 @@ export class ScrumBoardApi extends BaseAPI implements ScrumBoardApiInterface {
      * Updates a ScrumBoard Record to EUP Suite
      * @summary Updates a ScrumBoard Record to EUP Suite
      * @param {number} scrumboardId 
-     * @param {{ [key: string]: any; }} requestBody 
+     * @param {object} body 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof ScrumBoardApi
      */
-    public updateScrumBoard(scrumboardId: number, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig) {
-        return ScrumBoardApiFp(this.configuration).updateScrumBoard(scrumboardId, requestBody, options).then((request) => request(this.axios, this.basePath));
+    public updateScrumBoard(scrumboardId: number, body: object, options?: RawAxiosRequestConfig) {
+        return ScrumBoardApiFp(this.configuration).updateScrumBoard(scrumboardId, body, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

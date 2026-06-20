@@ -1,3 +1,5 @@
+const path = require('path');
+
 module.exports = {
 	mode: 'development',
 	devtool: 'inline-source-map',
@@ -33,6 +35,9 @@ module.exports = {
 		compress: true,
 		historyApiFallback: true,
 		port: 3000,
+		static: {
+			directory: path.join(__dirname, '../public'),
+		},
 		client: {
 			overlay: false,
 			progress: true,

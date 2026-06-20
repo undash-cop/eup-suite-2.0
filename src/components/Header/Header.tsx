@@ -97,7 +97,7 @@ const Header = () => {
 				</Popover>
 			</div>
 			<div>
-				<Dropdown overlay={menu} trigger={['click']}>
+				<Dropdown dropdownRender={() => menu} trigger={['click']}>
 					<Avatar size={40} className='user-avatar'>
 						{_.join(
 							_.map(_.split(userDetails.name, ' '), (d) => d[0].toUpperCase()),

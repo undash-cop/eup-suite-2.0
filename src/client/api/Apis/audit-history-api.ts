@@ -52,10 +52,6 @@ export const AuditHistoryApiAxiosParamCreator = function (configuration?: Config
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
             if (entityId !== undefined) {
                 localVarQueryParameter['entity_id'] = entityId;
             }

@@ -8,7 +8,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import getUniqValuesBy from './getUniqValuesBy';
 import getFilterDropDown from './FilterDropdown';
-import { ColumnProps } from 'antd/lib/table';
+import type { ColumnType } from 'antd/es/table';
 
 /**
  * Callback
@@ -42,9 +42,9 @@ interface IClickable {
  * type for custom filter
  *
  * @interface IColumn
- * @augments ColumnProps
+ * @augments ColumnType
  */
-export interface IColumn<T> extends ColumnProps<T> {
+export interface IColumn<T> extends ColumnType<T> {
 	/**
 	 * filter
 	 * adds filter for column

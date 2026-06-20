@@ -78,10 +78,10 @@ export interface FormSubmissions {
     'message'?: string | null;
     /**
      * 
-     * @type {{ [key: string]: any; }}
+     * @type {object}
      * @memberof FormSubmissions
      */
-    'others'?: { [key: string]: any; } | null;
+    'others'?: object | null;
     /**
      * 
      * @type {string}

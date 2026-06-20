@@ -12,7 +12,7 @@ interface IProps {
 
 export const locales = 'en-US';
 export const options = {
-	style: 'percent',
+	style: 'percent' as const,
 	minimumFractionDigits: 0,
 	maximumFractionDigits: 2,
 	notation: 'compact' as const,

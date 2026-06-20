@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo } from 'react';
 import { Form, Input, Row, Col, Select } from 'antd';
-import { FormInstance } from 'antd/lib/form/Form';
+import { FormInstance } from 'antd/es/form';
 import _ from 'lodash';
 
 import useUsers from 'hooks/useUsers';

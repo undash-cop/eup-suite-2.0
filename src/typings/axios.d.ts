@@ -1,13 +1,13 @@
 declare interface IConfig {
 	keycloak: {
-		config: import('keycloak-js').KeycloakConfig;
+		config: import('keycloak-js').KeycloakServerConfig;
 		initOptions: import('keycloak-js').KeycloakInitOptions;
 	};
 	agent: import('axios').AxiosRequestConfig;
 }
 
 declare type IKeycloakEventListeners = Pick<
-	import('keycloak-js').KeycloakInstance,
+	import('keycloak-js').default,
 	| 'onReady'
 	| 'onAuthSuccess'
 	| 'onAuthError'

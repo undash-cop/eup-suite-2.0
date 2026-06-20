@@ -4,9 +4,8 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { Space, Empty, Card, Button, Select, Modal } from 'antd';
+import { Space, Empty, Card, Button, Select, Modal, Form } from 'antd';
 import _ from 'lodash';
-import { useForm } from 'antd/lib/form/Form';
 import { useQueryClient } from 'react-query';
 
 import useProjects from 'hooks/useProjects';
@@ -22,7 +21,7 @@ const ScrumBoard: React.FC = () => {
 	const queryClient = useQueryClient();
 	const [visible, setVisible] = useState(false);
 	const [selectedProject, setProject] = useState(0);
-	const [form] = useForm();
+	const [form] = Form.useForm();
 	const [selectedCard, setCard] = useState<Record<string, any>>();
 	const { data } = useProjects();
 	const updateScrumCard = useUpdateScrumCard();
@@ -153,7 +152,7 @@ const ScrumBoard: React.FC = () => {
 				)}
 			</Card>
 			<Modal
-				visible={visible}
+				open={visible}
 				title={selectedCard ? selectedCard?.title : 'New Card'}
 				footer={[
 					<Button key='delete' danger hidden={!selectedCard} onClick={() => handleDelete(selectedCard?.id)}>

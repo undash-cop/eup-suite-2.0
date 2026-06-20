@@ -5,9 +5,7 @@
 
 import React from 'react';
 
-type TFactory = () => Promise<{
-	default: React.ComponentType<unknown>;
-}>;
+type TFactory = () => Promise<{ default: React.ComponentType<any> }>;
 
 const lazy = (factory: TFactory): React.FC => {
 	const Component = React.lazy(factory);

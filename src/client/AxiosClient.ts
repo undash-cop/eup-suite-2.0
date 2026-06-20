@@ -6,7 +6,7 @@
 import _ from 'lodash';
 import axios, { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios';
 import log from 'loglevel';
-import { KeycloakInstance } from 'keycloak-js';
+import Keycloak from 'keycloak-js';
 
 import config from 'config/client.config';
 
@@ -38,7 +38,7 @@ import { WebApi } from 'client/api/Apis/web-api';
 
 class AxiosClient {
 	minValidity!: number;
-	keycloak!: KeycloakInstance;
+	keycloak!: Keycloak;
 	OrganizationApi!: OrganizationApi;
 	SettingsApi!: SettingsApi;
 	UsersApi!: UsersApi;
@@ -65,7 +65,7 @@ class AxiosClient {
 	// StaticListApi!: StaticListApi;
 	// UpdateAttributesApi!: UpdateAttributesApi;
 
-	init = (keycloak: KeycloakInstance, minValidity = 5): void => {
+	init = (keycloak: Keycloak, minValidity = 5): void => {
 		this.keycloak = keycloak;
 		this.minValidity = minValidity;
 

@@ -7,6 +7,7 @@ import React from 'react';
 
 interface IProps {
 	config: any;
+	children?: React.ReactNode;
 }
 
 export const ScreenContext = React.createContext({});

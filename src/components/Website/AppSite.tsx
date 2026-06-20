@@ -30,7 +30,7 @@ const AppSite: React.FC = () => {
 
 		 // Message
 		 EventBus.subscribe(Events.Loading, message.loading);
-		 EventBus.subscribe(Events.Warn, message.warn);
+		 EventBus.subscribe(Events.Warn, message.warning);
 		 EventBus.subscribe(Events.Info, message.info);
 		 EventBus.subscribe(Events.Success, message.success);
 		 EventBus.subscribe(Events.Error, message.error);
@@ -39,13 +39,13 @@ const AppSite: React.FC = () => {
 		 EventBus.subscribe(Events.N_Success, notification.success);
 		 EventBus.subscribe(Events.N_Error, notification.error);
 		 EventBus.subscribe(Events.N_Info, notification.info);
-		 EventBus.subscribe(Events.N_Warn, notification.warn);
+		 EventBus.subscribe(Events.N_Warn, notification.warning);
 
 		 // Modal
 		 EventBus.subscribe(Events.M_Success, Modal.success);
 		 EventBus.subscribe(Events.M_Error, Modal.error);
 		 EventBus.subscribe(Events.M_Info, Modal.info);
-		 EventBus.subscribe(Events.M_Warn, Modal.warn);
+		 EventBus.subscribe(Events.M_Warn, Modal.warning);
 	 }, []);
 	 detachedAppLoader();
 	 return <WebApp />;

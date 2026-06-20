@@ -28,9 +28,9 @@ export interface BulkUpdateContactRecords {
     'contact_ids': Array<number>;
     /**
      * 
-     * @type {{ [key: string]: any; }}
+     * @type {object}
      * @memberof BulkUpdateContactRecords
      */
-    'payload': { [key: string]: any; };
+    'payload': object;
 }
 

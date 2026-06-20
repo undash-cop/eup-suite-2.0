@@ -5,16 +5,19 @@
 
 import React from 'react';
 import { DatePicker } from 'antd';
+import type { RangePickerProps } from 'antd/es/date-picker';
 import { LoadingOutlined, CalendarOutlined } from '@ant-design/icons';
 import _ from 'lodash';
-import { RangePickerProps } from 'antd/lib/date-picker/index';
-import moment, { Moment } from 'moment';
+import dayjs, { Dayjs } from 'dayjs';
+import quarterOfYear from 'dayjs/plugin/quarterOfYear';
+
+dayjs.extend(quarterOfYear);
 
 export const DATE_RANGE_PICKER_DATE_FORMAT = 'MM/DD/YYYY';
 
 declare interface IRangePickerStates {
-	value?: RangeValue<Moment>;
-	ranges?: Ranges;
+	value?: [Dayjs | null, Dayjs | null];
+	ranges?: Record<string, [Dayjs, Dayjs] | (() => [Dayjs, Dayjs])>;
 }
 
 /**
@@ -43,16 +46,18 @@ class RangePicker extends React.PureComponent<IRangePickerProps, IRangePickerSta
 
 	componentDidMount() {
 		const { value } = this.props;
-		this.setState({
-			value: this.getMomentObjects(value),
-		});
+		if (value?.length === 2) {
+			this.setState({
+				value: this.getDayjsObjects(value),
+			});
+		}
 	}
 
 	componentDidUpdate(prevProps: IRangePickerProps) {
 		const val = this.props.value;
-		if (val !== prevProps.value) {
+		if (val !== prevProps.value && val?.length === 2) {
 			this.setState({
-				value: this.getMomentObjects(val),
+				value: this.getDayjsObjects(val),
 			});
 		}
 	}
@@ -67,48 +72,48 @@ class RangePicker extends React.PureComponent<IRangePickerProps, IRangePickerSta
 	 */
 	omitList = ['loading', 'value', 'suffixIcon', 'onOpenChange', 'onChange', 'ranges'];
 
-	getMomentObjects = (value: string[]): [Moment, Moment] => {
-		return [moment(value[0]), moment(value[1])];
+	getDayjsObjects = (value: string[]): [Dayjs, Dayjs] => {
+		return [dayjs(value[0]), dayjs(value[1])];
 	};
 	/**
 	 * generates Ranges
 	 */
-	generateRanges = (): Ranges | undefined => {
+	generateRanges = (): Record<string, [Dayjs, Dayjs] | (() => [Dayjs, Dayjs])> | undefined => {
 		const { disableFuture, disablePast, showToday, ranges: propsRanges } = this.props;
 		if (!propsRanges || _.isObject(propsRanges)) {
-			return propsRanges;
+			return propsRanges as Record<string, [Dayjs, Dayjs] | (() => [Dayjs, Dayjs])> | undefined;
 		}
 
-		const ranges = {};
-		const today = moment();
+		const ranges: Record<string, [Dayjs, Dayjs] | (() => [Dayjs, Dayjs])> = {};
+		const today = dayjs();
 
 		if (showToday) {
 			_.setWith(ranges, 'Today', [today, today], Object);
 		}
 
 		if (!disablePast) {
-			const currentMonthStarts = disablePast ? today : moment().startOf('month');
-			const currentMonthEnd = disableFuture ? today : moment().endOf('month');
+			const currentMonthStarts = disablePast ? today : dayjs().startOf('month');
+			const currentMonthEnd = disableFuture ? today : dayjs().endOf('month');
 			_.setWith(ranges, 'Month to date', [currentMonthStarts, currentMonthEnd], Object);
 
-			const lastMonthStart = moment().subtract(1, 'month').startOf('month');
-			const lastMonthEnds = moment().subtract(1, 'month').endOf('month');
+			const lastMonthStart = dayjs().subtract(1, 'month').startOf('month');
+			const lastMonthEnds = dayjs().subtract(1, 'month').endOf('month');
 			_.setWith(ranges, 'Last Month', [lastMonthStart, lastMonthEnds], Object);
 
-			const quarterStarts = moment().startOf('quarter');
+			const quarterStarts = dayjs().startOf('quarter' as dayjs.OpUnitType);
 			const quarterEnds = today;
 			_.setWith(ranges, 'Quarter to date', [quarterStarts, quarterEnds], Object);
 
-			const lastQuarter = moment().quarter() - 1;
-			const lastQuarterStarts = moment().quarter(lastQuarter).startOf('quarter');
-			const lastQuarterEnds = moment().quarter(lastQuarter).endOf('quarter');
+			const lastQuarter = dayjs().quarter() - 1;
+			const lastQuarterStarts = dayjs().quarter(lastQuarter).startOf('quarter' as dayjs.OpUnitType);
+			const lastQuarterEnds = dayjs().quarter(lastQuarter).endOf('quarter' as dayjs.OpUnitType);
 			_.setWith(ranges, 'Last Quarter', [lastQuarterStarts, lastQuarterEnds], Object);
 
-			const yearStarts = moment().startOf('year');
+			const yearStarts = dayjs().startOf('year');
 			_.setWith(ranges, 'Year to date', [yearStarts, today], Object);
 
-			const lastYearStarts = moment().subtract(1, 'year').startOf('year');
-			const lastYearEnds = moment().subtract(1, 'year').endOf('year');
+			const lastYearStarts = dayjs().subtract(1, 'year').startOf('year');
+			const lastYearEnds = dayjs().subtract(1, 'year').endOf('year');
 			_.setWith(ranges, 'Last Year', [lastYearStarts, lastYearEnds], Object);
 		}
 
@@ -127,26 +132,28 @@ class RangePicker extends React.PureComponent<IRangePickerProps, IRangePickerSta
 		}
 
 		if (!open) {
-			this.rangePickerRef.current.blur();
+			this.rangePickerRef.current?.blur();
 			const { value } = this.props;
-			this.setState({ value: this.getMomentObjects(value) });
+			if (value?.length === 2) {
+				this.setState({ value: this.getDayjsObjects(value) });
+			}
 		}
 	};
 
 	/**
 	 * handler for dateRange change
 	 *
-	 * @param {RangeValue<Moment>} value
-	 * @param {[string, string]} formatString
+	 * @param value
+	 * @param formatString
 	 */
-	handleChange = (value: RangeValue<Moment>, formatString: [string, string]): void => {
-		this.setState({ value });
+	handleChange = (value: [Dayjs | null, Dayjs | null] | null, formatString: [string, string]): void => {
+		this.setState({ value: value ?? [null, null] });
 		const { onChange } = this.props;
 		if (typeof onChange === 'function' && value) {
 			const dateRange = _.map(value, (date) => {
 				return date ? date.toISOString() : null;
 			});
-			onChange(dateRange, formatString);
+			onChange(dateRange as string[], formatString);
 		}
 	};
 
@@ -155,20 +162,16 @@ class RangePicker extends React.PureComponent<IRangePickerProps, IRangePickerSta
 	 *
 	 * @param current
 	 */
-	disabledDate = (current: Moment): boolean => {
+	disabledDate = (current: Dayjs): boolean => {
 		const { disableFuture, disablePast } = this.props;
 
 		const minDate = _.get(this.props, 'min');
 		if (disablePast) {
-			// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-			// @ts-ignore
-			return current && current < moment().startOf('day');
+			return current && current < dayjs().startOf('day');
 		}
 
 		if (disableFuture) {
-			// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-			// @ts-ignore
-			return current && current > moment().endOf('day');
+			return current && current > dayjs().endOf('day');
 		}
 
 		return minDate ? current.isBefore(minDate, 'day') : false;
@@ -192,7 +195,10 @@ class RangePicker extends React.PureComponent<IRangePickerProps, IRangePickerSta
 				onChange={this.handleChange}
 				onOpenChange={this.handleOpenChange}
 				disabledDate={this.disabledDate}
-				ranges={ranges}
+				presets={ranges ? Object.entries(ranges).map(([label, rangeValue]) => ({
+					label,
+					value: typeof rangeValue === 'function' ? rangeValue() : rangeValue,
+				})) : undefined}
 				{...restProps}
 			/>
 		);

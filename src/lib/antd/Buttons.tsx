@@ -1,5 +1,5 @@
 import React from 'react';
-import AntButton, { ButtonProps } from 'antd/lib/button';
+import AntButton, { ButtonProps } from 'antd/es/button';
 import { Tooltip } from 'antd';
 import { FileDownload } from '@styled-icons/material-outlined/FileDownload';
 import { PublishedWithChanges } from '@styled-icons/material/PublishedWithChanges';
@@ -30,7 +30,7 @@ const Delete = (props: IButtonProps) => {
 	const { primaryColor } = useValues(appLogic);
 
 	return (
-		<Tooltip title={title} visible={disableTooltip ? false : undefined}>
+		<Tooltip title={title} open={disableTooltip ? false : undefined}>
 			<AntButton onClick={onClick} {...restProps}>
 				<DeleteBin6 size={iconSize} color={disableTooltip ? undefined : primaryColor} />
 			</AntButton>
@@ -57,7 +57,7 @@ const Edit = (props: IButtonProps) => {
 	const disableTooltip = props.disabled;
 
 	return (
-		<Tooltip title={title} visible={disableTooltip ? false : undefined}>
+		<Tooltip title={title} open={disableTooltip ? false : undefined}>
 			<AntButton onClick={onClick} {...restProps}>
 				<EditAlt size={iconSize} color={disableTooltip ? undefined : primaryColor} />
 			</AntButton>
@@ -71,7 +71,7 @@ const Download = (props: IButtonProps) => {
 	const disableTooltip = props.disabled;
 
 	return (
-		<Tooltip title={title} visible={disableTooltip ? false : undefined}>
+		<Tooltip title={title} open={disableTooltip ? false : undefined}>
 			<AntButton onClick={onClick} {...restProps}>
 				<FileDownload size={iconSize} color={disableTooltip ? undefined : primaryColor} />
 			</AntButton>
@@ -85,7 +85,7 @@ const Reset = (props: IButtonProps) => {
 	const disableTooltip = props.disabled;
 
 	return (
-		<Tooltip title={title} visible={disableTooltip ? false : undefined}>
+		<Tooltip title={title} open={disableTooltip ? false : undefined}>
 			<AntButton onClick={onClick} {...restProps}>
 				<ResetIcon size={iconSize} color={disableTooltip ? undefined : primaryColor} />
 			</AntButton>
@@ -99,7 +99,7 @@ const Share = (props: IButtonProps) => {
 	const disableTooltip = props.disabled;
 
 	return (
-		<Tooltip title={title} visible={disableTooltip ? false : undefined}>
+		<Tooltip title={title} open={disableTooltip ? false : undefined}>
 			<AntButton onClick={onClick} {...restProps}>
 				<ShareAlt size={iconSize} color={disableTooltip ? undefined : primaryColor} />
 			</AntButton>
@@ -113,7 +113,7 @@ const Publish = (props: IButtonProps) => {
 	const disableTooltip = props.disabled;
 
 	return (
-		<Tooltip title={title} visible={disableTooltip ? false : undefined}>
+		<Tooltip title={title} open={disableTooltip ? false : undefined}>
 			<AntButton onClick={onClick} {...restProps}>
 				<PublishedWithChanges size={iconSize} color={disableTooltip ? undefined : primaryColor} />
 			</AntButton>
@@ -127,7 +127,7 @@ const Unpublish = (props: IButtonProps) => {
 	const disableTooltip = props.disabled;
 
 	return (
-		<Tooltip title={title} visible={disableTooltip ? false : undefined}>
+		<Tooltip title={title} open={disableTooltip ? false : undefined}>
 			<AntButton onClick={onClick} {...restProps}>
 				<Unpublished size={iconSize} color={disableTooltip ? undefined : primaryColor} />
 			</AntButton>
@@ -141,7 +141,7 @@ const Export = (props: IButtonProps) => {
 	const disableTooltip = props.disabled;
 
 	return (
-		<Tooltip title={title} visible={disableTooltip ? false : undefined}>
+		<Tooltip title={title} open={disableTooltip ? false : undefined}>
 			<AntButton onClick={onClick} {...restProps}>
 				<FileExport size={iconSize} color={disableTooltip ? undefined : primaryColor} />
 			</AntButton>

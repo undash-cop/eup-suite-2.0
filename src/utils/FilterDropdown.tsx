@@ -6,7 +6,7 @@
 import React, { useMemo, useState } from 'react';
 import _ from 'lodash';
 import { Input, Button, List, Checkbox } from 'antd';
-import { FilterDropdownProps } from 'antd/lib/table/interface';
+import { FilterDropdownProps } from 'antd/es/table/interface';
 
 /**
  *

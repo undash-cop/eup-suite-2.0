@@ -53,10 +53,6 @@ export const UsersApiAxiosParamCreator = function (configuration?: Configuration
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
 
     
             localVarHeaderParameter['Content-Type'] = 'application/json';
@@ -93,10 +89,6 @@ export const UsersApiAxiosParamCreator = function (configuration?: Configuration
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
 
     
             localVarHeaderParameter['Content-Type'] = 'application/json';
@@ -130,10 +122,6 @@ export const UsersApiAxiosParamCreator = function (configuration?: Configuration
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
 
     
             setSearchParams(localVarUrlObj, localVarQueryParameter);
@@ -165,10 +153,6 @@ export const UsersApiAxiosParamCreator = function (configuration?: Configuration
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
             if (email !== undefined) {
                 localVarQueryParameter['email'] = email;
             }
@@ -188,15 +172,15 @@ export const UsersApiAxiosParamCreator = function (configuration?: Configuration
          * Updates a Users Record to EUP
          * @summary Updates a Users Record to EUP
          * @param {number} id 
-         * @param {{ [key: string]: any; }} requestBody 
+         * @param {object} body 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateUsers: async (id: number, requestBody: { [key: string]: any; }, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        updateUsers: async (id: number, body: object, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('updateUsers', 'id', id)
-            // verify required parameter 'requestBody' is not null or undefined
-            assertParamExists('updateUsers', 'requestBody', requestBody)
+            // verify required parameter 'body' is not null or undefined
+            assertParamExists('updateUsers', 'body', body)
             const localVarPath = `/api/v1/Users/`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -209,10 +193,6 @@ export const UsersApiAxiosParamCreator = function (configuration?: Configuration
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
             if (id !== undefined) {
                 localVarQueryParameter['id'] = id;
             }
@@ -224,7 +204,7 @@ export const UsersApiAxiosParamCreator = function (configuration?: Configuration
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(requestBody, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(body, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -296,12 +276,12 @@ export const UsersApiFp = function(configuration?: Configuration) {
          * Updates a Users Record to EUP
          * @summary Updates a Users Record to EUP
          * @param {number} id 
-         * @param {{ [key: string]: any; }} requestBody 
+         * @param {object} body 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async updateUsers(id: number, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<any>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.updateUsers(id, requestBody, options);
+        async updateUsers(id: number, body: object, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<any>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateUsers(id, body, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['UsersApi.updateUsers']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -359,12 +339,12 @@ export const UsersApiFactory = function (configuration?: Configuration, basePath
          * Updates a Users Record to EUP
          * @summary Updates a Users Record to EUP
          * @param {number} id 
-         * @param {{ [key: string]: any; }} requestBody 
+         * @param {object} body 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateUsers(id: number, requestBody: { [key: string]: any; }, options?: any): AxiosPromise<any> {
-            return localVarFp.updateUsers(id, requestBody, options).then((request) => request(axios, basePath));
+        updateUsers(id: number, body: object, options?: any): AxiosPromise<any> {
+            return localVarFp.updateUsers(id, body, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -418,12 +398,12 @@ export interface UsersApiInterface {
      * Updates a Users Record to EUP
      * @summary Updates a Users Record to EUP
      * @param {number} id 
-     * @param {{ [key: string]: any; }} requestBody 
+     * @param {object} body 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof UsersApiInterface
      */
-    updateUsers(id: number, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig): AxiosPromise<any>;
+    updateUsers(id: number, body: object, options?: RawAxiosRequestConfig): AxiosPromise<any>;
 
 }
 
@@ -485,13 +465,13 @@ export class UsersApi extends BaseAPI implements UsersApiInterface {
      * Updates a Users Record to EUP
      * @summary Updates a Users Record to EUP
      * @param {number} id 
-     * @param {{ [key: string]: any; }} requestBody 
+     * @param {object} body 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof UsersApi
      */
-    public updateUsers(id: number, requestBody: { [key: string]: any; }, options?: RawAxiosRequestConfig) {
-        return UsersApiFp(this.configuration).updateUsers(id, requestBody, options).then((request) => request(this.axios, this.basePath));
+    public updateUsers(id: number, body: object, options?: RawAxiosRequestConfig) {
+        return UsersApiFp(this.configuration).updateUsers(id, body, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

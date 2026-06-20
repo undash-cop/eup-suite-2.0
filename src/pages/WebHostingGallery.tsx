@@ -4,7 +4,8 @@
  */
 
 import React from 'react';
-import { PageHeader, Card, Button } from 'antd';
+import PageHeader from 'app-ui/lib/antd/PageHeader';
+import { Card, Button } from 'antd';
 
 import GalleryComponent from 'app-ui/components/WebHosting/Gallery/Gallery';
 /**

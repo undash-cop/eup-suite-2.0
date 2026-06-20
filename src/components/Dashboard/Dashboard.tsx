@@ -6,7 +6,7 @@
 import React from 'react';
 import { Select, Spin, Button, Space, Typography, Tag, Input } from 'antd';
 import _ from 'lodash';
-import { CheckboxChangeEvent } from 'antd/lib/checkbox';
+import { CheckboxChangeEvent } from 'antd/es/checkbox';
 import AuthHelper from 'utils/AuthHelper';
 
 /**
@@ -166,7 +166,7 @@ class Dashboard extends React.Component<any, any> {
 							mode={'SECRET_COMBOBOX_MODE_DO_NOT_USE' as 'multiple'}
 							onKeyDown={(event) => {
 								if (event.keyCode === 13 && !hasNoRolesToSearch) {
-									this.handleOnSelect(_.get(event.target, 'value'));
+									this.handleOnSelect(String((event.target as HTMLInputElement).value ?? ''));
 								}
 							}}
 						>

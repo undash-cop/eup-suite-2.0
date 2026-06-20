@@ -5,7 +5,7 @@
 
 import React, { useMemo } from 'react';
 import _ from 'lodash';
-import { ColumnsType } from 'antd/lib/table';
+import { ColumnsType } from 'antd/es/table';
 import { Table, Typography } from 'antd';
 import { useValues } from 'kea';
 

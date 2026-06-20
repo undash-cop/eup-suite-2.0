@@ -4,13 +4,13 @@
  */
 
 import { useContext } from 'react';
-import { KeycloakInitOptions, KeycloakInstance } from 'keycloak-js';
+import Keycloak, { KeycloakInitOptions } from 'keycloak-js';
 
 import { IKeycloakContext, KeycloakContext } from './index';
 
 interface UseKeycloakResults {
-	keycloak: KeycloakInstance;
-	isAuthenticated: KeycloakInstance['authenticated'];
+	keycloak: Keycloak;
+	isAuthenticated: Keycloak['authenticated'];
 	initOptions: KeycloakInitOptions;
 }
 

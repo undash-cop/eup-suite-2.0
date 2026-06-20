@@ -123,10 +123,6 @@ export const WebApiAxiosParamCreator = function (configuration?: Configuration) 
             const localVarQueryParameter = {} as any;
             const localVarFormParams = new ((configuration && configuration.formDataCtor) || FormData)();
 
-            // authentication OAuth2ImplicitBearer required
-            // oauth required
-            await setOAuthToObject(localVarHeaderParameter, "OAuth2ImplicitBearer", [], configuration)
-
             if (src !== undefined) {
                 localVarQueryParameter['src'] = src;
             }

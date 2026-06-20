@@ -21,6 +21,7 @@ const getPlugins = (analyse) => {
 		new CopyWebpackPlugin({
 			patterns: [
 				'svg',
+				'custom',
 				'manifest.json',
 				'robots.txt',
 				// 'dash.all.debug.js',
@@ -71,6 +72,12 @@ module.exports = (props) => {
 						loader: 'babel-loader',
 					},
 					{
+						test: /\.m?js$/,
+						resolve: {
+							fullySpecified: false,
+						},
+					},
+					{
 						test: /\.(svg|jpg|gif)$/,
 						exclude: /(node_modules)/,
 						use: 'file-loader',
@@ -107,7 +114,7 @@ module.exports = (props) => {
 				},
 				extensions: ['.tsx', '.ts', '.js', '.json', '.svg', '.eot', '.woff2', '.woff', '.ttf'],
 			},
-			target: ['web', 'es3'],
+			target: ['web', 'es5'],
 		},
 		modeConfig(mode),
 	);

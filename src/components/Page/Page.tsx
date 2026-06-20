@@ -5,9 +5,9 @@
 
 import React, { PureComponent } from 'react';
 import _ from 'lodash';
-import { Result, Spin, PageHeader, Button, Space } from 'antd';
-import Icon from '@ant-design/icons';
-import { ReloadOutlined } from '@ant-design/icons';
+import PageHeader from 'app-ui/lib/antd/PageHeader';
+import { Result, Spin, Button, Space } from 'antd';
+import { LoadingOutlined, ReloadOutlined } from '@ant-design/icons';
 
 import { FetchingIndicator } from '../FetchingIndicator';
 
@@ -165,7 +165,7 @@ export class Page extends PureComponent<IPageProps> {
 	// tslint:disable-next-line: variable-name
 	static LoadingPage = ({ loading }: IPageProps) => {
 		return loading ? (
-			<Spin indicator={<Icon type='loading' style={{ fontSize: 24 }} spin />} size={'large'} />
+			<Spin indicator={<LoadingOutlined style={{ fontSize: 24 }} spin />} size={'large'} />
 		) : null;
 	};
 

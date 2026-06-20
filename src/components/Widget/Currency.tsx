@@ -16,7 +16,7 @@ interface ICurrencyProps {
 const locales = 'en-US';
 const currency = 'USD';
 const options = {
-	style: 'currency',
+	style: 'currency' as const,
 	minimumFractionDigits: 0,
 	maximumFractionDigits: 4,
 	currency,

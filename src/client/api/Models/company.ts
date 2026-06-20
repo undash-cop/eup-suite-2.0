@@ -114,16 +114,16 @@ export interface Company {
     'fax'?: string | null;
     /**
      * 
-     * @type {{ [key: string]: any; }}
+     * @type {object}
      * @memberof Company
      */
-    'address1'?: { [key: string]: any; } | null;
+    'address1'?: object | null;
     /**
      * 
-     * @type {{ [key: string]: any; }}
+     * @type {object}
      * @memberof Company
      */
-    'address2'?: { [key: string]: any; } | null;
+    'address2'?: object | null;
     /**
      * 
      * @type {number}
