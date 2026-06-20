@@ -28,6 +28,9 @@
 		"name": "Suman KN",
 		"url": "https://sumankn.undash-cop.com"
 	},
+	"engines": {
+		"node": ">=22"
+	},
 	"licenses": [
 		{
 			"type": "MIT",
@@ -61,7 +64,7 @@
 		"@types/jest": "^29.5.14",
 		"@types/lodash": "^4.17.24",
 		"@types/moment-timezone": "^0.5.30",
-		"@types/node": "^20.19.43",
+		"@types/node": "^22.19.13",
 		"@types/qrcode.react": "^1.0.5",
 		"@types/randomcolor": "^0.5.9",
 		"@types/react": "^18.3.28",
