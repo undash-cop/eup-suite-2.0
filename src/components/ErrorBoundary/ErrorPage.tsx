@@ -69,7 +69,7 @@ const ErrorPage = (props: any) => {
 			extra={
 				<Space>
 					{props.showHomeButton && (
-						<Link to={pageRoutes().dashboard}>
+						<Link to={props.homeTo ?? pageRoutes().home}>
 							<Button
 								key='home'
 								type={props.showReloadButton ? 'default' : 'primary'}

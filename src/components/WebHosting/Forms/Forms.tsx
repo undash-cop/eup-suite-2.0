@@ -4,19 +4,46 @@
  */
 
 import React from 'react';
-import { Space, Empty, Row, Col, Card, Descriptions, Table } from 'antd';
+import { Space, Empty, Row, Col, Card, Descriptions, Table, Switch } from 'antd';
 import _ from 'lodash';
-import useForms from 'hooks/useForms';
+import { useQueryClient } from 'react-query';
+import useForms, { CACHE_KEY_FORMS } from 'hooks/useForms';
+import useUpdateForm from 'hooks/useUpdateForm';
 import QueryBoundary from 'app-ui/components/QueryBoundary/QueryBoundary';
 import { EditOutlined, EllipsisOutlined, SettingOutlined } from '@ant-design/icons';
 import { getOwnerName } from 'app-ui/utils/common';
+import type { Forms as FormRecord } from 'client/api';
 
 const { Meta } = Card;
 
 const Forms: React.FC = () => {
+	const queryClient = useQueryClient();
 	const formsResult = useForms();
+	const updateForm = useUpdateForm();
 
-	if (_.isEmpty(formsResult)) {
+	const handlePublishChange = (form: FormRecord, ispublished: boolean) => {
+		if (!form.id) {
+			return;
+		}
+		updateForm.mutate(
+			{
+				formId: form.id,
+				payload: {
+					title: form.title,
+					fields: form.fields,
+					companyid: form.companyid,
+					ispublished: ispublished,
+				},
+			},
+			{
+				onSuccess: () => {
+					void queryClient.invalidateQueries(CACHE_KEY_FORMS);
+				},
+			},
+		);
+	};
+
+	if (_.isEmpty(formsResult.data)) {
 		return (
 			<Space direction='vertical'>
 				<Empty description='No Forms present' />
@@ -69,7 +96,11 @@ const Forms: React.FC = () => {
 								</Descriptions.Item>
 								<Descriptions.Item label='Last Updated'>{form.lastupdated}</Descriptions.Item>
 								<Descriptions.Item label='Publish Status'>
-									{form.ispublished ? 'Yes' : 'No'}
+									<Switch
+										checked={!!form.ispublished}
+										disabled={!form.id || updateForm.isLoading}
+										onChange={(checked) => handlePublishChange(form, checked)}
+									/>
 								</Descriptions.Item>
 								<Descriptions.Item label='Remark'> None </Descriptions.Item>
 							</Descriptions>

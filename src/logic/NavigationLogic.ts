@@ -36,7 +36,7 @@ const logic = kea<NavigationLogicType>({
 				url = url.slice(basePath.length);
 			}
 			if (_.includes(['', '/'], url)) {
-				actions.setNavigationKeys([URL_CONFIG.dashboard], []);
+				actions.setNavigationKeys([URL_CONFIG.taskAndEvents], []);
 			} else {
 				const match = _.find(accessableFeatures, (item) => _.startsWith(url, _.get(item, 'url')));
 				actions.setNavigationKeys([_.get(match, 'key', '')], _.get(match, 'hierarchy', []));

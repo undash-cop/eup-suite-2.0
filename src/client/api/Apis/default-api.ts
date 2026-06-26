@@ -28,6 +28,36 @@ import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, ope
 export const DefaultApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
+         * Liveness probe — does not require Keycloak or Postgres.
+         * @summary Health
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        healthHealthGet: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/health`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 
          * @summary Logout
          * @param {*} [options] Override http request option.
@@ -68,6 +98,18 @@ export const DefaultApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = DefaultApiAxiosParamCreator(configuration)
     return {
         /**
+         * Liveness probe — does not require Keycloak or Postgres.
+         * @summary Health
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async healthHealthGet(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<any>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.healthHealthGet(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.healthHealthGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * 
          * @summary Logout
          * @param {*} [options] Override http request option.
@@ -90,6 +132,15 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
     const localVarFp = DefaultApiFp(configuration)
     return {
         /**
+         * Liveness probe — does not require Keycloak or Postgres.
+         * @summary Health
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        healthHealthGet(options?: any): AxiosPromise<any> {
+            return localVarFp.healthHealthGet(options).then((request) => request(axios, basePath));
+        },
+        /**
          * 
          * @summary Logout
          * @param {*} [options] Override http request option.
@@ -108,6 +159,15 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
  */
 export interface DefaultApiInterface {
     /**
+     * Liveness probe — does not require Keycloak or Postgres.
+     * @summary Health
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApiInterface
+     */
+    healthHealthGet(options?: RawAxiosRequestConfig): AxiosPromise<any>;
+
+    /**
      * 
      * @summary Logout
      * @param {*} [options] Override http request option.
@@ -125,6 +185,17 @@ export interface DefaultApiInterface {
  * @extends {BaseAPI}
  */
 export class DefaultApi extends BaseAPI implements DefaultApiInterface {
+    /**
+     * Liveness probe — does not require Keycloak or Postgres.
+     * @summary Health
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public healthHealthGet(options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).healthHealthGet(options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * 
      * @summary Logout

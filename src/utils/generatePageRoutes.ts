@@ -14,8 +14,8 @@ export const getBasePath = (): string => {
 const pageRoutes = () => {
 	const basePath = getBasePath();
 	return {
-		dashboard: `${basePath}${URL_CONFIG.dashboard}`,
-		settings: `${basePath}${URL_CONFIG.settings}`,
+		home: `${basePath}/ui${URL_CONFIG.taskAndEvents}`,
+		settings: `${basePath}/ui${URL_CONFIG.settings}`,
 	};
 };
 
@@ -24,7 +24,7 @@ export const generateSearchDocumentPath = ({ id, searchTerm }: IRouteParams, ful
 		return '';
 	}
 	const basePath = getBasePath();
-	const path = `${basePath}${generatePath(URL_CONFIG.document, { id, searchTerm })}`;
+	const path = `${basePath}${generatePath('/search-document/:id/:searchTerm', { id, searchTerm: searchTerm ?? null })}`;
 	if (fullPath) {
 		return `${location.protocol}//${location.host}${path}`;
 	}

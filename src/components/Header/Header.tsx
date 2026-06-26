@@ -6,7 +6,7 @@
 import React, { useState } from 'react';
 import { useValues } from 'kea';
 import { Avatar, Layout, Dropdown, Menu, Popover, Descriptions } from 'antd';
-import { BankOutlined, LogoutOutlined, SettingOutlined, UserOutlined, WalletOutlined } from '@ant-design/icons';
+import { BankOutlined, LogoutOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
 import _ from 'lodash';
 import Link from 'components/CustomLink';
 import appLogic from 'logics/appLogic';
@@ -38,23 +38,16 @@ const Header = () => {
 					</Link>
 				</Menu.Item>
 			)}
-			{isAdmin && (
-				<Menu.Item key={3} icon={<WalletOutlined />}>
-					<Link to={'/ui/admin/subscriptions'} key={31}>
-						Billing Information
-					</Link>
-				</Menu.Item>
-			)}
 			{canUseSettings && <Menu.Divider />}
 			{canUseSettings && (
-				<Menu.Item key={4} icon={<SettingOutlined />}>
-					<Link to={'/ui/settings'} key={41}>
+				<Menu.Item key={3} icon={<SettingOutlined />}>
+					<Link to={'/ui/settings'} key={31}>
 						Settings
 					</Link>
 				</Menu.Item>
 			)}
 			<Menu.Divider />
-			<Menu.Item key={5} icon={<LogoutOutlined />} onClick={() => keycloak?.logout()}>
+			<Menu.Item key={4} icon={<LogoutOutlined />} onClick={() => keycloak?.logout()}>
 				Logout
 			</Menu.Item>
 		</Menu>
