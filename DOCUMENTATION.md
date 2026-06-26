@@ -379,7 +379,8 @@ The axios client reads `window.API_BASE_URL` when set, otherwise falls back to `
 [`public/index.html`](public/index.html) also sets:
 
 - `window.basePath` — `/` in production; `/{branch}/` for integration deploys
-- `window.LOGO`, `window.APP_LOGO`
+- `window.LOGO` — admin app logo (`./svg/logo.png`, dark background)
+- `window.APP_LOGO` — public site header logo (`./svg/logo-light.png`, transparent)
 - OAuth callback redirect to `/ui` when `code|error|state` present in URL
 
 ### Deployment (Netlify)

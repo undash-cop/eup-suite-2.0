@@ -1,19 +1,18 @@
 import React from 'react';
-import { Layout } from 'antd';
 import AppContentArea from 'components/Website/AppContentArea';
 import WebHeader from 'components/Website/WebHeader';
 import WebFooter from 'components/Website/WebFooter';
 
 const WebApp: React.FC = () => {
 	return (
-		<React.Suspense fallback={<h1>Taking longer than expected</h1>}>
-			<Layout>
+		<React.Suspense fallback={<div className='product-site__loading'>Loading…</div>}>
+			<div className='product-site__layout'>
 				<WebHeader />
-				<Layout.Content style={{paddingTop: 0 }}>
+				<main>
 					<AppContentArea />
-				</Layout.Content>
+				</main>
 				<WebFooter />
-			</Layout>
+			</div>
 		</React.Suspense>
 	);
 };

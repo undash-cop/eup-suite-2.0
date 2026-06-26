@@ -5,6 +5,9 @@
 window.APP_URL = 'https://eup.undash-cop.com';
 window.AUTH_URL = 'https://secure.undash-cop.com';
 window.API_BASE_URL = 'https://fast-eup-server.undash-cop.com';
-// window.MATOMO_API_URL = '';
+// Public site header: transparent logo for light backgrounds
+// window.APP_LOGO = './svg/logo-light.png';
+// Admin app: full logo on dark backgrounds
+// window.LOGO = './svg/logo.png';
 // window.MATOMO_TOKEN_AUTH = '';
 // window.MATOMO_SITE_ID = 0;

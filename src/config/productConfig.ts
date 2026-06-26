@@ -15,17 +15,44 @@ export interface PricingTier {
 	highlighted?: boolean;
 }
 
+export interface FooterLinkGroup {
+	title: string;
+	links: { label: string; href: string; external?: boolean }[];
+}
+
 const productConfig = {
 	productName: 'EUP Suite',
 	tagline: 'Enterprise operations for growing teams',
 	heroDescription:
-		'EUP Suite brings tasks, CRM, project delivery, forms, and administration into one secure workspace — built for startups and SMBs that need clarity without tool sprawl.',
-	builderCredit: 'A B2B SaaS solution by Undash-cop',
+		'Run tasks, CRM, projects, forms, and administration from one secure workspace — without switching between a dozen tools.',
+	builderName: 'Undash-cop',
 	builderUrl: 'https://undash-cop.com',
 	appUrl: DEFAULT_APP_URL,
 	salesEmail: 'info@undash-cop.com',
 	salesSubject: 'EUP Suite inquiry',
 	demoUrl: `${DEFAULT_APP_URL}/ui`,
+
+	footerLinks: [
+		{
+			title: 'Product',
+			links: [
+				{ label: 'Features', href: '/features' },
+				{ label: 'Pricing', href: '/pricing' },
+				{ label: 'Admin login', href: '/ui' },
+			],
+		},
+		{
+			title: 'Contact',
+			links: [
+				{ label: 'Contact sales', href: '/pricing' },
+				{ label: 'Book a demo', href: '/ui' },
+			],
+		},
+		{
+			title: 'Company',
+			links: [{ label: 'Undash-cop', href: 'https://undash-cop.com', external: true }],
+		},
+	] as FooterLinkGroup[],
 
 	features: [
 		{

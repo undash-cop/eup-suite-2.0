@@ -272,6 +272,8 @@ export { DATE_FORMATS, TIME_FORMATS, NO_OF_EMPLOYEES };
 
 export const DEFAULT_APP_URL = 'https://eup.undash-cop.com';
 export const DEFAULT_SERVER_URL = 'https://fast-eup-server.undash-cop.com';
+export const DEFAULT_APP_LOGO = './svg/logo-light.png';
+export const DEFAULT_ADMIN_LOGO = './svg/logo.png';
 
 export const getApiBaseUrl = (): string => {
 	if (typeof window !== 'undefined' && window.API_BASE_URL) {

@@ -1,35 +1,28 @@
 import React from 'react';
-import { Card, Col, Row, Typography } from 'antd';
-import { CheckCircleOutlined } from '@ant-design/icons';
 
 import productConfig from 'config/productConfig';
-
-const { Title, Paragraph } = Typography;
 
 const ProductFeatures: React.FC = () => {
 	return (
 		<div className='product-site'>
-			<section className='product-site__section' style={{ paddingTop: 48 }}>
-				<Title level={2} className='product-site__section-title'>
-					Product Features
-				</Title>
-				<Paragraph type='secondary' className='product-site__section-subtitle'>
-					{productConfig.productName} includes the modules below — shipped and ready for your team.
-				</Paragraph>
+			<section className='product-site__page-hero'>
+				<p className='product-site__eyebrow'>Capabilities</p>
+				<h1>Modules included in EUP Suite</h1>
+				<p>Every plan includes the shipped modules below — no add-on maze, no shelfware.</p>
+			</section>
 
-				<Row gutter={[24, 24]}>
-					{productConfig.features.map((feature) => (
-						<Col xs={24} md={12} key={feature.key}>
-							<Card title={feature.title} style={{ height: '100%' }}>
-								<Paragraph>{feature.description}</Paragraph>
-								<Paragraph type='secondary'>
-									<CheckCircleOutlined style={{ color: '#52c41a', marginRight: 8 }} />
-									Included in all plans
-								</Paragraph>
-							</Card>
-						</Col>
+			<section className='product-site__section product-site__section--tight-top'>
+				<div className='product-site__feature-list'>
+					{productConfig.features.map((feature, index) => (
+						<article className='product-site__feature-row' key={feature.key}>
+							<span className='product-site__feature-index'>{String(index + 1).padStart(2, '0')}</span>
+							<div>
+								<h2>{feature.title}</h2>
+								<p>{feature.description}</p>
+							</div>
+						</article>
 					))}
-				</Row>
+				</div>
 			</section>
 		</div>
 	);
