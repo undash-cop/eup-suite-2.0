@@ -3,6 +3,8 @@
  * @description Environment Utils
  */
 
+import { isProductionHost } from 'utils/constants';
+
 class Environment {
 	static INTEGRATION = 'integration';
 	static PRODUCTION = 'production';
@@ -19,7 +21,8 @@ class Environment {
 	};
 
 	isProduction = () => {
-		return !this.isIntegration();
+		const hostname = window.location.hostname;
+		return isProductionHost(hostname);
 	};
 
 	getEnvironment = () => {

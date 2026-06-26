@@ -89,6 +89,7 @@ flowchart LR
 
 | Service | Default URL | Purpose |
 |---------|-------------|---------|
+| EUP Admin UI | `https://eup.undash-cop.com` | Production frontend (Netlify) |
 | Fast EUP Server | `https://fast-eup-server.undash-cop.com` | REST API backend |
 | Keycloak | `https://secure.undash-cop.com` (realm `eup`) | OIDC authentication |
 | OpenAPI spec | `{server}/api/v1/openapi.json` | Client code generation (dev/build only) |
@@ -368,9 +369,12 @@ Configuration is injected at runtime via **window globals**, not build-time envi
 [`public/custom/main.js`](public/custom/main.js):
 
 ```javascript
+window.APP_URL = window.APP_URL || 'https://eup.undash-cop.com';
 window.AUTH_URL = window.AUTH_URL || 'https://secure.undash-cop.com';
 window.API_BASE_URL = window.API_BASE_URL || 'https://fast-eup-server.undash-cop.com';
 ```
+
+The axios client reads `window.API_BASE_URL` when set, otherwise falls back to `DEFAULT_SERVER_URL` in `src/utils/constants.ts`.
 
 [`public/index.html`](public/index.html) also sets:
 
@@ -378,9 +382,9 @@ window.API_BASE_URL = window.API_BASE_URL || 'https://fast-eup-server.undash-cop
 - `window.LOGO`, `window.APP_LOGO`
 - OAuth callback redirect to `/ui` when `code|error|state` present in URL
 
-**Note:** The axios client currently uses the hardcoded URL in `src/utils/constants.ts` and does not read `window.API_BASE_URL`.
-
 ### Deployment (Netlify)
+
+Production custom domain: **`https://eup.undash-cop.com`**
 
 [`netlify.toml`](netlify.toml):
 

@@ -56,7 +56,8 @@
 				var global = window;
 			}
 			window.basePath = '/';
-			if (window.location.host.indexOf('undash-cop.com') > 0) {
+			var host = window.location.hostname;
+			if (host === 'eup.undash-cop.com' || host.indexOf('undash-cop.com') > 0) {
 				// production
 				// disable react debug tool
 				if (typeof window.__REACT_DEVTOOLS_GLOBAL_HOOK__ === 'object') {

@@ -5,12 +5,14 @@ export const getKeycloakRedirectUri = (): string => {
 		return '';
 	}
 
-	if (window.location.hostname === 'localhost') {
-		return `${window.location.origin}${SECURE_APP_PATH}`;
+	const { origin, hostname } = window.location;
+
+	if (hostname === 'localhost' || hostname.endsWith('.undash-cop.com')) {
+		return `${origin}${SECURE_APP_PATH}`;
 	}
 
 	const path = window.location.pathname.replace(/\/$/, '');
-	return path ? `${window.location.origin}${path}` : window.location.origin;
+	return path ? `${origin}${path}` : origin;
 };
 
 export const hasOAuthCallback = (): boolean =>
@@ -30,7 +32,7 @@ export const redirectOAuthCallbackToSecureApp = (): boolean => {
 		return false;
 	}
 
-	if (hostname === 'localhost') {
+	if (hostname === 'localhost' || hostname.endsWith('.undash-cop.com')) {
 		window.location.replace(`${origin}${SECURE_APP_PATH}${search}${hash}`);
 		return true;
 	}

@@ -1,3 +1,5 @@
+import { DEFAULT_APP_URL } from 'utils/constants';
+
 export interface ProductFeature {
 	key: string;
 	title: string;
@@ -20,9 +22,10 @@ const productConfig = {
 		'EUP Suite brings tasks, CRM, project delivery, forms, and administration into one secure workspace — built for startups and SMBs that need clarity without tool sprawl.',
 	builderCredit: 'A B2B SaaS solution by Undash-cop',
 	builderUrl: 'https://undash-cop.com',
+	appUrl: DEFAULT_APP_URL,
 	salesEmail: 'info@undash-cop.com',
 	salesSubject: 'EUP Suite inquiry',
-	demoUrl: 'https://undash-cop.com/contact',
+	demoUrl: `${DEFAULT_APP_URL}/ui`,
 
 	features: [
 		{

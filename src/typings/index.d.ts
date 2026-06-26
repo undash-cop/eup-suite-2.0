@@ -4,6 +4,7 @@ declare global {
 	interface Window {
 		AdobeDC: any;
 		LOGO: any;
+		APP_URL?: string;
 		AUTH_URL: string;
 		API_BASE_URL: string;
 		MATOMO_API_URL: string;

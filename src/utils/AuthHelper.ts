@@ -2,7 +2,7 @@ import _ from 'lodash';
 import axios from 'axios';
 
 // import isLaunchedFromEpic from 'utils/isLaunchedFromEpic';
-import { DEFAULT_APP_NAME, DEFAULT_SERVER_URL } from './constants';
+import { DEFAULT_APP_NAME, getApiBaseUrl } from './constants';
 import { KeycloakClient } from 'app-ui/lib/react-keycloak';
 
 export { getKeycloakRedirectUri } from './keycloakRedirect';
@@ -75,8 +75,7 @@ export const getTenantName = () => {
  */
 export const getConfig = () => {
 	// const { env, domain } = getEnivironment(); // tech or com
-	// const baseURL = window.API_BASE_URL ? window.API_BASE_URL : `https://${tenant}.${domain}.${env}`;
-	const baseURL = DEFAULT_SERVER_URL;
+	const baseURL = getApiBaseUrl();
 
 	let authClientId = 'app'; // TODO will be changing this to APP_NAME_CLIENT_ID
 	try {
