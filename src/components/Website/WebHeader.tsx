@@ -19,6 +19,8 @@ const navItems = [
 	{ label: 'Pricing', to: '/pricing' },
 ];
 
+const adminLoginPath = createPath('/ui');
+
 const WebHeader: React.FC = () => {
 	const { pathname } = useLocation();
 
@@ -38,8 +40,8 @@ const WebHeader: React.FC = () => {
 							{item.label}
 						</Link>
 					))}
-					<Link to='/ui' className='product-site__nav-cta'>
-						Sign in
+					<Link to={adminLoginPath} className='product-site__nav-cta'>
+						Login
 					</Link>
 				</nav>
 			</div>

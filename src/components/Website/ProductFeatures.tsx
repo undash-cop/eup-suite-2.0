@@ -4,7 +4,7 @@ import productConfig from 'config/productConfig';
 
 const ProductFeatures: React.FC = () => {
 	return (
-		<div className='product-site'>
+		<>
 			<section className='product-site__page-hero'>
 				<p className='product-site__eyebrow'>Capabilities</p>
 				<h1>Modules included in EUP Suite</h1>
@@ -24,7 +24,7 @@ const ProductFeatures: React.FC = () => {
 					))}
 				</div>
 			</section>
-		</div>
+		</>
 	);
 };
 

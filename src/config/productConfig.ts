@@ -38,11 +38,11 @@ const productConfig = {
 			links: [
 				{ label: 'Features', href: '/features' },
 				{ label: 'Pricing', href: '/pricing' },
-				{ label: 'Admin login', href: '/ui' },
+				{ label: 'Login', href: '/ui' },
 			],
 		},
 		{
-			title: 'Contact',
+			title: 'Support',
 			links: [
 				{ label: 'Contact sales', href: '/pricing' },
 				{ label: 'Book a demo', href: '/ui' },

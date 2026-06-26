@@ -2,6 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 import productConfig, { getSalesMailto } from 'config/productConfig';
+import { createPath } from 'utils/url';
+
+const adminLoginPath = createPath('/ui');
 
 const WebFooter: React.FC = () => {
 	const year = new Date().getFullYear();
@@ -28,6 +31,8 @@ const WebFooter: React.FC = () => {
 											<a href={link.href} target='_blank' rel='noopener noreferrer'>
 												{link.label}
 											</a>
+										) : link.href === '/ui' ? (
+											<Link to={adminLoginPath}>{link.label}</Link>
 										) : (
 											<Link to={link.href}>{link.label}</Link>
 										)}
@@ -39,13 +44,18 @@ const WebFooter: React.FC = () => {
 				</div>
 
 				<div className='product-site__footer-bottom'>
-					<p>© {year} {productConfig.productName}. All rights reserved.</p>
-					<p>
+					<span>
+						© {year} {productConfig.productName}. All rights reserved.
+					</span>
+					<span className='product-site__footer-divider' aria-hidden='true'>
+						·
+					</span>
+					<span>
 						Built by{' '}
 						<a href={productConfig.builderUrl} target='_blank' rel='noopener noreferrer'>
 							{productConfig.builderName}
 						</a>
-					</p>
+					</span>
 				</div>
 			</div>
 		</footer>

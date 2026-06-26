@@ -2,6 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 import productConfig, { getSalesMailto } from 'config/productConfig';
+import { createPath } from 'utils/url';
+
+const adminLoginPath = createPath('/ui');
 
 const highlights = [
 	{ value: '6', label: 'Core modules shipped' },
@@ -11,14 +14,17 @@ const highlights = [
 
 const ProductHome: React.FC = () => {
 	return (
-		<div className='product-site'>
+		<>
 			<section className='product-site__hero'>
 				<div className='product-site__hero-inner'>
 					<p className='product-site__eyebrow'>Operations platform for SMBs</p>
 					<h1 className='product-site__hero-title'>{productConfig.productName}</h1>
 					<p className='product-site__hero-text'>{productConfig.heroDescription}</p>
 					<div className='product-site__hero-actions'>
-						<a href={getSalesMailto()} className='product-site__btn product-site__btn--primary'>
+						<Link to={adminLoginPath} className='product-site__btn product-site__btn--primary'>
+							Login
+						</Link>
+						<a href={getSalesMailto()} className='product-site__btn product-site__btn--secondary'>
 							Contact sales
 						</a>
 						<Link to='/features' className='product-site__btn product-site__btn--secondary'>
@@ -50,7 +56,7 @@ const ProductHome: React.FC = () => {
 				</div>
 			</section>
 
-			<section className='product-site__cta'>
+			<section className='product-site__cta product-site__cta--light'>
 				<div className='product-site__cta-inner'>
 					<h2>Plan your rollout with our team</h2>
 					<p>
@@ -61,13 +67,16 @@ const ProductHome: React.FC = () => {
 						<Link to='/pricing' className='product-site__btn product-site__btn--primary'>
 							View pricing
 						</Link>
-						<a href={getSalesMailto()} className='product-site__btn product-site__btn--ghost'>
+						<Link to={adminLoginPath} className='product-site__btn product-site__btn--secondary'>
+							Login
+						</Link>
+						<a href={getSalesMailto()} className='product-site__btn product-site__btn--secondary'>
 							Talk to sales
 						</a>
 					</div>
 				</div>
 			</section>
-		</div>
+		</>
 	);
 };
 

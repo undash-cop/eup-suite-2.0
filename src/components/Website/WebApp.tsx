@@ -6,9 +6,9 @@ import WebFooter from 'components/Website/WebFooter';
 const WebApp: React.FC = () => {
 	return (
 		<React.Suspense fallback={<div className='product-site__loading'>Loading…</div>}>
-			<div className='product-site__layout'>
+			<div className='product-site product-site__layout'>
 				<WebHeader />
-				<main>
+				<main className='product-site__main'>
 					<AppContentArea />
 				</main>
 				<WebFooter />

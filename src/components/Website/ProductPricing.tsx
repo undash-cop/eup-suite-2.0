@@ -2,10 +2,13 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 import productConfig, { getSalesMailto } from 'config/productConfig';
+import { createPath } from 'utils/url';
+
+const adminLoginPath = createPath('/ui');
 
 const ProductPricing: React.FC = () => {
 	return (
-		<div className='product-site'>
+		<>
 			<section className='product-site__page-hero'>
 				<p className='product-site__eyebrow'>Pricing</p>
 				<h1>Plans sized for your team</h1>
@@ -32,15 +35,15 @@ const ProductPricing: React.FC = () => {
 								<a href={getSalesMailto(tier.name)} className='product-site__btn product-site__btn--primary product-site__btn--block'>
 									Contact sales
 								</a>
-								<Link to='/ui' className='product-site__btn product-site__btn--secondary product-site__btn--block'>
-									Request demo
+								<Link to={adminLoginPath} className='product-site__btn product-site__btn--secondary product-site__btn--block'>
+									Login
 								</Link>
 							</div>
 						</article>
 					))}
 				</div>
 			</section>
-		</div>
+		</>
 	);
 };
 
