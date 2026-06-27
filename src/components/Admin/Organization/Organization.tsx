@@ -5,7 +5,6 @@
 
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
-import moment from 'moment-timezone';
 import { Form, Card, Input, Select, Button, Upload, Modal, Row, Col, Image, Tag } from 'antd';
 import { PlusOutlined, CheckCircleOutlined } from '@ant-design/icons';
 import ImgCrop from 'antd-img-crop';
@@ -16,13 +15,11 @@ import useUpdateOrganization from 'hooks/useUpdateOrganization';
 import { NO_OF_EMPLOYEES, ORG_STATUS } from 'app-ui/utils/constants';
 import { convertBase64 } from 'app-ui/utils/common';
 import { UploadFile } from 'antd/es/upload/interface';
+import { guessTimezone } from 'utils/dayjs';
+import { TIMEZONE_OPTIONS } from 'utils/timezones';
 
 const EMPLOYEES_OPTIONS = _.map(NO_OF_EMPLOYEES, (value) => ({ label: value, value }));
 const ORG_STATUS_OPTIONS = _.map(ORG_STATUS, (value) => ({ label: value, value }));
-const TIMEZONE_OPTIONS = _.map(moment.tz.names(), (value) => ({
-	label: value,
-	value,
-}));
 
 const OrganizationDetails: React.FC = () => {
 	const [form] = Form.useForm();
@@ -41,7 +38,7 @@ const OrganizationDetails: React.FC = () => {
 		const tenant = _.last(_.split(data?.domain, '@'));
 		form.setFieldsValue({
 			...data,
-			timezone: data?.timezone ?? moment.tz.guess(),
+			timezone: data?.timezone ?? guessTimezone(),
 			domain: data?.domain ?? tenant,
 		});
 	}, [data, form]);

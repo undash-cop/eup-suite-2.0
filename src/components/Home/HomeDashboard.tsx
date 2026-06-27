@@ -10,7 +10,7 @@ import {
 import { Link } from 'react-router-dom';
 import { generatePath } from 'react-router';
 import _ from 'lodash';
-import moment from 'moment';
+import dayjs from 'utils/dayjs';
 import { useValues } from 'kea';
 
 import QueryBoundary from 'components/QueryBoundary/QueryBoundary';
@@ -64,7 +64,7 @@ const HomeDashboard: React.FC = () => {
 		return _.take(
 			_.orderBy(
 				_.filter(tasksResult.data, (task) => task.activitytype === 'task'),
-				[(task) => moment(task.startdate).valueOf()],
+				[(task) => dayjs(task.startdate).valueOf()],
 				['asc'],
 			),
 			5,
@@ -177,7 +177,7 @@ const HomeDashboard: React.FC = () => {
 												title={task.title}
 												description={
 													task.startdate
-														? moment(task.startdate).format('MMM D, YYYY · h:mm A')
+														? dayjs(task.startdate).format('MMM D, YYYY · h:mm A')
 														: 'No date set'
 												}
 											/>

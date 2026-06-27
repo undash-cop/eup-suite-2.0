@@ -5,7 +5,7 @@
 
 import React from 'react';
 import _ from 'lodash';
-import moment from 'moment';
+import dayjs from 'utils/dayjs';
 import getUniqValuesBy from './getUniqValuesBy';
 import getFilterDropDown from './FilterDropdown';
 import type { ColumnType } from 'antd/es/table';
@@ -117,8 +117,8 @@ const getColumnsWithFilterAndSort = (columns: any, dataSource: any, metadata: an
 			switch (column.sortable) {
 				case 'date':
 					column.sorter = (current: any, next: any) => {
-						const nextMoment = moment(_.get(next, dataIndex));
-						return nextMoment.isValid() ? moment(_.get(current, dataIndex)).unix() - nextMoment.unix() : -1;
+						const nextDate = dayjs(_.get(next, dataIndex));
+						return nextDate.isValid() ? dayjs(_.get(current, dataIndex)).unix() - nextDate.unix() : -1;
 					};
 					break;
 				case 'string':

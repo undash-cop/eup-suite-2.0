@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import moment from 'moment';
+import dayjs from 'utils/dayjs';
 
 import { DISPLAY_DATE } from 'app-ui/utils/constants';
 
@@ -18,7 +18,7 @@ const Date: React.FC<IDateProps> = ({ value }) => {
 		return null;
 	}
 
-	return <>{moment(value).format(DISPLAY_DATE)}</>;
+	return <>{dayjs(value).format(DISPLAY_DATE)}</>;
 };
 
 export default Date;

@@ -1,4 +1,4 @@
-import moment from 'moment';
+import dayjs from 'utils/dayjs';
 import _ from 'lodash';
 import { DATE_TIME, YEAR_DATE_WITH_AM } from 'app-ui/utils/constants';
 
@@ -6,7 +6,7 @@ const dateTimeFormatForReports = (data: any = []) => {
 	return _.map(data, (record) => {
 		return {
 			...record,
-			Time: moment(record.Time).format(DATE_TIME),
+			Time: dayjs(record.Time).format(DATE_TIME),
 		};
 	});
 };
@@ -14,7 +14,7 @@ const dateTimeFormatForReports = (data: any = []) => {
 export default dateTimeFormatForReports;
 
 export const getDatefromEpoch = (date: number) => {
-	const parsedDate = moment.unix(date);
+	const parsedDate = dayjs.unix(date);
 	if (date && parsedDate.isValid()) {
 		return parsedDate.format(YEAR_DATE_WITH_AM);
 	}

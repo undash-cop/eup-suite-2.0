@@ -1,6 +1,6 @@
 import { useQuery, UseQueryResult } from 'react-query';
 import client from 'client/index';
-import moment from 'moment';
+import dayjs from 'utils/dayjs';
 import _ from 'lodash';
 
 import { SCRUM_BOARD_COLUMNS } from 'utils/constants';
@@ -19,8 +19,8 @@ const useScrumBoard = (id: number, options: any): UseQueryResult<IScrumBoard> =>
 			const { data } = await client.ScrumBoardApi.getScrumBoard(id);
 			const formattedData = _.groupBy(
 				_.map(data, (d) => {
-					d.dateadded = moment(d.dateadded).format('DD MMM, YYYY');
-					d.duedate = d.duedate ? moment(d.duedate).format('YYYY-MM-DD') : '';
+					d.dateadded = dayjs(d.dateadded).format('DD MMM, YYYY');
+					d.duedate = d.duedate ? dayjs(d.duedate).format('YYYY-MM-DD') : '';
 					return d;
 				}),
 				'status',

@@ -9,7 +9,7 @@ import { Empty, Card, Col, Row, Avatar, Button, Modal, Form } from 'antd';
 import { EditOutlined, PlusOutlined } from '@ant-design/icons';
 import { useQueryClient } from 'react-query';
 import randomColor from 'randomcolor';
-import moment from 'moment';
+import dayjs from 'utils/dayjs';
 
 import useProjects, { CACHE_KEY_PROJECTS } from 'hooks/useProjects';
 import useUsers from 'app-ui/hooks/useUsers';
@@ -33,10 +33,10 @@ const Projects: React.FC = () => {
 
 	const handleSubmit = (value: Projects) => {
 		if (value.startdate) {
-			value.startdate = moment(value.startdate).format('YYYY-MM-DD');
+			value.startdate = dayjs(value.startdate).format('YYYY-MM-DD');
 		}
 		if (value.enddate) {
-			value.enddate = moment(value.enddate).format('YYYY-MM-DD');
+			value.enddate = dayjs(value.enddate).format('YYYY-MM-DD');
 		}
 		if (!record) {
 			value.color = randomColor({ luminosity: 'dark' });

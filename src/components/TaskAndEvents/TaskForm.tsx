@@ -2,17 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Form, Input, Row, Col, Select, DatePicker } from 'antd';
 import { FormInstance } from 'antd/es/form';
 import _ from 'lodash';
-import moment from 'moment-timezone';
 
 import useUsers from 'hooks/useUsers';
 import { TAGS_DATA, TASKS_STATUS } from 'utils/constants';
+import { TIMEZONE_OPTIONS } from 'utils/timezones';
 
 const { RangePicker } = DatePicker;
-
-const TIMEZONE_OPTIONS = _.map(moment.tz.names(), (value) => ({
-	label: value,
-	value,
-}));
 
 const ACTIVITY_TYPE = _.map(TAGS_DATA, (tag) => ({
 	label: tag.title,

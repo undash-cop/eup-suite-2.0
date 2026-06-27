@@ -5,7 +5,6 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import _ from 'lodash';
-import moment from 'moment-timezone';
 import { Form, Card, Input, Select, Button, Modal, Row, Col, Tag, Tabs, Empty } from 'antd';
 import { CheckCircleOutlined } from '@ant-design/icons';
 import { useValues } from 'kea';
@@ -17,15 +16,12 @@ import useProjects from 'hooks/useProjects';
 import appLogic from 'logics/appLogic';
 import useUpdateUserInfo from 'hooks/useUpdateUserInfo';
 import { GENDER_OPTIONS } from 'app-ui/utils/constants';
+import { TIMEZONE_OPTIONS } from 'utils/timezones';
 
 import ProfileTasks from './Tasks';
 import ProfileProjects from './Projects';
 
 const ALL_GENDER_OPTIONS = _.map(GENDER_OPTIONS, (value) => ({ label: value, value }));
-const TIMEZONE_OPTIONS = _.map(moment.tz.names(), (value) => ({
-	label: value,
-	value,
-}));
 
 const UserProfile: React.FC = () => {
 	const [form] = Form.useForm();

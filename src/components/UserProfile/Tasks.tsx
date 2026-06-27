@@ -1,7 +1,7 @@
 import React from 'react';
 import { Empty, List, Tag } from 'antd';
 import { Link } from 'react-router-dom';
-import moment from 'moment';
+import dayjs from 'utils/dayjs';
 
 interface ProfileTasksProps {
 	tasks: Tasks[];
@@ -33,7 +33,7 @@ const ProfileTasks: React.FC<ProfileTasksProps> = ({ tasks }) => {
 					/>
 					<div className='eup-profile__list-meta'>
 						{task.status ? <Tag>{task.status}</Tag> : null}
-						<span>{task.startdate ? moment(task.startdate).format('MMM D, YYYY') : '—'}</span>
+						<span>{task.startdate ? dayjs(task.startdate).format('MMM D, YYYY') : '—'}</span>
 					</div>
 				</List.Item>
 			)}

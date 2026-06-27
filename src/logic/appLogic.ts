@@ -1,6 +1,6 @@
 import { kea, MakeLogicType } from 'kea';
 import _ from 'lodash';
-import moment from 'moment-timezone';
+import { guessTimezone } from 'utils/dayjs';
 import env from 'utils/Environment';
 import api from 'client/index';
 import { findAccess, get } from 'utils/logicUtils';
@@ -41,7 +41,7 @@ const appLogic = kea<AppLogicType>({
 		settings: null,
 		dateFormat: DEFAULT_DATE_FORMAT,
 		timeFormat: DEFAULT_TIME_FORMAT,
-		timezone: moment.tz.guess(),
+		timezone: guessTimezone(),
 		organization: {}
 	},
 	actions: {

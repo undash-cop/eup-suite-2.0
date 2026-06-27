@@ -5,8 +5,8 @@
 
 import React, { useState } from 'react';
 import { Empty, Calendar, Row, Col, List, Avatar, Select, Tag, Button, Badge, Segmented, Modal, Form } from 'antd';
-import dayjs, { Dayjs } from 'dayjs';
-import moment from 'moment';
+import dayjs from 'utils/dayjs';
+import type { Dayjs } from 'dayjs';
 import _ from 'lodash';
 import { PushpinOutlined } from '@ant-design/icons';
 import { useQueryClient } from 'react-query';
@@ -37,12 +37,12 @@ const TaskAndEvents: React.FC = () => {
 	const { data } = taskResult;
 	const tasks = _.filter(
 		data,
-		(d) => d.activitytype === 'task' && moment(d?.startdate).isSameOrAfter(moment(), 'date'),
+		(d) => d.activitytype === 'task' && dayjs(d?.startdate).isSameOrAfter(dayjs(), 'day'),
 	);
 	const events = _.filter(
 		data,
 		(d) =>
-			moment(d?.startdate).isSameOrAfter(moment()) &&
+			dayjs(d?.startdate).isSameOrAfter(dayjs()) &&
 			(d.activitytype === 'event' || d.activitytype === 'holiday'),
 	);
 
@@ -65,8 +65,8 @@ const TaskAndEvents: React.FC = () => {
 	};
 	const handleSubmit = (value: Tasks) => {
 		if (value?.range) {
-			value.startdate = value?.range?.[0];
-			value.enddate = value?.range?.[1];
+			value.startdate = value.range[0] ? dayjs(value.range[0]).toISOString() : value.startdate;
+			value.enddate = value.range[1] ? dayjs(value.range[1]).toISOString() : value.enddate;
 		}
 		if (!record) {
 			const payload = {
@@ -117,7 +117,7 @@ const TaskAndEvents: React.FC = () => {
 
 	const dateCellRender = (cellValue: Dayjs) => {
 		let listData = _.get(
-			_.groupBy(data, (d) => moment(d.startdate).format('YYYY-MM-DD')),
+			_.groupBy(data, (d) => dayjs(d.startdate).format('YYYY-MM-DD')),
 			cellValue.format('YYYY-MM-DD'),
 			[],
 		);
@@ -289,8 +289,8 @@ const TaskAndEvents: React.FC = () => {
 														{item.description}
 														{item.startdate && (
 															<div style={{ color: '#64748b', fontSize: 12, marginTop: 4 }}>
-																{moment(item.startdate).format('h:mm A')}
-																{item.enddate ? ` – ${moment(item.enddate).format('h:mm A')}` : ''}
+																{dayjs(item.startdate).format('h:mm A')}
+																{item.enddate ? ` – ${dayjs(item.enddate).format('h:mm A')}` : ''}
 															</div>
 														)}
 													</>

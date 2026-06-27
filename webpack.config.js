@@ -32,7 +32,6 @@ const getPlugins = (analyse) => {
 		}),
 		new webpack.EnvironmentPlugin({ REDUX_LOGGING: false }),
 		// ___ANTD___ specific
-		new webpack.ContextReplacementPlugin(/moment[/\\]locale$/, /es-us/),
 		// new InjectManifest({
 		// 	swSrc: './src/service-worker.js',
 		// 	swDest: 'service-worker.js',

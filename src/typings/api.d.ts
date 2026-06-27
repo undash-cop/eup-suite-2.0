@@ -24,7 +24,7 @@ type TTasks = import('client/api/Models/task').Task;
 declare interface Tasks extends TTasks {
 	id: number;
 	attendees?: any;
-	range?: [moment, moment];
+	range?: [import('dayjs').Dayjs, import('dayjs').Dayjs];
 }
 
 type TContacts = import('client/api/Models/contact').Contact;
