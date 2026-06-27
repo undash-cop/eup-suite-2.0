@@ -6,6 +6,7 @@ import _ from 'lodash';
 import useUsers from 'hooks/useUsers';
 import { TAGS_DATA, TASKS_STATUS } from 'utils/constants';
 import { TIMEZONE_OPTIONS } from 'utils/timezones';
+import { isOutsideTaskCalendarRange } from 'utils/dayjs';
 
 const { RangePicker } = DatePicker;
 
@@ -92,7 +93,13 @@ const TaskForm: React.FC<IProps> = ({ onSubmit, record, form }) => {
 			<Row gutter={24}>
 				<Col span={16}>
 					<Form.Item name={'range'} label={`${_.upperFirst(type)} Scheduled`}>
-						<RangePicker value={record?.range} showSecond={false} showTime showNow />
+						<RangePicker
+							value={record?.range}
+							showSecond={false}
+							showTime
+							showNow
+							disabledDate={(current) => !!current && isOutsideTaskCalendarRange(current)}
+						/>
 					</Form.Item>
 				</Col>
 				<Col span={8}>

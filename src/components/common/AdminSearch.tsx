@@ -235,7 +235,12 @@ const AdminSearch: React.FC = () => {
 
 	return (
 		<>
-			<button type='button' className='eup-admin-search-trigger' onClick={() => setOpen(true)}>
+			<button
+				type='button'
+				className='eup-admin-search-trigger'
+				onClick={() => setOpen(true)}
+				aria-label='Search workspace'
+			>
 				<SearchOutlined />
 				<span>Search workspace…</span>
 				<kbd>{shortcutLabel}</kbd>

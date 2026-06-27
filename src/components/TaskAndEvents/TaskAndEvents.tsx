@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import { Empty, Calendar, Row, Col, List, Avatar, Select, Tag, Button, Badge, Segmented, Modal, Form } from 'antd';
-import dayjs from 'utils/dayjs';
+import dayjs, { getTaskCalendarValidRange } from 'utils/dayjs';
 import type { Dayjs } from 'dayjs';
 import _ from 'lodash';
 import { PushpinOutlined } from '@ant-design/icons';
@@ -168,6 +168,7 @@ const TaskAndEvents: React.FC = () => {
 							value={value}
 							onSelect={onSelect}
 							onPanelChange={onPanelChange}
+							validRange={getTaskCalendarValidRange()}
 							dateCellRender={dateCellRender}
 							headerRender={({ value: headerValue, type, onChange, onTypeChange }) => {
 								const start = 0;
@@ -184,8 +185,11 @@ const TaskAndEvents: React.FC = () => {
 								}
 								const month = headerValue.month();
 								const year = headerValue.year();
+								const [rangeStart, rangeEnd] = getTaskCalendarValidRange();
+								const startYear = rangeStart.year();
+								const endYear = rangeEnd.year();
 								const options = [];
-								for (let i = year - 2; i < year + 15; i += 1) {
+								for (let i = startYear; i <= endYear; i += 1) {
 									options.push(
 										<Select.Option key={i} value={i} className='year-item'>
 											{i}
