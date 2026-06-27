@@ -9,15 +9,23 @@ import { Avatar, Layout, Dropdown, Menu, Popover, Descriptions } from 'antd';
 import { BankOutlined, LogoutOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
 import _ from 'lodash';
 import Link from 'components/CustomLink';
+import AdminSearch from 'components/common/AdminSearch';
 import appLogic from 'logics/appLogic';
 import { useKeycloak } from 'app-ui/lib/react-keycloak';
+import { DEFAULT_APP_LOGO } from 'utils/constants';
+import { createPath } from 'utils/url';
+
+const headerLogo = (): string => {
+	const configured = (window.APP_LOGO as string | undefined) || DEFAULT_APP_LOGO;
+	return configured.startsWith('./') ? createPath(`/${configured.slice(2)}`) : configured;
+};
 
 /**
  * functional component for Header
  */
 const Header = () => {
 	const { keycloak } = useKeycloak();
-	const [imgSrc, updateSrc] = useState(window.LOGO);
+	const [imgSrc, updateSrc] = useState(headerLogo());
 	const { brandName, userDetails, realmRoles, organization } = useValues(appLogic);
 	const isAdmin = _.includes(realmRoles, 'view-admin');
 	const canUseSettings = _.includes(realmRoles, 'view-settings');
@@ -70,11 +78,11 @@ const Header = () => {
 			<div className={'imageWrapperStyle'}>
 				<a href='/'>
 					<img
-						height={60}
+						height={40}
 						src={imgSrc}
-						onError={() => updateSrc('./svg/logo.png')}
+						onError={() => updateSrc(createPath('/svg/logo-light.png'))}
 						alt={`${brandName} Logo`}
-						className='attachment-large size-large'
+						className='admin-header-logo'
 					/>
 				</a>
 				<Popover
@@ -83,13 +91,16 @@ const Header = () => {
 					placement='rightTop'
 				>
 					{organization?.logo ? (
-						<img height={60} src={organization?.logo} className='attachment-large size-large' />
+						<img height={40} src={organization?.logo} className='admin-header-org-logo' />
 					) : (
-						_.upperCase(organization?.companyname)
+						<span className='admin-header-org-name'>{organization?.companyname}</span>
 					)}
 				</Popover>
 			</div>
-			<div>
+			<div className='admin-header-center'>
+				<AdminSearch />
+			</div>
+			<div className='admin-header-actions'>
 				<Dropdown dropdownRender={() => menu} trigger={['click']}>
 					<Avatar size={40} className='user-avatar'>
 						{_.join(

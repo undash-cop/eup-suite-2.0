@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, Space, Typography, Switch } from 'antd';
+import { Button, Space, Switch } from 'antd';
 import { ColumnsType } from 'antd/es/table';
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
 
@@ -16,14 +16,14 @@ export const getColumns = ({
 }: IManageFieldsColumnsProps): ColumnsType<ManageFieldsNS.EntityDefinition> => {
 	return [
 		{
-			title: 'Label with Field Type',
+			title: 'Field',
 			dataIndex: 'displayname',
 			key: 'displayname',
 			render: (item, record) => (
-				<>
-					<Typography.Title level={5}> {item}</Typography.Title>
-					<Typography.Text>{record.field}</Typography.Text>
-				</>
+				<div className='eup-manage-fields__label'>
+					<strong>{item}</strong>
+					<span>{record.field}</span>
+				</div>
 			),
 		},
 		{
@@ -44,24 +44,16 @@ export const getColumns = ({
 			key: 'id',
 			render: (__: string, record: ManageFieldsNS.EntityDefinition) => {
 				return (
-					<Space>
-						<Button
-							className={'ant-btn-icon'}
-							shape={'circle'}
-							title='Edit Custom Fields'
-							onClick={() => onEdit(record)}
-						>
-							<EditOutlined />
-						</Button>
+					<Space size='small'>
+						<Button type='text' icon={<EditOutlined />} title='Edit field' onClick={() => onEdit(record)} />
 						{record.isNew && (
 							<Button
-								title='Delete Custom Field'
-								className={'ant-btn-icon'}
-								shape={'circle'}
+								type='text'
+								danger
+								icon={<DeleteOutlined />}
+								title='Delete field'
 								onClick={() => onDelete(record)}
-							>
-								<DeleteOutlined />
-							</Button>
+							/>
 						)}
 					</Space>
 				);

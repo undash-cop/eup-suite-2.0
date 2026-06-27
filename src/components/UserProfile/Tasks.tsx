@@ -1,52 +1,44 @@
 import React from 'react';
-import { List, Avatar, Skeleton } from 'antd';
-const count = 3;
-const fakeDataUrl = `https://randomuser.me/api/?results=${count}&inc=name,gender,email,nat,picture&noinfo`;
+import { Empty, List, Tag } from 'antd';
+import { Link } from 'react-router-dom';
+import moment from 'moment';
 
-class LoadMoreList extends React.Component {
-	state = {
-		initLoading: true,
-		loading: false,
-		data: [],
-		list: [],
-	};
-
-	componentDidMount() {
-		fetch(fakeDataUrl)
-			.then((res) => res.json())
-			.then((res) => {
-				this.setState({
-					initLoading: false,
-					data: res.results,
-					list: res.results,
-				});
-			});
-	}
-
-	render() {
-		const { initLoading, list } = this.state;
-
-		return (
-			<List
-				className='demo-loadmore-list'
-				loading={initLoading}
-				itemLayout='horizontal'
-				dataSource={list}
-				renderItem={(item: any) => (
-					<List.Item actions={[<a key='list-loadmore-edit'>edit</a>, <a key='list-loadmore-more'>more</a>]}>
-						<Skeleton avatar title={false} loading={item.loading} active>
-							<List.Item.Meta
-								avatar={<Avatar src={item.picture.large} />}
-								title={<a href='https://ant.design'>{item.name.last}</a>}
-								description='Ant Design, a design language for background applications, is refined by Ant UED Team'
-							/>
-							<div>content</div>
-						</Skeleton>
-					</List.Item>
-				)}
-			/>
-		);
-	}
+interface ProfileTasksProps {
+	tasks: Tasks[];
 }
 
-export default () => <LoadMoreList />;
+const ProfileTasks: React.FC<ProfileTasksProps> = ({ tasks }) => {
+	if (!tasks.length) {
+		return (
+			<div className='eup-module__empty'>
+				<Empty description='No tasks assigned to you yet' />
+			</div>
+		);
+	}
+
+	return (
+		<List
+			className='eup-profile__list'
+			dataSource={tasks}
+			rowKey={(item) => String(item.id)}
+			renderItem={(task) => (
+				<List.Item>
+					<List.Item.Meta
+						title={
+							<Link to='/ui/task_and_events' className='eup-profile__list-link'>
+								{task.title}
+							</Link>
+						}
+						description={task.description || 'No description'}
+					/>
+					<div className='eup-profile__list-meta'>
+						{task.status ? <Tag>{task.status}</Tag> : null}
+						<span>{task.startdate ? moment(task.startdate).format('MMM D, YYYY') : '—'}</span>
+					</div>
+				</List.Item>
+			)}
+		/>
+	);
+};
+
+export default ProfileTasks;

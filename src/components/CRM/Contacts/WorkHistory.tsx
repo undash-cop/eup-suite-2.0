@@ -5,8 +5,7 @@
 
 import React from 'react';
 import _ from 'lodash';
-import { Button, Space, Table } from 'antd';
-import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
+import { Table } from 'antd';
 
 import QueryBoundary from 'components/QueryBoundary/QueryBoundary';
 import SelfLinkTable from 'components/Widget/SelfLinkTable';
@@ -99,37 +98,20 @@ const WorkHistory: React.FC<IProps> = (props) => {
 			title: 'Present',
 			dataIndex: 'present',
 			key: 'present',
-			width: 150,
-			sorter: sorter.date('enddate'),
-			render: (present: boolean) => (present ? 'Yes' : 'No'),
-		},
-		{
-			title: 'Actions',
-			dataIndex: ['account', 'id'],
-			key: 'contactid',
 			width: 100,
-			fixed: 'right' as const,
-			render: () => (
-				<Space size='middle'>
-					<Button type='text' shape='circle' onClick={() => null}>
-						<EditOutlined />
-					</Button>
-					<Button type='text' shape='circle' onClick={() => null}>
-						<DeleteOutlined />
-					</Button>
-				</Space>
-			),
+			render: (present: boolean) => (present ? 'Yes' : 'No'),
 		},
 	];
 
 	return (
 		<QueryBoundary {...workHistoryResult}>
 			<Table
-				style={{ overflow: 'auto' }}
+				className='eup-admin-table'
 				dataSource={data}
-				pagination={false}
+				pagination={{ pageSize: 10, hideOnSinglePage: true, showSizeChanger: false }}
 				columns={columns}
 				rowKey={(record) => handleKey(record)}
+				scroll={{ x: 980 }}
 			/>
 		</QueryBoundary>
 	);

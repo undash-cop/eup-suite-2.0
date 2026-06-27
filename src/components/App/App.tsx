@@ -9,6 +9,7 @@ import { useValues } from 'kea';
 
 import 'antd/dist/reset.css';
 import 'styles/antd.less';
+import 'styles/admin-modules.less';
 import 'styles/style.css';
 import EventBus, { Events } from 'utils/EventBus';
 import appLogic from 'logics/appLogic';

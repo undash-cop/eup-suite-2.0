@@ -16,6 +16,7 @@ export interface MenuItem {
 }
 
 export const URL_CONFIG = {
+	home: '/home',
 	taskAndEvents: '/task_and_events',
 	crm: '/crm',
 	crmContacts: '/crm/contacts',
@@ -33,6 +34,15 @@ export const URL_CONFIG = {
 };
 
 export const MENU_CONFIG: MenuItem[] = [
+	{
+		title: 'Home',
+		icon: { type: 'home', theme: 'outlined' },
+		component: 'Home',
+		key: URL_CONFIG.home,
+		url: URL_CONFIG.home,
+		visible: true,
+		role: SCREEN_ROLES_CONFIG.home.role,
+	},
 	{
 		title: 'Tasks & Events',
 		icon: { type: 'schedule', theme: 'outlined' },

@@ -35,6 +35,7 @@ export const SCREEN_ROLES_CONFIG = {
 	textToSpeech: { label: 'Text to Speech', role: 'view-text-to-speech' },
 	speechToText: { label: 'Speech To Text', role: 'view-speech-to-text' },
 
+	home: { label: 'Home', role: undefined },
 	dashboard: { label: 'Dashboard', role: undefined },
 	taskAndEvents: { label: 'Task And Events', role: 'view-task-and-events' },
 	crm: { label: 'CRM', role: 'view-crm' },

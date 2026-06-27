@@ -4,19 +4,20 @@
  */
 
 import React from 'react';
-import PageHeader from 'app-ui/lib/antd/PageHeader';
-
 
 import ProjectsComponent from 'app-ui/components/Development/Projects/Projects';
-/**
- * Development Projects component
- */
-const DevelopmentProjects = () => {
-	return (
-		<PageHeader title='Projects'>
-			<ProjectsComponent />
-		</PageHeader>
-	);
-};
+import ModulePageHeader from 'components/common/ModulePageHeader';
+import { MODULE_BREADCRUMBS } from 'config/breadcrumbConfig';
+
+const DevelopmentProjects = () => (
+	<ModulePageHeader
+		title='Projects'
+		subTitle='Track delivery timelines, owners, and project metadata'
+		breadcrumb={MODULE_BREADCRUMBS.projects}
+		shellClassName='eup-projects'
+	>
+		<ProjectsComponent />
+	</ModulePageHeader>
+);
 
 export default DevelopmentProjects;

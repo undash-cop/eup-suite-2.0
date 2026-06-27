@@ -4,7 +4,7 @@
  */
 
 import React, { useState } from 'react';
-import { Empty, Calendar, Space, Alert, Row, Col, List, Avatar, Typography, Card, Select, Tag, Button, Badge, Segmented, Modal, Form } from 'antd';
+import { Empty, Calendar, Row, Col, List, Avatar, Select, Tag, Button, Badge, Segmented, Modal, Form } from 'antd';
 import dayjs, { Dayjs } from 'dayjs';
 import moment from 'moment';
 import _ from 'lodash';
@@ -125,71 +125,45 @@ const TaskAndEvents: React.FC = () => {
 
 		return (
 			<ul className='events'>
-				{_.map(listData, (item: Tasks) => (
-					<li key={item.title}>
-						<Button
-							size={'small'}
-							type={item.activitytype === 'holiday' ? 'default' : 'text'}
-							style={{
-								color: '#fff',
-								backgroundColor:
-									item.activitytype === 'holiday'
-										? _.get(
-												_.first(_.filter(TAGS_DATA, (d) => d.type === item.activitytype)),
-												'color',
-												'#fff',
-										  )
-										: '#fff',
-								fontSize: '10px',
-								marginBottom: '1px',
-								width: '100%',
-								padding: 0,
-								textAlign: 'left',
-							}}
-							onClick={() => handleEdit(item)}
-						>
-							{item.activitytype === 'holiday' ? (
-								<Typography.Text style={{ color: '#fff', paddingLeft: '10px' }}>
-									{item.title}
-								</Typography.Text>
-							) : (
-								<Badge
-									// type={'ghost'}
-									size={'small'}
-									color={_.get(
-										_.first(_.filter(TAGS_DATA, (d) => d.type === item.activitytype)),
-										'color',
-										'#fff',
-									)}
-									style={{
-										backgroundColor: '#fff',
-										width: '100%',
-									}}
-									text={item.title}
-								/>
-							)}
-						</Button>
-					</li>
-				))}
+				{_.map(listData, (item: Tasks) => {
+					const tagColor = _.get(
+						_.first(_.filter(TAGS_DATA, (d) => d.type === item.activitytype)),
+						'color',
+						'#0f766e',
+					);
+					return (
+						<li key={item.title}>
+							<Button
+								size='small'
+								type='text'
+								className='eup-tasks__event-badge'
+								onClick={() => handleEdit(item)}
+							>
+								<Badge color={tagColor} text={item.title} />
+							</Button>
+						</li>
+					);
+				})}
 			</ul>
 		);
 	};
 
-	if (_.isEmpty(taskResult)) {
+	if (taskResult.isSuccess && _.isEmpty(data)) {
 		return (
-			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
-				<Space direction='vertical'>
-					<Empty />
-				</Space>
-			</Card>
+			<div className='eup-module__empty'>
+				<Empty description='No tasks or events yet. Add your first task to get started.' />
+				<Button type='primary' onClick={handleClick} style={{ marginTop: 16 }}>
+					Add task
+				</Button>
+			</div>
 		);
 	}
 
 	return (
 		<QueryBoundary {...taskResult}>
-			<Space direction='vertical'>
-				<Row gutter={16}>
-					<Col span={openRightNav ? 18 : 24}>
+			<Row gutter={[16, 16]} className='eup-tasks__layout'>
+				<Col xs={24} lg={openRightNav ? 18 : 24}>
+					<div className='eup-tasks__calendar-panel'>
 						<Calendar
 							value={value}
 							onSelect={onSelect}
@@ -219,16 +193,11 @@ const TaskAndEvents: React.FC = () => {
 									);
 								}
 								return (
-									<div style={{ padding: 8 }}>
-										<Space style={{ justifyContent: 'space-between', width: '100%' }}>
-											<Space>
-												<Alert
-													title={`Today: ${
-														selectedValue && selectedValue.format('YYYY-MM-DD')
-													}`}
-												/>
-											</Space>
-											<Row gutter={8}>
+									<div className='eup-tasks__toolbar'>
+										<span className='eup-tasks__today-pill'>
+											Today: {selectedValue.format('MMM D, YYYY')}
+										</span>
+										<Row gutter={8} align='middle'>
 												<Col>
 													<Select
 														popupMatchSelectWidth={false}
@@ -266,129 +235,99 @@ const TaskAndEvents: React.FC = () => {
 												</Col>
 												<Col>
 													<Button onClick={handleRightNavChange} icon={<PushpinOutlined />}>
-														{openRightNav ? 'Hide' : 'Show'} Today&apos;s Tasks
+														{openRightNav ? 'Hide' : 'Show'} sidebar
 													</Button>
 												</Col>
 											</Row>
-										</Space>
-										<Row style={{ margin: '2% 0' }}>
-											<Col span={16}>
-												<span style={{ marginRight: 8 }}>Calendars:</span>
-												{TAGS_DATA.map((tag) => (
-													<CheckableTag
-														key={tag.type}
-														checked={selectedTags.indexOf(tag.type) > -1}
-														onChange={(checked) => handleChange(tag.type, checked)}
-														style={{
-															backgroundColor: _.includes(selectedTags, tag.type)
-																? tag.color
-																: '#fff',
-														}}
-													>
-														{tag.title}
-													</CheckableTag>
-												))}
-											</Col>
-											<Col span={8} style={{ textAlign: 'end' }}>
-												<Button size={'small'} onClick={handleClick}>
-													Add New Task
-												</Button>
-											</Col>
-										</Row>
+										<div className='eup-tasks__filters'>
+											<span className='eup-tasks__filters-label'>Show:</span>
+											{TAGS_DATA.map((tag) => (
+												<CheckableTag
+													key={tag.type}
+													checked={selectedTags.indexOf(tag.type) > -1}
+													onChange={(checked) => handleChange(tag.type, checked)}
+													style={{
+														borderColor: tag.color,
+														backgroundColor: _.includes(selectedTags, tag.type) ? tag.color : '#fff',
+														color: _.includes(selectedTags, tag.type) ? '#fff' : tag.color,
+													}}
+												>
+													{tag.title}
+												</CheckableTag>
+											))}
+											<Button type='primary' onClick={handleClick} style={{ marginLeft: 'auto' }}>
+												Add task
+											</Button>
+										</div>
 									</div>
 								);
 							}}
 						/>
+					</div>
+				</Col>
+				{openRightNav && (
+					<Col xs={24} lg={6}>
+						<div className='eup-tasks__sidebar-panel'>
+							<div className='eup-tasks__sidebar-header'>Today&apos;s tasks</div>
+							<div className='eup-tasks__sidebar-body'>
+								<List
+									itemLayout='horizontal'
+									dataSource={tasks}
+									size='small'
+									locale={{ emptyText: 'No tasks scheduled for today' }}
+									renderItem={(item) => (
+										<List.Item className='eup-tasks__list-item' onClick={() => handleEdit(item)}>
+											<List.Item.Meta
+												avatar={
+													<Avatar style={{ backgroundColor: '#0f766e' }}>
+														{_.upperCase(_.get(item, ['owner', 0], 'T'))}
+													</Avatar>
+												}
+												title={item.title}
+												description={
+													<>
+														{item.description}
+														{item.startdate && (
+															<div style={{ color: '#64748b', fontSize: 12, marginTop: 4 }}>
+																{moment(item.startdate).format('h:mm A')}
+																{item.enddate ? ` – ${moment(item.enddate).format('h:mm A')}` : ''}
+															</div>
+														)}
+													</>
+												}
+											/>
+										</List.Item>
+									)}
+								/>
+							</div>
+						</div>
+						<div className='eup-tasks__sidebar-panel'>
+							<div className='eup-tasks__sidebar-header'>Upcoming events</div>
+							<div className='eup-tasks__sidebar-body'>
+								<List
+									itemLayout='horizontal'
+									dataSource={events}
+									size='small'
+									locale={{ emptyText: 'No upcoming events' }}
+									renderItem={(item) => (
+										<List.Item className='eup-tasks__list-item'>
+											<List.Item.Meta
+												avatar={
+													<Avatar style={{ backgroundColor: '#0284c7' }}>
+														{_.upperCase(_.get(item, ['owner', 0], 'E'))}
+													</Avatar>
+												}
+												title={item.title}
+												description={item.description}
+											/>
+										</List.Item>
+									)}
+								/>
+							</div>
+						</div>
 					</Col>
-					<Col span={openRightNav ? 6 : 0}>
-						<Card
-							title={<Typography.Title level={4}>Todays Tasks:</Typography.Title>}
-							size={'small'}
-							style={{ height: '50vh', maxHeight: '50vh' }}
-						>
-							<List
-								itemLayout='horizontal'
-								dataSource={tasks}
-								size={'small'}
-								style={{
-									overflow: 'overlay',
-									height: '40vh',
-									display: 'block',
-									maxHeight: '40vh',
-									textAlign: 'initial',
-								}}
-								renderItem={(item) => (
-									<List.Item onClick={() => handleEdit(item)}>
-										<List.Item.Meta
-											style={{
-												whiteSpace: 'nowrap',
-												overflow: 'hidden',
-												textOverflow: 'ellipsis',
-											}}
-											avatar={
-												<Avatar style={{ backgroundColor: '#f56a00' }}>
-													{_.upperCase(_.get(item, ['owner', 0], 'T'))}
-												</Avatar>
-											}
-											title={item.title}
-											description={
-												<div>
-													<span>{item.description}</span>
-													<p>
-														{item.startdate
-															? moment(_.get(item, ['startdate'])).format('hh:mm A')
-															: ''}{' '}
-														-{' '}
-														{item.startdate
-															? moment(_.get(item, ['enddate'])).format('hh:mm A')
-															: ''}
-													</p>
-												</div>
-											}
-										/>
-									</List.Item>
-								)}
-							/>
-						</Card>
-						<Card
-							title={<Typography.Title level={4}>Upcoming Events:</Typography.Title>}
-							size={'small'}
-							style={{ height: '50vh', maxHeight: '50vh', marginTop: '10px' }}
-						>
-							<List
-								itemLayout='horizontal'
-								dataSource={events}
-								size={'small'}
-								style={{
-									overflow: 'overlay',
-									height: '40vh',
-									display: 'block',
-									maxHeight: '40vh',
-									textAlign: 'initial',
-								}}
-								renderItem={(item) => (
-									<List.Item>
-										<List.Item.Meta
-											style={{
-												whiteSpace: 'nowrap',
-												overflow: 'hidden',
-												textOverflow: 'ellipsis',
-											}}
-											avatar={
-												<Avatar style={{ backgroundColor: '#87d068' }}>
-													{_.upperCase(_.get(item, ['owner', 0], 'T'))}
-												</Avatar>
-											}
-											title={item.title}
-											description={item.description}
-										/>
-									</List.Item>
-								)}
-							/>
-						</Card>
-					</Col>
-				</Row>
-			</Space>
+				)}
+			</Row>
 			<Modal
 				open={visible}
 				title={record ? 'Update Task' : 'Add New Task'}

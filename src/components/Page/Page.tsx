@@ -94,8 +94,8 @@ interface IPageProps {
  *
  * @type {object}
  */
-const contentWrapperStyle = {
-	background: '#FFF',
+const contentWrapperStyle: React.CSSProperties = {
+	background: 'transparent',
 };
 
 /**

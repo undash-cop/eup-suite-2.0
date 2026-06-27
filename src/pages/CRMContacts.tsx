@@ -4,21 +4,19 @@
  */
 
 import React from 'react';
-import PageHeader from 'app-ui/lib/antd/PageHeader';
-import { Card } from 'antd';
 
 import ContactsComponent from 'app-ui/components/CRM/Contacts/Contacts';
-/**
- * Contacts component
- */
-const CRMContacts = () => {
-	return (
-		<PageHeader title='Contacts'>
-			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
-				<ContactsComponent />
-			</Card>
-		</PageHeader>
-	);
-};
+import ModulePageHeader from 'components/common/ModulePageHeader';
+import { MODULE_BREADCRUMBS } from 'config/breadcrumbConfig';
+
+const CRMContacts = () => (
+	<ModulePageHeader
+		title='Contacts'
+		subTitle='Manage relationships and communication history'
+		breadcrumb={MODULE_BREADCRUMBS.crmContacts}
+	>
+		<ContactsComponent />
+	</ModulePageHeader>
+);
 
 export default CRMContacts;

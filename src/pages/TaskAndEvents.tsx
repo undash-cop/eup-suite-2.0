@@ -4,21 +4,20 @@
  */
 
 import React from 'react';
-import PageHeader from 'app-ui/lib/antd/PageHeader';
-import { Card } from 'antd';
 
 import TaskAndEventsComponent from 'app-ui/components/TaskAndEvents/TaskAndEvents';
-/**
- * Tasks and Events component
- */
-const TaskAndEvents = () => {
-	return (
-		<PageHeader title='Tasks And Events'>
-			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
-				<TaskAndEventsComponent />
-			</Card>
-		</PageHeader>
-	);
-};
+import ModulePageHeader from 'components/common/ModulePageHeader';
+import { MODULE_BREADCRUMBS } from 'config/breadcrumbConfig';
+
+const TaskAndEvents = () => (
+	<ModulePageHeader
+		title='Tasks & Events'
+		subTitle='Plan work, meetings, and milestones on a shared calendar'
+		breadcrumb={MODULE_BREADCRUMBS.tasks}
+		shellClassName='eup-tasks'
+	>
+		<TaskAndEventsComponent />
+	</ModulePageHeader>
+);
 
 export default TaskAndEvents;

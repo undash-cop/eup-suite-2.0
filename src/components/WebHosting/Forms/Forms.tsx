@@ -4,22 +4,20 @@
  */
 
 import React from 'react';
-import { Space, Empty, Row, Col, Card, Descriptions, Table, Switch } from 'antd';
+import { Empty, Row, Col, Card, Descriptions, Table, Switch, Tag } from 'antd';
 import _ from 'lodash';
 import { useQueryClient } from 'react-query';
 import useForms, { CACHE_KEY_FORMS } from 'hooks/useForms';
 import useUpdateForm from 'hooks/useUpdateForm';
 import QueryBoundary from 'app-ui/components/QueryBoundary/QueryBoundary';
-import { EditOutlined, EllipsisOutlined, SettingOutlined } from '@ant-design/icons';
 import { getOwnerName } from 'app-ui/utils/common';
 import type { Forms as FormRecord } from 'client/api';
-
-const { Meta } = Card;
 
 const Forms: React.FC = () => {
 	const queryClient = useQueryClient();
 	const formsResult = useForms();
 	const updateForm = useUpdateForm();
+	const forms = formsResult.data ?? [];
 
 	const handlePublishChange = (form: FormRecord, ispublished: boolean) => {
 		if (!form.id) {
@@ -43,17 +41,9 @@ const Forms: React.FC = () => {
 		);
 	};
 
-	if (_.isEmpty(formsResult.data)) {
-		return (
-			<Space direction='vertical'>
-				<Empty description='No Forms present' />
-			</Space>
-		);
-	}
-
 	const columns = [
 		{
-			title: 'Name',
+			title: 'Field',
 			dataIndex: 'name',
 			key: 'name',
 		},
@@ -78,44 +68,60 @@ const Forms: React.FC = () => {
 
 	return (
 		<QueryBoundary {...formsResult}>
-			<Row>
-				{_.map(formsResult.data, (form) => (
-					<Col key={form.id} span={12} style={{ padding: 10 }}>
-						<Card
-							style={{ width: '100%', marginTop: 16 }}
-							actions={[
-								<SettingOutlined key='setting' />,
-								<EditOutlined key='edit' />,
-								<EllipsisOutlined key='ellipsis' />,
-							]}
-						>
-							<Descriptions title={form?.title} column={1}>
-								<Descriptions.Item label='Create On'>{form.dateadded}</Descriptions.Item>
-								<Descriptions.Item label='Create By'>
-									{getOwnerName({ email: form?.createdby } as any)}
-								</Descriptions.Item>
-								<Descriptions.Item label='Last Updated'>{form.lastupdated}</Descriptions.Item>
-								<Descriptions.Item label='Publish Status'>
-									<Switch
-										checked={!!form.ispublished}
-										disabled={!form.id || updateForm.isLoading}
-										onChange={(checked) => handlePublishChange(form, checked)}
-									/>
-								</Descriptions.Item>
-								<Descriptions.Item label='Remark'> None </Descriptions.Item>
-							</Descriptions>
-							<Meta description='Fields:' />
-							<Table
-								dataSource={form.fields}
-								rowKey={'name'}
-								columns={columns}
-								pagination={false}
-								size={'small'}
-							/>
-						</Card>
-					</Col>
-				))}
-			</Row>
+			<div className='eup-module__toolbar'>
+				<div>
+					<p className='eup-module__toolbar-title'>{forms.length} forms</p>
+					<p className='eup-module__toolbar-meta'>Toggle publish status to expose forms publicly</p>
+				</div>
+			</div>
+
+			{_.isEmpty(forms) ? (
+				<div className='eup-module__empty'>
+					<Empty description='No forms yet' />
+				</div>
+			) : (
+				<Row gutter={[16, 16]}>
+					{_.map(forms, (form) => (
+						<Col key={form.id} xs={24} lg={12}>
+							<Card
+								className='eup-forms__card'
+								title={form?.title}
+								extra={
+									form.ispublished ? (
+										<Tag color='success'>Published</Tag>
+									) : (
+										<Tag>Draft</Tag>
+									)
+								}
+							>
+								<Descriptions column={1} size='small' className='eup-forms__meta'>
+									<Descriptions.Item label='Created'>{form.dateadded || '—'}</Descriptions.Item>
+									<Descriptions.Item label='Created by'>
+										{getOwnerName({ email: form?.createdby } as any) || '—'}
+									</Descriptions.Item>
+									<Descriptions.Item label='Last updated'>{form.lastupdated || '—'}</Descriptions.Item>
+									<Descriptions.Item label='Publish'>
+										<Switch
+											checked={!!form.ispublished}
+											disabled={!form.id || updateForm.isLoading}
+											onChange={(checked) => handlePublishChange(form, checked)}
+										/>
+									</Descriptions.Item>
+								</Descriptions>
+								<p className='eup-forms__fields-label'>Fields</p>
+								<Table
+									className='eup-forms__fields-table'
+									dataSource={form.fields}
+									rowKey='name'
+									columns={columns}
+									pagination={false}
+									size='small'
+								/>
+							</Card>
+						</Col>
+					))}
+				</Row>
+			)}
 		</QueryBoundary>
 	);
 };

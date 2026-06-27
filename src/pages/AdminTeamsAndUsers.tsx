@@ -4,21 +4,19 @@
  */
 
 import React from 'react';
-import PageHeader from 'app-ui/lib/antd/PageHeader';
-import { Card } from 'antd';
 
 import TeamsAndUsersComponent from 'app-ui/components/Admin/TeamsAndUsers/TeamsAndUsers';
-/**
- * Administration Teams And Users component
- */
-const AdminTeamsAndUsers = () => {
-	return (
-		<PageHeader title='Teams & Users'>
-			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
-				<TeamsAndUsersComponent />
-			</Card>
-		</PageHeader>
-	);
-};
+import ModulePageHeader from 'components/common/ModulePageHeader';
+import { MODULE_BREADCRUMBS } from 'config/breadcrumbConfig';
+
+const AdminTeamsAndUsers = () => (
+	<ModulePageHeader
+		title='Teams & Users'
+		subTitle='Manage groups, roles, and member access'
+		breadcrumb={MODULE_BREADCRUMBS.adminTeams}
+	>
+		<TeamsAndUsersComponent />
+	</ModulePageHeader>
+);
 
 export default AdminTeamsAndUsers;

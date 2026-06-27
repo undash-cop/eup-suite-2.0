@@ -1,6 +1,6 @@
 /**
  * @author Suman KN <sumankn@undash-cop.com>
- * @description Activities
+ * @description Activities list item
  */
 
 import React from 'react';
@@ -20,24 +20,20 @@ interface IProps {
 	onClick: (id: number) => void;
 }
 
-const ActivityItem: React.FC<IProps> = (props) => {
-	const { areActionsVisible, data, onClick } = props;
-
-	const handleEdit = (e: React.MouseEvent<HTMLSpanElement>) => {
+const ActivityItem: React.FC<IProps> = ({ areActionsVisible, data, onClick }) => {
+	const handleEdit = (e: React.MouseEvent) => {
 		e.stopPropagation();
 	};
 
-	const handleDelete = (e: React.MouseEvent<HTMLSpanElement>) => {
+	const handleDelete = (e: React.MouseEvent) => {
 		e.stopPropagation();
 
 		Modal.confirm({
-			title: 'Warning',
-			content:
-				'Are you sure you want to delete the activity? All information related to the activity will be lost.',
+			title: 'Delete activity?',
+			content: 'All information related to this activity will be permanently removed.',
 			okText: 'Delete',
-			cancelButtonProps: {
-				type: 'text',
-			},
+			okButtonProps: { danger: true },
+			cancelButtonProps: { type: 'text' },
 		});
 	};
 
@@ -45,51 +41,48 @@ const ActivityItem: React.FC<IProps> = (props) => {
 		onClick(data.id);
 	};
 
+	const author = getOwnerName({
+		name: data?.name,
+		email: data?.email,
+	} as any);
+
 	return (
-		<List.Item onClick={handleClick}>
-			<div className='flex-space-between margin-left-right-10'>
-				<div className='activities-header'>
-					<Typography.Text strong>{data?.action}</Typography.Text>
-					<Typography.Text>
-						{` by ${` by ${getOwnerName({
-							name: data?.name,
-							email: data?.email,
-						} as any)}
-						on `} on `}
-					</Typography.Text>
-					<Typography.Text>
-						<DateTime value={data.dateadded} />
+		<List.Item className='eup-activity-item' onClick={handleClick}>
+			<div className='eup-activity-item__header'>
+				<div>
+					<Typography.Text strong>{data?.action || 'Activity'}</Typography.Text>
+					<Typography.Text type='secondary' className='eup-activity-item__meta'>
+						{' '}
+						by {author || 'Unknown'} · <DateTime value={data.dateadded} />
 					</Typography.Text>
 				</div>
 				{areActionsVisible && (
-					<Space>
-						<Button type='text' title='Edit Activity' shape='circle' onClick={handleEdit}>
-							<EditOutlined />
-						</Button>
-						<Button type='text' title='Delete Activity' shape='circle' onClick={handleDelete}>
-							<DeleteOutlined />
-						</Button>
+					<Space size='small'>
+						<Button type='text' title='Edit activity' icon={<EditOutlined />} onClick={handleEdit} />
+						<Button
+							type='text'
+							danger
+							title='Delete activity'
+							icon={<DeleteOutlined />}
+							onClick={handleDelete}
+						/>
 					</Space>
 				)}
 			</div>
-			<div className='text-ellipsis'>
-				<Space className='activities-references'>
-					<Typography.Text>Related To: </Typography.Text>
-					{_.size(data.references) > 0 ? (
-						<>
-							<Reference
-								value={_.compact([_.first(data.references), _.nth(data.references, 1)]) as any}
-							/>
-							{_.size(data.references) > 2 && (
-								<Typography.Text>{`and +${_.size(data.references) - 2}`}</Typography.Text>
-							)}
-						</>
-					) : (
-						'-'
-					)}
-				</Space>
+			<div className='eup-activity-item__references'>
+				<Typography.Text type='secondary'>Related to: </Typography.Text>
+				{_.size(data.references) > 0 ? (
+					<>
+						<Reference value={_.compact([_.first(data.references), _.nth(data.references, 1)]) as any} />
+						{_.size(data.references) > 2 && (
+							<Typography.Text type='secondary'>{` +${_.size(data.references) - 2} more`}</Typography.Text>
+						)}
+					</>
+				) : (
+					<Typography.Text type='secondary'>—</Typography.Text>
+				)}
 			</div>
-			<div className='log-activities-wrapper'>Message: {_.isString(data.message) ? data.message : ''}</div>
+			{data.message ? <p className='eup-activity-item__message'>{data.message}</p> : null}
 		</List.Item>
 	);
 };

@@ -1,6 +1,6 @@
 /**
  * @author Suman KN <sumankn@undash-cop.com>
- * @description Tab names
+ * @description Tab label with optional count badge
  */
 
 import React from 'react';
@@ -11,23 +11,13 @@ interface IProps {
 	count?: number;
 }
 
-const Tab: React.FC<IProps> = (props) => {
-	const { title, count } = props;
-
-	return (
-		<>
-			{title}&nbsp;
-			<Badge
-				showZero
-				overflowCount={999}
-				count={count}
-				style={{
-					color: '#999',
-					backgroundColor: '#efefef',
-				}}
-			/>
-		</>
-	);
-};
+const Tab: React.FC<IProps> = ({ title, count }) => (
+	<span className='eup-tab-label'>
+		{title}
+		{typeof count === 'number' ? (
+			<Badge count={count} showZero overflowCount={999} className='eup-tab-label__badge' />
+		) : null}
+	</span>
+);
 
 export default Tab;

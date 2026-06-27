@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
+import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
-import { Table, Button, Space, Modal, Form, Input, Row, Col } from 'antd';
+import { Table, Button, Space, Modal, Form, Input, Empty } from 'antd';
 import { generatePath, useNavigate } from 'react-router';
 import { useQueryClient } from 'react-query';
 
@@ -80,42 +80,47 @@ const Teams: React.FC = () => {
 			width: '30%',
 		},
 		{
-			title: 'Edit/Delete',
+			title: 'Actions',
 			dataIndex: 'id',
-			key: 'id',
-			width: '20%',
-			sorter: sorter.number('users'),
+			key: 'actions',
+			width: 120,
 			render: (__: string, value: Record<string, any>) => (
-				<Space>
-					<Button className={'ant-btn-icon'} shape={'circle'} onClick={() => handleEdit(value)}>
-						<EditOutlined />
-					</Button>
-					<Button className={'ant-btn-icon'} shape={'circle'} onClick={() => handleDelete(value)}>
-						<DeleteOutlined />
-					</Button>
+				<Space size='small'>
+					<Button type='text' icon={<EditOutlined />} onClick={() => handleEdit(value)} />
+					<Button type='text' danger icon={<DeleteOutlined />} onClick={() => handleDelete(value)} />
 				</Space>
 			),
 		},
 	];
 
+	const teams = groupResult.data ?? [];
+
 	return (
 		<QueryBoundary {...groupResult}>
-			<Row>
-				<Col xs={24} md={24} lg={24}>
-					<Table
-						className='margin-left'
-						title={() => (
-							<div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-								<Button onClick={handleClick}>Add +</Button>
-							</div>
-						)}
-						dataSource={groupResult.data}
-						pagination={false}
-						columns={columns}
-						rowKey={'name'}
-					/>
-				</Col>
-			</Row>
+			<div className='eup-module__toolbar'>
+				<div>
+					<p className='eup-module__toolbar-title'>{teams.length} teams</p>
+					<p className='eup-module__toolbar-meta'>Organize members into permission groups</p>
+				</div>
+				<Button type='primary' icon={<PlusOutlined />} onClick={handleClick}>
+					Add team
+				</Button>
+			</div>
+
+			<Table
+				className='eup-admin-table'
+				dataSource={teams}
+				pagination={{ pageSize: 20, showSizeChanger: false, hideOnSinglePage: true }}
+				columns={columns}
+				rowKey='name'
+				locale={{
+					emptyText: (
+						<div className='eup-module__empty'>
+							<Empty description='No teams yet' />
+						</div>
+					),
+				}}
+			/>
 			<Modal
 				open={visible}
 				okText={'Add'}

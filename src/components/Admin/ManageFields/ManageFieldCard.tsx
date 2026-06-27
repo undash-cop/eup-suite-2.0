@@ -1,6 +1,6 @@
 import React from 'react';
 import _ from 'lodash';
-import { Card, Modal, Tabs, Typography } from 'antd';
+import { Tabs, Modal } from 'antd';
 import { useActions, useValues } from 'kea';
 
 import ManageFieldModal from './ManageFieldModal';
@@ -67,8 +67,8 @@ const ManageFieldCard: React.FC = () => {
 
 	const handlePublishClick = (name: string) => {
 		Modal.confirm({
-			title: 'Warning',
-			content: 'This activity may cause few seconds of server down you want to contitue',
+			title: 'Publish field changes?',
+			content: 'This may briefly interrupt the server while definitions are updated.',
 			okText: 'Continue',
 			onOk: async () => {
 				return await handlePublish(name);
@@ -79,9 +79,9 @@ const ManageFieldCard: React.FC = () => {
 	const handleChange = (name: string) => {
 		if (!isEdited) {
 			Modal.confirm({
-				title: 'Warning',
+				title: 'Unpublished changes',
 				content:
-					'You have some unpublished changes, please publish it before you lose it.This activity may cause few seconds of server down you want to contitue',
+					'You have unpublished field changes. Publish them before switching entities, or they will be lost.',
 				okText: 'Publish',
 
 				onOk: async () => {
@@ -95,30 +95,34 @@ const ManageFieldCard: React.FC = () => {
 
 	return (
 		<>
-			<Card
-				title={
-					<>
-						<Typography.Title level={4}>Manage Fields</Typography.Title>
-						<Typography.Text>Create, edit & delete custom variables</Typography.Text>
-					</>
-				}
-				bordered={false}
-			>
-				<Tabs defaultActiveKey={defaultActiveKey} onChange={handleChange} activeKey={entityName}>
-					<Tabs.TabPane tab={ENTITY.contact.title} key={ENTITY.contact.name}>
-						<ManageFields onPublish={handlePublishClick} />
-					</Tabs.TabPane>
-					<Tabs.TabPane tab={ENTITY.account.title} key={ENTITY.account.name}>
-						<ManageFields onPublish={handlePublishClick} />
-					</Tabs.TabPane>
-					<Tabs.TabPane tab={ENTITY.recruitment.title} key={ENTITY.recruitment.name}>
-						<ManageFields onPublish={handlePublishClick} />
-					</Tabs.TabPane>
-					<Tabs.TabPane tab={ENTITY.opportunity.title} key={ENTITY.opportunity.name}>
-						<ManageFields onPublish={handlePublishClick} />
-					</Tabs.TabPane>
-				</Tabs>
-			</Card>
+			<Tabs
+				className='eup-admin-tabs'
+				defaultActiveKey={defaultActiveKey}
+				activeKey={entityName}
+				onChange={handleChange}
+				items={[
+					{
+						key: ENTITY.contact.name,
+						label: ENTITY.contact.title,
+						children: <ManageFields onPublish={handlePublishClick} />,
+					},
+					{
+						key: ENTITY.account.name,
+						label: ENTITY.account.title,
+						children: <ManageFields onPublish={handlePublishClick} />,
+					},
+					{
+						key: ENTITY.recruitment.name,
+						label: ENTITY.recruitment.title,
+						children: <ManageFields onPublish={handlePublishClick} />,
+					},
+					{
+						key: ENTITY.opportunity.name,
+						label: ENTITY.opportunity.title,
+						children: <ManageFields onPublish={handlePublishClick} />,
+					},
+				]}
+			/>
 			<ManageFieldModal visible={modalType} onSubmit={handleSubmit} onClose={handleClose} record={record} />
 		</>
 	);

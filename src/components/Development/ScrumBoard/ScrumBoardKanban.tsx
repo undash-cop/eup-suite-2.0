@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Card, Avatar, Tooltip } from 'antd';
 import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd';
+import classNames from 'classnames';
 import randomColor from 'randomcolor';
 import _ from 'lodash';
 import { useQueryClient } from 'react-query';
@@ -64,70 +65,42 @@ const ScrumBoardKanban: React.FC<IProjectProps> = ({ selectedProject, handleCard
 
 	return (
 		<QueryBoundary {...scrumResult}>
-			<div style={{ display: 'flex' }}>
+			<div className='eup-scrum__board'>
 				<DragDropContext onDragEnd={(result) => onDragEnd(result, columns)}>
 					{_.map(columns, (column: any, id) => (
-						<div style={{ display: 'flex', flexDirection: 'column', width: '100%' }} key={id}>
-							<h4>{column?.name}</h4>
-							<div style={{ margin: 8 }}>
+						<div className='eup-scrum__column' key={id}>
+							<h4 className='eup-scrum__column-title'>{column?.name}</h4>
+							<div className='eup-scrum__column-body'>
 								<Droppable droppableId={id}>
 									{(provided, snapshot) => {
 										return (
 											<div
 												{...provided.droppableProps}
 												ref={provided.innerRef}
-												style={{
-													background: snapshot.isDraggingOver ? '#f6ffed' : '#e6f7ff',
-													padding: 4,
-													width: 250,
-													minHeight: 500,
-												}}
+												className={classNames('eup-scrum__droppable', {
+													'eup-scrum__droppable--active': snapshot.isDraggingOver,
+												})}
 											>
 												{_.map(column.items, (item, index: number) => (
 													<Draggable key={item.id} draggableId={`${item.id}`} index={index}>
-														{(provided, spanshot) => (
+														{(provided, snapshot) => (
 															<div
 																ref={provided.innerRef}
 																{...provided.draggableProps}
 																{...provided.dragHandleProps}
-																style={{
-																	userSelect: 'none',
-																	padding: 4,
-																	margin: '0 0 4px 0',
-																	minHeight: '150px',
-																	color: 'white',
-																	...provided.draggableProps.style,
-																}}
+																className='eup-scrum__card-wrap'
+																style={provided.draggableProps.style}
 															>
 																<Card
-																	title={`${item.title}`}
-																	headStyle={{ padding: '0 10px' }}
-																	style={{
-																		background: spanshot.isDragging
-																			? '#bae7ff'
-																			: '#fffbe6',
-																	}}
-																	bodyStyle={{
-																		height: '140px',
-																		padding: '10px',
-																	}}
+																	className={classNames('eup-scrum__card', {
+																		'eup-scrum__card--dragging': snapshot.isDragging,
+																	})}
+																	title={item.title}
+																	size='small'
 																	onClick={() => handleCardClick(item)}
 																>
-																	<p className='card-text-scrum-board'>
-																		{item.description}
-																	</p>
-
-																	<Avatar.Group
-																		style={{
-																			bottom: 0,
-																			height: '50px',
-																			position: 'absolute',
-																			display: 'block',
-																			width: '92%',
-																			paddingTop: '8px',
-																			borderTop: '1px solid lightgrey',
-																		}}
-																	>
+																	<p className='eup-scrum__card-text'>{item.description}</p>
+																	<Avatar.Group className='eup-scrum__members'>
 																		{_.map(_.split(item.members, ','), (mem, i) => {
 																			const color = randomColor({
 																				luminosity: 'dark',
@@ -146,11 +119,7 @@ const ScrumBoardKanban: React.FC<IProjectProps> = ({ selectedProject, handleCard
 																					)}
 																					key={`avatar-${i}`}
 																				>
-																					<Avatar
-																						style={{
-																							backgroundColor: color,
-																						}}
-																					>
+																					<Avatar style={{ backgroundColor: color }}>
 																						{_.join(
 																							_.map(
 																								_.split(mem, ' '),
@@ -169,11 +138,9 @@ const ScrumBoardKanban: React.FC<IProjectProps> = ({ selectedProject, handleCard
 														)}
 													</Draggable>
 												))}
+												{provided.placeholder}
 											</div>
 										);
-										{
-											provided.placeholder;
-										}
 									}}
 								</Droppable>
 							</div>

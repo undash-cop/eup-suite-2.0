@@ -5,27 +5,41 @@
 
 import React from 'react';
 import { Button, Result, Spin } from 'antd';
+import { ReloadOutlined } from '@ant-design/icons';
 import { UseQueryResult } from 'react-query';
 
 const QueryBoundary: React.FC<React.PropsWithChildren<Partial<UseQueryResult>>> = (props) => {
 	const { children, isError, isFetching, isLoading, refetch } = props;
 
 	if (isLoading) {
-		return <Spin tip='Loading...' />;
+		return (
+			<div className='eup-query-boundary eup-query-boundary--loading'>
+				<Spin size='large' tip='Loading…' />
+			</div>
+		);
 	}
 
 	if (isError) {
 		const extra = refetch && (
-			<Button type={'primary'} onClick={() => refetch()}>
-				Reload
+			<Button type='primary' icon={<ReloadOutlined />} onClick={() => refetch()}>
+				Try again
 			</Button>
 		);
-		return <Result status={'error'} title={'Sorry, we are having trouble showing the data!'} extra={extra} />;
+		return (
+			<div className='eup-query-boundary eup-query-boundary--error'>
+				<Result
+					status='error'
+					title='Unable to load data'
+					subTitle='Something went wrong while fetching this view. Please try again.'
+					extra={extra}
+				/>
+			</div>
+		);
 	}
 
 	return (
-		<Spin spinning={isFetching} tip='Refreshing...'>
-			{children}
+		<Spin spinning={isFetching} tip='Refreshing…'>
+			<div>{children}</div>
 		</Spin>
 	);
 };

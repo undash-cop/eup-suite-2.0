@@ -5,10 +5,11 @@
 
 import React, { useState } from 'react';
 import _ from 'lodash';
-import { Space, Empty, Card, Col, Row, Avatar, Button, Modal, Form } from 'antd';
-import { EditOutlined, EllipsisOutlined, SettingOutlined } from '@ant-design/icons';
+import { Empty, Card, Col, Row, Avatar, Button, Modal, Form } from 'antd';
+import { EditOutlined, PlusOutlined } from '@ant-design/icons';
 import { useQueryClient } from 'react-query';
 import randomColor from 'randomcolor';
+import moment from 'moment';
 
 import useProjects, { CACHE_KEY_PROJECTS } from 'hooks/useProjects';
 import useUsers from 'app-ui/hooks/useUsers';
@@ -16,9 +17,6 @@ import useUpdateProject from 'hooks/useUpdateProject';
 import useCreateProject from 'app-ui/hooks/useCreateProject';
 import QueryBoundary from 'app-ui/components/QueryBoundary/QueryBoundary';
 import ProjectForm from './ProjectForm';
-import moment from 'moment';
-
-const { Meta } = Card;
 
 const Projects: React.FC = () => {
 	const queryClient = useQueryClient();
@@ -31,6 +29,7 @@ const Projects: React.FC = () => {
 	const updateProject = useUpdateProject();
 	const createProject = useCreateProject();
 	const { data } = projectsResult;
+	const projects = data ?? [];
 
 	const handleSubmit = (value: Projects) => {
 		if (value.startdate) {
@@ -87,70 +86,88 @@ const Projects: React.FC = () => {
 		form.submit();
 	};
 
-	if (_.isEmpty(projectsResult)) {
-		return (
-			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
-				<Space direction='vertical'>
-					<Empty />
-				</Space>
-			</Card>
-		);
-	}
-
 	return (
 		<QueryBoundary {...projectsResult}>
-			<Card title={'Projects list'} extra={<Button onClick={handleClick}> Project +</Button>}>
-				<Row gutter={16}>
-					{_.map(data, (d, i) => {
-						return (
-							<Col span={8} key={i}>
-								<Card
-									bodyStyle={{ minHeight: '30vh' }}
-									actions={[
-										<SettingOutlined key='setting' />,
-										<EditOutlined key='edit' onClick={() => handleEdit(d)} />,
-										<EllipsisOutlined key='ellipsis' />,
-									]}
-								>
-									<Meta
-										avatar={
-											<Avatar
-												style={{ backgroundColor: d.color ? d.color : '#1890ff' }}
-												src={d?.logo}
-											>
-												{d.shortname}
-											</Avatar>
-										}
-										title={d.name}
-										description={
-											<div style={{ display: 'grid' }}>
-												<span style={{ whiteSpace: 'pre-line' }}>{d.description}</span>
-												<span style={{ whiteSpace: 'pre-line', marginTop: '10px' }}>
-													Owner:{' '}
-													{_.get(
-														_.find(userResult.data, (user) => user.email === d.owner),
-														['name'],
-													)}
-												</span>
-												<span style={{ whiteSpace: 'pre-line' }}>
-													Duration: {d.startdate} - {d.enddate ? d.enddate : 'Unknown'}
-												</span>
-											</div>
-										}
-									/>
-								</Card>
-							</Col>
-						);
-					})}
+			<div className='eup-module__toolbar'>
+				<div>
+					<p className='eup-module__toolbar-title'>{projects.length} projects</p>
+					<p className='eup-module__toolbar-meta'>Create and edit delivery projects for your team</p>
+				</div>
+				<Button type='primary' icon={<PlusOutlined />} onClick={handleClick}>
+					New project
+				</Button>
+			</div>
+
+			{_.isEmpty(projects) ? (
+				<div className='eup-module__empty'>
+					<Empty description='No projects yet'>
+						<Button type='primary' icon={<PlusOutlined />} onClick={handleClick}>
+							Create your first project
+						</Button>
+					</Empty>
+				</div>
+			) : (
+				<Row gutter={[16, 16]}>
+					{_.map(projects, (project) => (
+						<Col xs={24} md={12} xl={8} key={project.id ?? project.name}>
+							<Card
+								className='eup-projects__card'
+								actions={[
+									<Button
+										key='edit'
+										type='text'
+										icon={<EditOutlined />}
+										onClick={() => handleEdit(project)}
+									>
+										Edit
+									</Button>,
+								]}
+							>
+								<div className='eup-projects__card-header'>
+									<Avatar
+										className='eup-projects__avatar'
+										style={{ backgroundColor: project.color || '#0f766e' }}
+										src={project?.logo}
+									>
+										{project.shortname}
+									</Avatar>
+									<div className='eup-projects__card-title'>
+										<h3>{project.name}</h3>
+										{project.description ? <p>{project.description}</p> : null}
+									</div>
+								</div>
+								<dl className='eup-projects__meta'>
+									<div>
+										<dt>Owner</dt>
+										<dd>
+											{_.get(
+												_.find(userResult.data, (user) => user.email === project.owner),
+												['name'],
+												project.owner || '—',
+											)}
+										</dd>
+									</div>
+									<div>
+										<dt>Duration</dt>
+										<dd>
+											{project.startdate || '—'} – {project.enddate || 'Ongoing'}
+										</dd>
+									</div>
+								</dl>
+							</Card>
+						</Col>
+					))}
 				</Row>
-			</Card>
+			)}
+
 			<Modal
 				open={visible}
-				title={record ? 'Update Project' : 'Add New Project'}
-				okText={record ? 'Update Project' : 'Add Project'}
+				title={record ? 'Update project' : 'New project'}
+				okText={record ? 'Save changes' : 'Create project'}
 				okButtonProps={{ loading: updateProject.isLoading || createProject.isLoading }}
 				onOk={handleOk}
 				onCancel={handleCancel}
+				destroyOnClose
 			>
 				<ProjectForm form={form} record={record} onSubmit={handleSubmit} />
 			</Modal>

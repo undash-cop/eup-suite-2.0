@@ -12,6 +12,9 @@ import getTitle from 'utils/getTitle';
 import Page from 'app-ui/components/Page';
 import { useKeycloak } from 'app-ui/lib/react-keycloak';
 import Link from 'components/CustomLink';
+import AdminBreadcrumb from 'components/common/AdminBreadcrumb';
+import ModuleShell from 'components/common/ModuleShell';
+import { MODULE_BREADCRUMBS } from 'config/breadcrumbConfig';
 
 const pageTitle = 'Settings';
 
@@ -38,14 +41,17 @@ const Settings: React.FC<AppNS.IProps> = () => {
 	return (
 		<Page
 			title={pageTitle}
+			subTitle='Account details and session controls'
 			extra={[
 				<Button type='primary' danger icon={<LogoutOutlined />} onClick={logout} key='logout'>
 					Logout
 				</Button>,
 			]}
 		>
-			<Space direction='vertical' size='large' style={{ width: '100%' }}>
-				<Card title='Account' size='small'>
+			<AdminBreadcrumb items={MODULE_BREADCRUMBS.settings} />
+			<ModuleShell>
+				<Space direction='vertical' size='large' className='eup-settings' style={{ width: '100%' }}>
+				<Card title='Account' size='small' className='eup-settings__card'>
 					<Descriptions column={1} bordered size='small'>
 						<Descriptions.Item label='Name'>{userDetails?.name || '—'}</Descriptions.Item>
 						<Descriptions.Item label='Email'>{userDetails?.email || '—'}</Descriptions.Item>
@@ -57,7 +63,7 @@ const Settings: React.FC<AppNS.IProps> = () => {
 					</div>
 				</Card>
 
-				<Card title='Session' size='small'>
+				<Card title='Session' size='small' className='eup-settings__card'>
 					<Typography.Paragraph type='secondary'>
 						Sign out of your account on this device. You will need to sign in again to access the admin
 						panel.
@@ -67,6 +73,7 @@ const Settings: React.FC<AppNS.IProps> = () => {
 					</Button>
 				</Card>
 			</Space>
+			</ModuleShell>
 		</Page>
 	);
 };

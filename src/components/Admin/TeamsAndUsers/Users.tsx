@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import _ from 'lodash';
-import { CloseOutlined, EditOutlined } from '@ant-design/icons';
-import { Table, Button, Tag, Modal, Space, Form } from 'antd';
+import { CloseOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
+import { Table, Button, Tag, Modal, Space, Form, Empty } from 'antd';
 import { useQueryClient } from 'react-query';
 
 import QueryBoundary from 'app-ui/components/QueryBoundary/QueryBoundary';
@@ -141,39 +141,51 @@ const Users: React.FC<IProp> = ({ teamName }) => {
 			key: 'status',
 			width: 200,
 			render: (__: string, value: Users) =>
-				value.keycloakhandle ? <Tag color='green'>Joined</Tag> : <Tag color='yellow'>Pending</Tag>,
+				value.keycloakhandle ? <Tag color='success'>Joined</Tag> : <Tag color='warning'>Pending</Tag>,
 		},
 		{
-			title: 'Edit/Remove',
+			title: 'Actions',
 			dataIndex: 'id',
-			key: 'id',
-			width: 50,
-
+			key: 'actions',
+			width: 120,
+			fixed: 'right',
 			render: (__: string, value: Users) => (
-				<Space size='middle'>
-					<Button className={'ant-btn-icon'} shape={'circle'} onClick={() => handleEdit(value)}>
-						<EditOutlined />
-					</Button>
-					<Button className={'ant-btn-icon'} shape={'circle'} onClick={() => handleEnable(value)}>
-						<CloseOutlined style={{ color: 'red' }} />
-					</Button>
+				<Space size='small'>
+					<Button type='text' icon={<EditOutlined />} onClick={() => handleEdit(value)} />
+					<Button type='text' danger icon={<CloseOutlined />} onClick={() => handleEnable(value)} />
 				</Space>
 			),
 		},
 	];
+
+	const users = data ?? [];
+
 	return (
 		<QueryBoundary {...userResult}>
+			<div className='eup-module__toolbar'>
+				<div>
+					<p className='eup-module__toolbar-title'>{users.length} users</p>
+					<p className='eup-module__toolbar-meta'>Invite members and manage team assignments</p>
+				</div>
+				<Button type='primary' icon={<PlusOutlined />} onClick={handleClick}>
+					Add user
+				</Button>
+			</div>
+
 			<Table
-				title={() => (
-					<div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-						<Button onClick={handleClick}>Add +</Button>
-					</div>
-				)}
-				dataSource={data}
-				pagination={false}
+				className='eup-admin-table'
+				dataSource={users}
+				pagination={{ pageSize: 20, showSizeChanger: false, hideOnSinglePage: true }}
 				columns={columns}
-				rowKey={'id'}
-				scroll={{ x: 'max-content' }}
+				rowKey='id'
+				scroll={{ x: 980 }}
+				locale={{
+					emptyText: (
+						<div className='eup-module__empty'>
+							<Empty description='No users yet' />
+						</div>
+					),
+				}}
 			/>
 			<Modal
 				open={visible}

@@ -144,7 +144,7 @@ const EditHistory: React.FC<IProps> = (props) => {
 	return (
 		<QueryBoundary {...auditHistoryResults}>
 			<Table
-				className='edit-history-table'
+				className='eup-admin-table edit-history-table'
 				rowKey={handleKey}
 				dataSource={filteredData}
 				columns={column}

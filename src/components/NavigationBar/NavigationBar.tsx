@@ -1,32 +1,22 @@
+/**
+ * @author Suman KN <sumankn@undash-cop.com>
+ * @description Navigation Bar
+ */
+
 import React from 'react';
 import { Menu, Layout, Button } from 'antd';
-import Icon from '@ant-design/icons';
 import Link from 'components/CustomLink';
 import _ from 'lodash';
 import { LeftOutlined, RightOutlined } from '@ant-design/icons';
 import { ANTD_ICON_BTN_CLASS } from 'app-ui/utils/constants';
 
-/**
- * Navigation Bar
- *
- * @class @name NavigationBar
- */
+import { getMenuIcon } from './menuIcons';
+
 class NavigationBar extends React.PureComponent<NavigationNS.Props> {
-	/**
-	 * componentDidMount
-	 *
-	 * @instance
-	 */
 	componentDidMount = () => {
 		this.props.actions.redirect(this.props.location.pathname.slice(1));
 	};
 
-	/**
-	 * componentDidUpdate
-	 *
-	 * @param prevProps
-	 * @instance
-	 */
 	componentDidUpdate = (prevProps: NavigationNS.Props) => {
 		const currentPathName = this.props.location.pathname;
 		if (currentPathName !== _.get(prevProps, 'location.pathname')) {
@@ -34,10 +24,10 @@ class NavigationBar extends React.PureComponent<NavigationNS.Props> {
 		}
 	};
 
-	updateSelectedKeys = (selected: Record<string, any>) => {
+	updateSelectedKeys = (selected: { key: string }) => {
 		const { actions } = this.props;
 		const { setSelectedKeys } = actions;
-		setSelectedKeys(_.get(selected, 'key', '/'));
+		setSelectedKeys([selected.key ?? '/']);
 	};
 
 	handleOpenKeysChange = (openKeys: string[]) => {
@@ -45,19 +35,10 @@ class NavigationBar extends React.PureComponent<NavigationNS.Props> {
 		setOpenKeys(_.takeRight(openKeys));
 	};
 
-	/**
-	 * Render Main Menu items
-	 *
-	 * @param menuItem
-	 */
 	renderMenuItem = (menuItem: NavigationNS.IMenuItem): JSX.Element => {
 		const link = `/ui${menuItem.url}`;
 		return (
-			<Menu.Item
-				hidden={!menuItem.visible}
-				key={menuItem.key}
-				icon={<Icon key={`${menuItem.key}-icon`} type={menuItem.icon.type} />}
-			>
+			<Menu.Item hidden={!menuItem.visible} key={menuItem.key} icon={getMenuIcon(menuItem.icon.type)}>
 				<Link to={link} key={menuItem.key}>
 					{menuItem.title}
 				</Link>
@@ -65,24 +46,17 @@ class NavigationBar extends React.PureComponent<NavigationNS.Props> {
 		);
 	};
 
-	/**
-	 * Render subMenu
-	 *
-	 * @param subMenuItem
-	 * @member
-	 */
 	renderSubMenuItem = (subMenuItem: NavigationNS.IMenuItems): JSX.Element[] => {
 		return _.map(subMenuItem, (menuItem: NavigationNS.ISubMenuItem | NavigationNS.IMenuItem): JSX.Element => {
 			if ('children' in menuItem) {
 				const children = _.map(menuItem.children, this.renderMenuItem);
 				return (
-					<Menu.SubMenu key={menuItem.key} title={menuItem.title} icon={<Icon {...menuItem.icon} />}>
+					<Menu.SubMenu key={menuItem.key} title={menuItem.title} icon={getMenuIcon(menuItem.icon.type)}>
 						{children}
 					</Menu.SubMenu>
 				);
-			} else {
-				return this.renderMenuItem(menuItem);
 			}
+			return this.renderMenuItem(menuItem);
 		});
 	};
 
@@ -101,9 +75,6 @@ class NavigationBar extends React.PureComponent<NavigationNS.Props> {
 		);
 	};
 
-	/**
-	 * Render NavigationBar
-	 */
 	render() {
 		const { menuConfig, selectedKeys, openKeys, collapsed } = this.props;
 		const menuItems = this.renderSubMenuItem(menuConfig);
@@ -111,16 +82,16 @@ class NavigationBar extends React.PureComponent<NavigationNS.Props> {
 		return (
 			<Layout.Sider
 				className='ant-layout-sider-custom'
-				theme={'light'}
-				collapsible={true}
+				theme='light'
+				collapsible
 				collapsed={collapsed}
-				breakpoint={'lg'}
-				width={200}
-				collapsedWidth={60}
+				breakpoint='lg'
+				width={220}
+				collapsedWidth={64}
 				trigger={this.renderSiderTrigger()}
 			>
 				<Menu
-					inlineIndent={12}
+					inlineIndent={14}
 					theme='light'
 					mode='inline'
 					selectedKeys={selectedKeys}
@@ -130,12 +101,8 @@ class NavigationBar extends React.PureComponent<NavigationNS.Props> {
 					className='sider-menu'
 				>
 					{menuItems}
-					<Menu.Item
-						key={999}
-						disabled
-						style={{ textAlign: 'center', paddingBottom: '60px', height: '70px' }}
-					>
-						{!collapsed && 'Suite Version: 2.0'}
+					<Menu.Item key='suite-version' disabled>
+						{!collapsed && 'EUP Suite 2.0'}
 					</Menu.Item>
 				</Menu>
 			</Layout.Sider>

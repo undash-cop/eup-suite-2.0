@@ -4,19 +4,20 @@
  */
 
 import React from 'react';
-import PageHeader from 'app-ui/lib/antd/PageHeader';
-
 
 import UserProfileComponent from 'app-ui/components/UserProfile/UserProfile';
-/**
- * User Profile component
- */
-const UserProfile = () => {
-	return (
-		<PageHeader title='User Profile'>
-			<UserProfileComponent />
-		</PageHeader>
-	);
-};
+import ModulePageHeader from 'components/common/ModulePageHeader';
+import { MODULE_BREADCRUMBS } from 'config/breadcrumbConfig';
+
+const UserProfile = () => (
+	<ModulePageHeader
+		title='User Profile'
+		subTitle='Personal details, timezone, and activity overview'
+		breadcrumb={MODULE_BREADCRUMBS.profile}
+		shellClassName='eup-profile'
+	>
+		<UserProfileComponent />
+	</ModulePageHeader>
+);
 
 export default UserProfile;

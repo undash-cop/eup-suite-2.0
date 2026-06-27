@@ -4,7 +4,8 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { Space, Empty, Card, Button, Select, Modal, Form } from 'antd';
+import { Empty, Button, Select, Modal, Form } from 'antd';
+import { PlusOutlined } from '@ant-design/icons';
 import _ from 'lodash';
 import { useQueryClient } from 'react-query';
 
@@ -14,6 +15,7 @@ import ScrumBoardForm from './ScrumBoardForm';
 import useUpdateScrumCard from 'hooks/useUpdateScrumCard';
 import useAddScrumCard from 'hooks/useAddScrumCard';
 import useDeleteScrumCard from 'hooks/useDeleteScrumCard';
+import QueryBoundary from 'app-ui/components/QueryBoundary/QueryBoundary';
 import { CACHE_KEY_SCRUM_BOARD } from 'app-ui/hooks/useScrumBoard';
 import { ScrumBoard } from 'app-ui/client/api';
 
@@ -23,18 +25,19 @@ const ScrumBoard: React.FC = () => {
 	const [selectedProject, setProject] = useState(0);
 	const [form] = Form.useForm();
 	const [selectedCard, setCard] = useState<Record<string, any>>();
-	const { data } = useProjects();
+	const projectsResult = useProjects();
 	const updateScrumCard = useUpdateScrumCard();
 	const addScrumCard = useAddScrumCard();
 	const deleteScrumCard = useDeleteScrumCard();
+	const projects = projectsResult.data ?? [];
 
 	const options = useMemo(
 		() =>
-			_.map(data, (user) => ({
-				value: user.id,
-				label: user.name,
+			_.map(projects, (project) => ({
+				value: project.id,
+				label: project.name,
 			})),
-		[data],
+		[projects],
 	);
 
 	const handleCardClick = (data: any) => {
@@ -46,6 +49,7 @@ const ScrumBoard: React.FC = () => {
 		setCard(undefined);
 		setVisible(true);
 	};
+
 	const handleSubmit = (value: ScrumBoard) => {
 		if (value.members) {
 			value.members = _.join(value.members, ',');
@@ -112,48 +116,49 @@ const ScrumBoard: React.FC = () => {
 		form.submit();
 	};
 
-	if (_.isEmpty(data)) {
-		return (
-			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
-				<Space direction='vertical'>
-					<Empty />
-				</Space>
-			</Card>
-		);
-	}
-
 	return (
-		<div>
-			<Card
-				title={'Project Scrum Board'}
-				extra={
-					<Space>
-						<Select
-							options={options}
-							style={{ width: 240 }}
-							value={selectedProject ? selectedProject : undefined}
-							onChange={handleProjectChange}
-						/>
-						<Button disabled={!selectedProject} onClick={handleClick}>
-							Card +
-						</Button>
-					</Space>
-				}
-				bodyStyle={{ display: 'flex', height: '100%', overflow: 'scroll' }}
-			>
-				{!selectedProject ? (
-					<Card style={{ alignItems: 'center', textAlign: 'center', width: '100%' }}>
-						<Space direction='vertical'>
-							<Empty />
-						</Space>
-					</Card>
-				) : (
-					<ScrumBoardKanban selectedProject={selectedProject} handleCardClick={handleCardClick} />
-				)}
-			</Card>
+		<QueryBoundary {...projectsResult}>
+			<div className='eup-module__toolbar'>
+				<div>
+					<p className='eup-module__toolbar-title'>Kanban board</p>
+					<p className='eup-module__toolbar-meta'>Select a project to view and manage sprint cards</p>
+				</div>
+				<div className='eup-scrum__toolbar-actions'>
+					<Select
+						className='eup-scrum__project-select'
+						placeholder='Select project…'
+						options={options}
+						value={selectedProject || undefined}
+						onChange={handleProjectChange}
+						allowClear
+						onClear={() => setProject(0)}
+					/>
+					<Button
+						type='primary'
+						icon={<PlusOutlined />}
+						disabled={!selectedProject}
+						onClick={handleClick}
+					>
+						New card
+					</Button>
+				</div>
+			</div>
+
+			{_.isEmpty(projects) ? (
+				<div className='eup-module__empty'>
+					<Empty description='Create a project first to use the scrum board' />
+				</div>
+			) : !selectedProject ? (
+				<div className='eup-module__empty'>
+					<Empty description='Select a project to load the board' />
+				</div>
+			) : (
+				<ScrumBoardKanban selectedProject={selectedProject} handleCardClick={handleCardClick} />
+			)}
+
 			<Modal
 				open={visible}
-				title={selectedCard ? selectedCard?.title : 'New Card'}
+				title={selectedCard ? selectedCard?.title : 'New card'}
 				footer={[
 					<Button key='delete' danger hidden={!selectedCard} onClick={() => handleDelete(selectedCard?.id)}>
 						Delete
@@ -167,14 +172,15 @@ const ScrumBoard: React.FC = () => {
 						loading={updateScrumCard.isLoading || addScrumCard.isLoading}
 						onClick={handleOk}
 					>
-						{selectedCard?.title ? 'Update Card' : 'Add Card'}
+						{selectedCard?.title ? 'Save changes' : 'Add card'}
 					</Button>,
 				]}
 				onCancel={handleCancel}
+				destroyOnClose
 			>
 				<ScrumBoardForm form={form} record={selectedCard} onSubmit={handleSubmit} />
 			</Modal>
-		</div>
+		</QueryBoundary>
 	);
 };
 

@@ -6,7 +6,7 @@
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
 import moment from 'moment-timezone';
-import { Skeleton, Space, Form, Card, Input, Select, Button, Upload, Modal, Typography, Row, Col, Image } from 'antd';
+import { Form, Card, Input, Select, Button, Upload, Modal, Row, Col, Image, Tag } from 'antd';
 import { PlusOutlined, CheckCircleOutlined } from '@ant-design/icons';
 import ImgCrop from 'antd-img-crop';
 
@@ -31,9 +31,11 @@ const OrganizationDetails: React.FC = () => {
 	const organizationResult = useOrganization();
 	const { data } = organizationResult;
 
-	if (!_.isEmpty(data?.logo) && _.isEmpty(logo)) {
-		setLogo(data?.logo ? data?.logo : '');
-	}
+	useEffect(() => {
+		if (data?.logo) {
+			setLogo(data.logo);
+		}
+	}, [data?.logo]);
 
 	useEffect(() => {
 		const tenant = _.last(_.split(data?.domain, '@'));
@@ -42,7 +44,7 @@ const OrganizationDetails: React.FC = () => {
 			timezone: data?.timezone ?? moment.tz.guess(),
 			domain: data?.domain ?? tenant,
 		});
-	}, [data]);
+	}, [data, form]);
 
 	const handleSubmit = (values: Partial<Organization>) => {
 		Modal.confirm({
@@ -77,45 +79,52 @@ const OrganizationDetails: React.FC = () => {
 	};
 
 	if (_.isEmpty(data)) {
-		return <Skeleton />;
+		return (
+			<QueryBoundary {...organizationResult}>
+				<div />
+			</QueryBoundary>
+		);
 	}
 
 	return (
 		<QueryBoundary {...organizationResult}>
-			<Card
-				className='organization-card'
-				title={<Typography.Title level={4}>Company Information</Typography.Title>}
-				extra={
-					<span>
-						Customer Since: {organizationResult.data?.dateadded}
-						{'   '}
-						{organizationResult.data?.verified && (
-							<CheckCircleOutlined style={{ color: '#52c41a', fontSize: '16px' }} />
-						)}
-					</span>
-				}
-			>
-				<Form layout='vertical' form={form} onFinish={handleSubmit}>
-					<Row gutter={64}>
-						<Col span={12}>
+			<div className='eup-module__toolbar'>
+				<div>
+					<p className='eup-module__toolbar-title'>Company profile</p>
+					<p className='eup-module__toolbar-meta'>Update branding, contact details, and workspace settings</p>
+				</div>
+				<div className='eup-admin-org__meta'>
+					<span>Customer since {organizationResult.data?.dateadded || '—'}</span>
+					{organizationResult.data?.verified ? (
+						<Tag icon={<CheckCircleOutlined />} color='success'>
+							Verified
+						</Tag>
+					) : null}
+				</div>
+			</div>
+
+			<Card className='eup-admin-org__form-card' bordered={false}>
+				<Form layout='vertical' form={form} onFinish={handleSubmit} className='eup-admin-form'>
+					<Row gutter={[24, 0]} align='middle'>
+						<Col xs={24} lg={12}>
 							<Form.Item name='companyname' label='Company Name' required>
 								<Input placeholder="Enter organization's name" />
 							</Form.Item>
 							<Form.Item name='domain' label='Company Domain'>
-								<Input placeholder="Enter Company's Web Domain" />
+								<Input placeholder="Enter company's web domain" />
 							</Form.Item>
 						</Col>
-						{!_.isEmpty(logo) && (
-							<Col span={4}>
-								<Space direction={'vertical'}>
-									<Typography.Text style={{ fontWeight: 500 }}> Current Logo </Typography.Text>
-									<Image src={logo} width={100} height={100} />
-								</Space>
-							</Col>
-						)}
-						<Col span={8}>
-							<Form.Item name='logo' label={`Upload ${logo ? 'New ' : ''}Company Logo`}>
-								<ImgCrop aspect={1} showGrid rotationSlider maxZoom={5} modalTitle={'Edit Logo'}>
+						<Col xs={24} sm={12} lg={6}>
+							{!_.isEmpty(logo) && (
+								<div className='eup-admin-org__logo-preview'>
+									<span className='eup-admin-org__logo-label'>Current logo</span>
+									<Image src={logo} width={96} height={96} className='eup-admin-org__logo-image' />
+								</div>
+							)}
+						</Col>
+						<Col xs={24} sm={12} lg={6}>
+							<Form.Item name='logo' label={`Upload ${logo ? 'new ' : ''}company logo`}>
+								<ImgCrop aspect={1} showGrid rotationSlider maxZoom={5} modalTitle='Edit logo'>
 									<Upload
 										name='logo'
 										listType='picture-card'
@@ -129,39 +138,35 @@ const OrganizationDetails: React.FC = () => {
 							</Form.Item>
 						</Col>
 					</Row>
-					<Row gutter={64}>
-						<Col span={6}>
-							<Form.Item name='mainphone' label='Company Main Phone' required>
-								<Input placeholder="Enter organization's Main Phone Number" />
+					<Row gutter={[24, 0]}>
+						<Col xs={24} md={12} lg={6}>
+							<Form.Item name='mainphone' label='Company main phone' required>
+								<Input placeholder="Enter organization's main phone number" />
 							</Form.Item>
 						</Col>
-						<Col span={6}>
-							<Form.Item name='noofemployees' label='Total No. of Employees'>
-								<Select options={EMPLOYEES_OPTIONS} placeholder='Enter the Employee count' />
+						<Col xs={24} md={12} lg={6}>
+							<Form.Item name='noofemployees' label='Total employees'>
+								<Select options={EMPLOYEES_OPTIONS} placeholder='Select employee count' />
 							</Form.Item>
 						</Col>
-					</Row>
-					<Row gutter={64}>
-						<Col span={6}>
+						<Col xs={24} md={12} lg={6}>
 							<Form.Item name='timezone' label='Timezone'>
 								<Select options={TIMEZONE_OPTIONS} showSearch />
 							</Form.Item>
 						</Col>
-						<Col span={6}>
-							<Form.Item name='regno' label='Company Registration Number'>
-								<Input placeholder="Enter Company's Registration Number" />
+						<Col xs={24} md={12} lg={6}>
+							<Form.Item name='regno' label='Registration number'>
+								<Input placeholder="Enter company's registration number" />
 							</Form.Item>
 						</Col>
 					</Row>
-					<Row gutter={64}>
-						<Col span={12}>
-							<Form.Item name='companyaddress' label='Company Address'>
-								<Input.TextArea placeholder='To be used in email footer' />
+					<Row gutter={[24, 0]}>
+						<Col xs={24} lg={12}>
+							<Form.Item name='companyaddress' label='Company address'>
+								<Input.TextArea rows={3} placeholder='Used in email footer' />
 							</Form.Item>
 						</Col>
-					</Row>
-					<Row gutter={64}>
-						<Col span={12}>
+						<Col xs={24} lg={12}>
 							<Form.Item
 								name='status'
 								label='Organization Status'

@@ -4,21 +4,19 @@
  */
 
 import React from 'react';
-import PageHeader from 'app-ui/lib/antd/PageHeader';
-import { Card } from 'antd';
 
 import ManageFieldsComponent from 'app-ui/components/Admin/ManageFields/ManageFieldCard';
-/**
- * Administration ManageFields component
- */
-const AdminManageFields = () => {
-	return (
-		<PageHeader title='Manage Fields'>
-			<Card style={{ alignItems: 'center', textAlign: 'center' }}>
-				<ManageFieldsComponent />
-			</Card>
-		</PageHeader>
-	);
-};
+import ModulePageHeader from 'components/common/ModulePageHeader';
+import { MODULE_BREADCRUMBS } from 'config/breadcrumbConfig';
+
+const AdminManageFields = () => (
+	<ModulePageHeader
+		title='Manage Fields'
+		subTitle='Configure custom fields for CRM and activity records'
+		breadcrumb={MODULE_BREADCRUMBS.adminFields}
+	>
+		<ManageFieldsComponent />
+	</ModulePageHeader>
+);
 
 export default AdminManageFields;

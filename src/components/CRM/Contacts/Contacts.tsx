@@ -1,265 +1,150 @@
 /**
  * @author Suman KN <sumankn@undash-cop.com>
- * @description  renders the CRM Contacts component
+ * @description CRM Contacts list
  */
 
-import React, { useState } from 'react';
-import { Button, Space, Table } from 'antd';
+import React, { useMemo, useState } from 'react';
+import { Empty, Input, Table, Typography } from 'antd';
 import _ from 'lodash';
-// import { useQueryClient } from 'react-query';
 import { ColumnsType } from 'antd/es/table';
+import { Link } from 'react-router-dom';
+import { generatePath } from 'react-router';
+import { SearchOutlined } from '@ant-design/icons';
 
 import { sorter } from 'utils/common';
 import useContacts from 'hooks/useContacts';
-import { CloseOutlined, EditOutlined } from '@ant-design/icons';
 import QueryBoundary from 'app-ui/components/QueryBoundary/QueryBoundary';
-import { Link } from 'react-router-dom';
-import { generatePath } from 'react-router';
 import { ENTITY } from 'app-ui/utils/constants';
 
-const Contacts: React.FC<any> = () => {
-	// const queryClient = useQueryClient();
-	const [visible, setVisible] = useState(false);
-	const [record, setRecord] = useState<Contact>();
-	// const [form] = useForm();
-	// const addNewUserToGroups = useAddNewUserToGroups();
-	// const updateUserGroups = useUpdateUserGroups();
-	// const teamResult = useTeams();
+const { Text } = Typography;
+
+const Contacts: React.FC = () => {
+	const [search, setSearch] = useState('');
 	const contactResult = useContacts();
 	const { data } = contactResult;
-	// const updateUserInfo = useUpdateUserInfo();
 
-	// const handleEnable = (value: Contact) => {
-	// 	Modal.confirm({
-	// 		title: 'Warning',
-	// 		content: `Are you sure you want to remove ${value.firstname}`,
-	// 		onOk: async () => {
-	// 			return await updateUserInfo.mutateAsync(
-	// 				{
-	// 					id: value.id,
-	// 					payload: { ...value },
-	// 				},
-	// 				{ onSuccess: () => void queryClient.invalidateQueries(CACHE_KEY_CONTACTS) },
-	// 			);
-	// 		},
-	// 	});
-	// };
-
-	// const handleSubmit = (value: AccountSetupNS.IUserFormData) => {
-	// 	if (!record) {
-	// 		const payload = {
-	// 			email: value.email,
-	// 			teamNames: teamName ? [teamName] : value.team,
-	// 			firstName: value.firstName,
-	// 			lastName: value.lastName,
-	// 		};
-	// 		addNewUserToGroups.mutate(payload, {
-	// 			onSuccess: () => {
-	// 				void queryClient.invalidateQueries(CACHE_KEY_CONTACTS);
-	// 				setVisible(false);
-	// 				form.resetFields();
-	// 			},
-	// 		});
-	// 	}
-
-	// 	if (!record?.firstname) return;
-	// 	else {
-	// 		const info = {
-	// 			email: value.email,
-	// 			firstName: record.firstname,
-	// 			payload: value.team,
-	// 		};
-	// 		updateUserGroups.mutate(info, {
-	// 			onSuccess: () => {
-	// 				setVisible(false);
-	// 				void queryClient.invalidateQueries(CACHE_KEY_CONTACTS);
-	// 				form.resetFields();
-	// 			},
-	// 		});
-	// 	}
-	// };
-
-	const handleEdit = (value: Contact) => {
-		setRecord(value);
-		setVisible(true);
-	};
-
-	// const handleCancel = () => {
-	// 	setRecord(undefined);
-	// 	setVisible(false);
-	// form.resetFields();
-	// };
-
-	// const handleClick = () => {
-	// 	setRecord(undefined);
-	// 	setVisible(true);
-	// };
-
-	// const handleOk = () => {
-	// 	form.submit();
-	// };
+	const filteredContacts = useMemo(() => {
+		const rows = data ?? [];
+		const query = search.trim().toLowerCase();
+		if (!query) {
+			return rows;
+		}
+		return _.filter(rows, (contact) => {
+			const haystack = [
+				contact.fullname,
+				contact.firstname,
+				contact.lastname,
+				contact.email1,
+				contact.phone1,
+				contact.status,
+				_.get(contact, 'company.name'),
+				contact.owner,
+			]
+				.filter(Boolean)
+				.join(' ')
+				.toLowerCase();
+			return haystack.includes(query);
+		});
+	}, [data, search]);
 
 	const columns: ColumnsType<Contact> = [
 		{
-			title: 'Full Name',
+			title: 'Contact',
 			dataIndex: 'fullname',
 			key: 'fullname',
-			width: 200,
-			render: (__: string, value: Contact) => {
-				return <Link to={generatePath(ENTITY.contact.url, { id: String(value.id) })}>{value?.fullname}</Link>;
-			},
+			width: 220,
+			fixed: 'left',
+			render: (__: string, value: Contact) => (
+				<Link to={generatePath(ENTITY.contact.url, { id: String(value.id) })} className='eup-contacts-name'>
+					{value?.fullname || `${value?.firstname ?? ''} ${value?.lastname ?? ''}`.trim()}
+				</Link>
+			),
 			sorter: sorter.text('fullname'),
-		},
-		{
-			title: 'First Name',
-			dataIndex: 'firstname',
-			key: 'id',
-			width: 200,
-			render: (__: string, value: Contact) => {
-				return value?.firstname;
-			},
-		},
-		{
-			title: 'Last Name',
-			dataIndex: 'lastname',
-			key: 'id',
-			width: 200,
-			render: (__: string, value: Contact) => {
-				return value?.lastname;
-			},
 		},
 		{
 			title: 'Company',
 			dataIndex: 'company',
 			key: 'company',
-			width: 200,
-			render: (__: string, value: Contact) => _.get(value, 'company.name', ''),
+			width: 180,
+			render: (__: string, value: Contact) => _.get(value, 'company.name', '—'),
 		},
 		{
 			title: 'Status',
 			dataIndex: 'status',
 			key: 'status',
-			width: 200,
-			render: (__: string, value: Contact) => value?.status,
+			width: 120,
+			render: (status: string) => (status ? <span className='eup-contacts-status'>{status}</span> : '—'),
 		},
 		{
-			title: 'Email 1',
+			title: 'Email',
 			dataIndex: 'email1',
 			key: 'email1',
-			width: 200,
-			render: (email: string) => <a href={`mailto:${email}`}>{email}</a>,
+			width: 220,
+			render: (email: string) =>
+				email ? (
+					<a href={`mailto:${email}`}>
+						<Text ellipsis>{email}</Text>
+					</a>
+				) : (
+					'—'
+				),
 		},
 		{
-			title: 'Phone 1',
+			title: 'Phone',
 			dataIndex: 'phone1',
 			key: 'phone1',
-			width: 200,
-			render: (phone: string) => <a href={`tel:${phone}`}>{phone}</a>,
-		},
-		{
-			title: 'Email 2',
-			dataIndex: 'email2',
-			key: 'email2',
-			width: 200,
-			render: (email: string) => <a href={`mailto:${email}`}>{email}</a>,
-		},
-		{
-			title: 'Phone 2',
-			dataIndex: 'phone2',
-			key: 'phone2',
-			width: 200,
-			render: (phone: string) => <a href={`tel:${phone}`}>{phone}</a>,
-		},
-		{
-			title: 'Gender',
-			dataIndex: 'gender',
-			key: 'gender',
-			width: 200,
-			render: (__: string, value: Contact) => value?.gender,
+			width: 160,
+			render: (phone: string) => (phone ? <a href={`tel:${phone}`}>{phone}</a> : '—'),
 		},
 		{
 			title: 'Owner',
 			dataIndex: 'owner',
 			key: 'owner',
-			width: 200,
-			// filters: _.map(data, (item: Contact) => ({ text: item.owner, value: item.owner })),
-			onFilter: (value, user) => _.includes(user?.owner, value),
+			width: 140,
+			render: (owner: string) => owner || '—',
 		},
 		{
-			title: 'Linkedin',
-			dataIndex: 'linkedinurl',
-			key: 'linkedinurl',
-			width: 200,
-			render: (__: string, value: Contact) => value?.linkedinurl,
-		},
-		{
-			title: 'Twitter',
-			dataIndex: 'twitterhandle',
-			key: 'twitterhandle',
-			width: 200,
-			render: (__: string, value: Contact) => value?.twitterhandle,
-		},
-		{
-			title: 'DOB',
-			dataIndex: 'dateofbirth',
-			key: 'dateofbirth',
-			width: 200,
-			render: (val) => (val ? val : ''),
-		},
-		{
-			title: 'Created On',
+			title: 'Added',
 			dataIndex: 'dateadded',
 			key: 'dateadded',
-			width: 200,
-		},
-		{
-			title: 'Edit/Remove',
-			dataIndex: 'id',
-			key: 'id',
-			width: 50,
-
-			render: (__: string, value: Contact) => (
-				<Space size='middle'>
-					<Button className={'ant-btn-icon'} shape={'circle'} onClick={() => handleEdit(value)}>
-						<EditOutlined />
-					</Button>
-					<Button className={'ant-btn-icon'} shape={'circle'} onClick={() => handleEdit(value)}>
-						<CloseOutlined style={{ color: 'red' }} />
-					</Button>
-				</Space>
-			),
+			width: 140,
+			sorter: sorter.text('dateadded'),
 		},
 	];
 
-	console.log(visible, record);
-
 	return (
-		// <Space direction='vertical'>
 		<QueryBoundary {...contactResult}>
+			<div className='eup-module__toolbar'>
+				<div>
+					<p className='eup-module__toolbar-title'>{filteredContacts.length} contacts</p>
+					<p className='eup-module__toolbar-meta'>Search by name, company, email, or status</p>
+				</div>
+				<Input
+					className='eup-module__search'
+					allowClear
+					prefix={<SearchOutlined style={{ color: '#94a3b8' }} />}
+					placeholder='Search contacts…'
+					value={search}
+					onChange={(event) => setSearch(event.target.value)}
+				/>
+			</div>
+
 			<Table
-				// title={() => (
-				// 	<div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-				// 		<Button onClick={handleClick}>Add +</Button>
-				// 	</div>
-				// )}
-				dataSource={data}
-				pagination={false}
+				className='eup-contacts-table'
+				dataSource={filteredContacts}
+				pagination={{ pageSize: 20, showSizeChanger: false, hideOnSinglePage: true }}
 				columns={columns}
-				rowKey={'id'}
-				scroll={{ x: 'max-content' }}
+				rowKey='id'
+				scroll={{ x: 980 }}
+				locale={{
+					emptyText: (
+						<div className='eup-module__empty'>
+							<Empty description={search ? 'No contacts match your search' : 'No contacts yet'} />
+						</div>
+					),
+				}}
 			/>
-			{/* <Modal
-				open={visible}
-				title={record ? 'Update User' : 'Add New User'}
-				okText={record ? 'Update User' : 'Add User'}
-				okButtonProps={{ loading: updateUserGroups.isLoading || addNewUserToGroups.isLoading }}
-				// onOk={handleOk}
-				onCancel={handleCancel}
-			>
-				<UserForm form={form} teamName={teamName} record={record} onSubmit={handleSubmit} />
-			</Modal> */}
 		</QueryBoundary>
-		// </Space>
 	);
 };
 

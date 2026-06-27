@@ -80,15 +80,16 @@ const Activities: React.FC<IProps> = (props) => {
 	);
 
 	const header = (
-		<div className='flex-space-between'>
-			<Space size='large'>
-				{entity !== ENTITY.account.name && (
-					<Button type='primary' ghost disabled={disabled} onClick={handleAddActivity}>
-						Add Activity
-						<PlusOutlined />
-					</Button>
-				)}
-			</Space>
+		<div className='eup-module__toolbar eup-activity-toolbar'>
+			<div>
+				<p className='eup-module__toolbar-title'>Timeline</p>
+				<p className='eup-module__toolbar-meta'>Calls, emails, and notes linked to this record</p>
+			</div>
+			{entity !== ENTITY.account.name && (
+				<Button type='primary' icon={<PlusOutlined />} disabled={disabled} onClick={handleAddActivity}>
+					Add activity
+				</Button>
+			)}
 		</div>
 	);
 

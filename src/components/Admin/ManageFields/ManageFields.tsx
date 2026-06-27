@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import _ from 'lodash';
-import { Table, Button, Space } from 'antd';
+import { Table, Button, Space, Empty } from 'antd';
+import { PlusOutlined, CloudUploadOutlined } from '@ant-design/icons';
 import { useActions, useValues } from 'kea';
 
 import QueryBoundary from 'components/QueryBoundary/QueryBoundary';
@@ -22,7 +23,7 @@ const ManageFields: React.FC<IProps> = ({ onPublish }) => {
 	};
 
 	const handleDelete = (record: ManageFieldsNS.EntityDefinition) => {
-		setDefinition(_.filter(definition, (item) => item.id === record.id));
+		setDefinition(_.filter(definition, (item) => item.id !== record.id));
 	};
 
 	const handleEnable = (checked: boolean, record: ManageFieldsNS.EntityDefinition) => {
@@ -49,27 +50,41 @@ const ManageFields: React.FC<IProps> = ({ onPublish }) => {
 
 	return (
 		<QueryBoundary isLoading={isLoading}>
+			<div className='eup-module__toolbar'>
+				<div>
+					<p className='eup-module__toolbar-title'>{dataSource.length} custom fields</p>
+					<p className='eup-module__toolbar-meta'>Changes are staged until you publish</p>
+				</div>
+				<Space>
+					<Button icon={<PlusOutlined />} onClick={handleField}>
+						Create field
+					</Button>
+					<Button
+						type='primary'
+						icon={<CloudUploadOutlined />}
+						disabled={isEdited}
+						onClick={() => {
+							onPublish(entityName);
+						}}
+					>
+						Publish
+					</Button>
+				</Space>
+			</div>
+
 			<Table
-				title={() => (
-					<div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-						<Space direction='horizontal'>
-							<Button onClick={handleField}>Create Field</Button>
-							<Button
-								type='primary'
-								disabled={isEdited}
-								onClick={() => {
-									onPublish(entityName);
-								}}
-							>
-								Publish
-							</Button>
-						</Space>
-					</div>
-				)}
+				className='eup-admin-table'
 				dataSource={dataSource}
-				pagination={false}
+				pagination={{ pageSize: 20, showSizeChanger: false, hideOnSinglePage: true }}
 				columns={columns}
-				rowKey={'id'}
+				rowKey='id'
+				locale={{
+					emptyText: (
+						<div className='eup-module__empty'>
+							<Empty description='No custom fields for this entity' />
+						</div>
+					),
+				}}
 			/>
 		</QueryBoundary>
 	);
