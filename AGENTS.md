@@ -24,6 +24,7 @@ Do not downgrade `engines.node` to silence version warnings.
 
 ## Cursor Cloud specific instructions
 
+- Cloud agents use **Node 22** via [`.cursor/Dockerfile`](.cursor/Dockerfile) and [`.cursor/environment.json`](.cursor/environment.json). Cursor does not reliably read `.nvmrc` alone for Agent Runners.
 - API backend runs separately at `https://fast-eup-server.undash-cop.com`.
 - Runtime config is injected via `public/custom/main.js` (`window.API_BASE_URL`, `window.AUTH_URL`).
 - Admin app lives at `/ui/*`; public product site is at `/`.

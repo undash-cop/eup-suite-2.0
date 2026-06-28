@@ -1,3 +1,7 @@
 {
-	"install": "yarn install --frozen-lockfile || yarn install"
+	"build": {
+		"dockerfile": "Dockerfile",
+		"context": ".."
+	},
+	"install": "corepack enable && yarn install --frozen-lockfile || yarn install"
 }
