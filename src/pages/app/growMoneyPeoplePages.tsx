@@ -924,6 +924,7 @@ export function AtsPage() {
 	const [jobOpen, setJobOpen] = useState(false);
 	const [candOpen, setCandOpen] = useState(false);
 	const [notesOpen, setNotesOpen] = useState<Candidate | null>(null);
+	const [candDraft, setCandDraft] = useState<AiFollowUp | null>(null);
 	const [jobTitle, setJobTitle] = useState('');
 	const [jobDescription, setJobDescription] = useState('');
 	const [cand, setCand] = useState({
@@ -996,7 +997,7 @@ export function AtsPage() {
 										<th className="px-4 py-3">Candidate</th>
 										<th className="px-4 py-3">Stage</th>
 										<th className="px-4 py-3">Email</th>
-										<th className="px-4 py-3">Notes</th>
+										<th className="px-4 py-3" />
 									</tr>
 								</thead>
 								<tbody>
@@ -1019,16 +1020,29 @@ export function AtsPage() {
 											</td>
 											<td className="px-4 py-3">{c.email ?? '—'}</td>
 											<td className="px-4 py-3">
-												<button
-													type="button"
-													className="text-xs font-semibold text-teal-deep"
-													onClick={() => {
-														setNotesOpen(c);
-														setNotes(c.notes ?? '');
-													}}
-												>
-													{c.notes ? 'Edit' : 'Add'}
-												</button>
+												<div className="flex flex-wrap gap-2">
+													<button
+														type="button"
+														className="text-xs font-semibold text-teal-deep"
+														onClick={() => {
+															setNotesOpen(c);
+															setNotes(c.notes ?? '');
+														}}
+													>
+														{c.notes ? 'Notes' : 'Add notes'}
+													</button>
+													<button
+														type="button"
+														className="text-xs font-semibold text-teal-deep"
+														onClick={async () => {
+															setCandDraft(
+																await v2.aiFollowUp({ entity: 'candidate', entity_id: c.id }),
+															);
+														}}
+													>
+														WhatsApp
+													</button>
+												</div>
 											</td>
 										</tr>
 									))}
@@ -1038,6 +1052,30 @@ export function AtsPage() {
 					) : null}
 				</div>
 			</ModulePage>
+			{candDraft ? (
+				<Modal
+					title="WhatsApp draft"
+					onClose={() => setCandDraft(null)}
+					submitLabel="Close"
+					onSubmit={() => setCandDraft(null)}
+				>
+					<p className="text-sm font-semibold text-teal-deep">{candDraft.summary}</p>
+					<p className="whitespace-pre-wrap text-sm">{candDraft.message}</p>
+					{candDraft.actions
+						.filter((a) => a.href && a.href !== '#')
+						.map((a) => (
+							<a
+								key={a.title}
+								href={a.href}
+								target="_blank"
+								rel="noreferrer"
+								className="mr-3 text-xs font-semibold text-teal-deep underline"
+							>
+								{a.title}
+							</a>
+						))}
+				</Modal>
+			) : null}
 			{jobOpen ? (
 				<Modal
 					title="Post opening"

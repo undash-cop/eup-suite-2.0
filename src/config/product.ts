@@ -54,7 +54,7 @@ export const marketingFeatures = [
 	{
 		key: 'ai',
 		title: 'AI layer',
-		body: 'Daily brief, follow-up drafts, unpaid nudges, timesheet → invoice assists.',
+		body: 'Daily brief and WhatsApp follow-ups via OpenRouter free models — unpaid nudges included.',
 	},
 	{
 		key: 'india',

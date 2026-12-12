@@ -95,7 +95,9 @@ export function HomeDashboard() {
 			>
 				<div className="grain absolute inset-0" />
 				<div className="relative space-y-4">
-					<p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal">AI brief</p>
+					<p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal">
+						AI brief · OpenRouter free
+					</p>
 					<p className="font-display max-w-3xl text-2xl font-bold leading-snug">{blurb}</p>
 					<div className="flex flex-wrap gap-2">
 						{actions.map((action) => (
