@@ -4,8 +4,11 @@ import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
 import { ModulePage } from '@/components/ui/ModulePage';
 import {
+	downloadAuthenticatedCsv,
 	openAuthenticatedDocument,
 	v2,
+	type ActivityEvent,
+	type AiFollowUp,
 	type Candidate,
 	type Client,
 	type FormDef,
@@ -16,6 +19,7 @@ import {
 	type MarketingList,
 	type Organization,
 	type OrgUser,
+	type PaymentLink,
 } from '@/lib/api';
 import { useApiMutation, useSafeQuery } from '@/lib/query';
 
@@ -24,6 +28,19 @@ const ATS_STAGES = ['applied', 'screening', 'interview', 'offer', 'hired', 'reje
 
 function today() {
 	return new Date().toISOString().slice(0, 10);
+}
+
+function formatActivity(event: ActivityEvent) {
+	if (event.action === 'stage_change') {
+		const from = String(event.payload.from ?? '?');
+		const to = String(event.payload.to ?? '?');
+		return `Stage ${from} → ${to}`;
+	}
+	if (event.action === 'created') {
+		const source = event.payload.source ? ` via ${String(event.payload.source)}` : '';
+		return `Lead created${source}`;
+	}
+	return event.action.split('_').join(' ');
 }
 
 export function LeadsPage() {
@@ -36,6 +53,32 @@ export function LeadsPage() {
 	const remove = useApiMutation(v2.deleteLead, ['leads', 'home']);
 	const [open, setOpen] = useState(false);
 	const [form, setForm] = useState({ name: '', email: '', phone: '', stage: 'new', source: '', company_name: '' });
+	const [timelineLead, setTimelineLead] = useState<Lead | null>(null);
+	const [activity, setActivity] = useState<ActivityEvent[]>([]);
+	const [activityLoading, setActivityLoading] = useState(false);
+	const [draft, setDraft] = useState<AiFollowUp | null>(null);
+
+	const openTimeline = async (lead: Lead) => {
+		setTimelineLead(lead);
+		setDraft(null);
+		setActivityLoading(true);
+		try {
+			setActivity(await v2.leadActivity(lead.id));
+		} catch {
+			setActivity([]);
+		} finally {
+			setActivityLoading(false);
+		}
+	};
+
+	const draftWhatsApp = async (lead: Lead) => {
+		const result = await v2.aiFollowUp({ entity: 'lead', entity_id: lead.id });
+		setDraft(result);
+		if (!timelineLead || timelineLead.id !== lead.id) {
+			await openTimeline(lead);
+			setDraft(result);
+		}
+	};
 
 	return (
 		<>
@@ -49,6 +92,14 @@ export function LeadsPage() {
 					setOpen(true);
 				}}
 			>
+				<div className="mb-4">
+					<Button
+						variant="ghost"
+						onClick={() => void downloadAuthenticatedCsv('/exports/leads.csv', 'leads.csv')}
+					>
+						Export CSV
+					</Button>
+				</div>
 				{data.length ? (
 					<div className="overflow-hidden rounded-3xl border border-line bg-paper">
 						<table className="w-full text-left text-sm">
@@ -80,13 +131,29 @@ export function LeadsPage() {
 										<td className="px-4 py-3">{lead.email ?? '—'}</td>
 										<td className="px-4 py-3">{lead.source ?? '—'}</td>
 										<td className="px-4 py-3">
-											<button
-												type="button"
-												className="text-xs font-semibold text-coral"
-												onClick={() => void remove.mutateAsync(lead.id)}
-											>
-												Delete
-											</button>
+											<div className="flex flex-wrap gap-2">
+												<button
+													type="button"
+													className="text-xs font-semibold text-teal-deep"
+													onClick={() => void openTimeline(lead)}
+												>
+													Timeline
+												</button>
+												<button
+													type="button"
+													className="text-xs font-semibold text-teal-deep"
+													onClick={() => void draftWhatsApp(lead)}
+												>
+													WhatsApp
+												</button>
+												<button
+													type="button"
+													className="text-xs font-semibold text-coral"
+													onClick={() => void remove.mutateAsync(lead.id)}
+												>
+													Delete
+												</button>
+											</div>
 										</td>
 									</tr>
 								))}
@@ -123,6 +190,65 @@ export function LeadsPage() {
 					<Field label="Source">
 						<Input value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} />
 					</Field>
+				</Modal>
+			) : null}
+			{timelineLead ? (
+				<Modal
+					title={`${timelineLead.name} — activity`}
+					onClose={() => {
+						setTimelineLead(null);
+						setDraft(null);
+					}}
+					busy={activityLoading}
+					submitLabel="Close"
+					onSubmit={async () => {
+						setTimelineLead(null);
+						setDraft(null);
+					}}
+				>
+					{draft ? (
+						<div className="mb-4 space-y-2 rounded-xl bg-mist px-3 py-3 text-sm">
+							<p className="font-semibold text-teal-deep">{draft.summary}</p>
+							<p className="whitespace-pre-wrap text-ink">{draft.message}</p>
+							{draft.actions
+								.filter((a) => a.href && a.href !== '#')
+								.map((a) => (
+									<a
+										key={a.title}
+										href={a.href}
+										target="_blank"
+										rel="noreferrer"
+										className="mr-3 text-xs font-semibold text-teal-deep underline"
+									>
+										{a.title}
+									</a>
+								))}
+						</div>
+					) : (
+						<button
+							type="button"
+							className="mb-3 text-xs font-semibold text-teal-deep"
+							onClick={() => void draftWhatsApp(timelineLead)}
+						>
+							Draft WhatsApp follow-up
+						</button>
+					)}
+					{activityLoading ? (
+						<p className="text-sm text-muted">Loading…</p>
+					) : activity.length ? (
+						<ul className="space-y-2">
+							{activity.map((event) => (
+								<li key={event.id} className="rounded-xl border border-line px-3 py-2 text-sm">
+									<p className="font-medium">{formatActivity(event)}</p>
+									<p className="text-xs text-muted">
+										{new Date(event.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+									</p>
+								</li>
+							))}
+						</ul>
+					) : (
+						<p className="text-sm text-muted">No activity yet.</p>
+					)}
 				</Modal>
 			) : null}
 		</>
@@ -465,6 +591,11 @@ export function InvoicesPage() {
 			v2.payInvoice(id, body),
 		['invoices', 'home'],
 	);
+	const credit = useApiMutation(
+		({ id, ...body }: { id: string; amount: number; reason?: string; issue_date?: string }) =>
+			v2.creditNote(id, body),
+		['invoices', 'home'],
+	);
 	const [open, setOpen] = useState(false);
 	const [clientId, setClientId] = useState('');
 	const [number, setNumber] = useState('');
@@ -474,6 +605,11 @@ export function InvoicesPage() {
 	const [taxable, setTaxable] = useState('10000');
 	const [place, setPlace] = useState('29');
 	const [sameState, setSameState] = useState(true);
+	const [creditFor, setCreditFor] = useState<Invoice | null>(null);
+	const [creditAmount, setCreditAmount] = useState('');
+	const [creditReason, setCreditReason] = useState('');
+	const [payLink, setPayLink] = useState<PaymentLink | null>(null);
+	const [invoiceDraft, setInvoiceDraft] = useState<AiFollowUp | null>(null);
 
 	const linePreview = useMemo(() => {
 		const value = Number(taxable) || 0;
@@ -482,12 +618,15 @@ export function InvoicesPage() {
 		return { value, cgst: half, sgst: half, igst, total: value + half + half + igst };
 	}, [taxable, sameState]);
 
+	const dueAmount = (inv: Invoice) => Math.max(0, Number(inv.total) - Number(inv.amount_paid ?? 0));
+	const isCredit = (inv: Invoice) => (inv.document_type ?? 'tax_invoice') === 'credit_note';
+
 	return (
 		<>
 			<ModulePage
 				eyebrow="Money"
 				title="GST Invoices"
-				description="HSN/SAC lines with CGST/SGST/IGST breakup, UPI collect, and print/PDF."
+				description="HSN/SAC lines with CGST/SGST/IGST breakup, UPI collect, credit notes, and print/PDF."
 				actionLabel="Create invoice"
 				onAction={() => {
 					setClientId(clients.data?.[0]?.id ?? '');
@@ -501,12 +640,21 @@ export function InvoicesPage() {
 					setOpen(true);
 				}}
 			>
+				<div className="mb-4">
+					<Button
+						variant="ghost"
+						onClick={() => void downloadAuthenticatedCsv('/exports/invoices.csv', 'invoices.csv')}
+					>
+						Export CSV
+					</Button>
+				</div>
 				{data.length ? (
 					<div className="overflow-hidden rounded-3xl border border-line bg-paper">
 						<table className="w-full text-left text-sm">
 							<thead className="bg-mist/80 text-xs uppercase tracking-wide text-muted">
 								<tr>
 									<th className="px-4 py-3">Number</th>
+									<th className="px-4 py-3">Type</th>
 									<th className="px-4 py-3">Client</th>
 									<th className="px-4 py-3">Total</th>
 									<th className="px-4 py-3">Status</th>
@@ -518,6 +666,9 @@ export function InvoicesPage() {
 								{data.map((inv) => (
 									<tr key={inv.id} className="border-t border-line">
 										<td className="px-4 py-3 font-medium">{inv.number}</td>
+										<td className="px-4 py-3 text-xs uppercase tracking-wide text-muted">
+											{isCredit(inv) ? 'Credit' : 'Tax'}
+										</td>
 										<td className="px-4 py-3">{inv.client_name}</td>
 										<td className="px-4 py-3">₹{Number(inv.total).toLocaleString('en-IN')}</td>
 										<td className="px-4 py-3">{inv.payment_status}</td>
@@ -531,20 +682,57 @@ export function InvoicesPage() {
 												>
 													PDF
 												</button>
-												{inv.payment_status !== 'paid' ? (
+												{!isCredit(inv) && inv.payment_status !== 'paid' ? (
+													<>
+														<button
+															type="button"
+															className="text-xs font-semibold text-teal-deep"
+															onClick={() =>
+																void pay.mutateAsync({
+																	id: inv.id,
+																	amount: dueAmount(inv),
+																	paid_on: today(),
+																	method: 'upi',
+																})
+															}
+														>
+															Mark paid
+														</button>
+														<button
+															type="button"
+															className="text-xs font-semibold text-teal-deep"
+															onClick={async () => {
+																setInvoiceDraft(null);
+																setPayLink(await v2.paymentLink(inv.id));
+															}}
+														>
+															Pay link
+														</button>
+														<button
+															type="button"
+															className="text-xs font-semibold text-teal-deep"
+															onClick={async () => {
+																setPayLink(null);
+																setInvoiceDraft(
+																	await v2.aiFollowUp({ entity: 'invoice', entity_id: inv.id }),
+																);
+															}}
+														>
+															WhatsApp
+														</button>
+													</>
+												) : null}
+												{!isCredit(inv) ? (
 													<button
 														type="button"
 														className="text-xs font-semibold text-teal-deep"
-														onClick={() =>
-															void pay.mutateAsync({
-																id: inv.id,
-																amount: Number(inv.total) - Number(inv.amount_paid ?? 0),
-																paid_on: today(),
-																method: 'upi',
-															})
-														}
+														onClick={() => {
+															setCreditFor(inv);
+															setCreditAmount(String(dueAmount(inv) || inv.total));
+															setCreditReason(`Credit against ${inv.number}`);
+														}}
 													>
-														Mark paid
+														Credit note
 													</button>
 												) : null}
 											</div>
@@ -626,6 +814,94 @@ export function InvoicesPage() {
 						CGST ₹{linePreview.cgst.toFixed(2)} · SGST ₹{linePreview.sgst.toFixed(2)} · IGST ₹
 						{linePreview.igst.toFixed(2)} · Total ₹{linePreview.total.toFixed(2)}
 					</p>
+				</Modal>
+			) : null}
+			{creditFor ? (
+				<Modal
+					title={`Credit note — ${creditFor.number}`}
+					onClose={() => setCreditFor(null)}
+					busy={credit.isPending}
+					submitLabel="Issue credit note"
+					onSubmit={async () => {
+						await credit.mutateAsync({
+							id: creditFor.id,
+							amount: Number(creditAmount),
+							reason: creditReason || undefined,
+							issue_date: today(),
+						});
+						setCreditFor(null);
+					}}
+				>
+					<Field label="Amount (₹)">
+						<Input type="number" value={creditAmount} onChange={(e) => setCreditAmount(e.target.value)} />
+					</Field>
+					<Field label="Reason">
+						<Textarea value={creditReason} onChange={(e) => setCreditReason(e.target.value)} />
+					</Field>
+				</Modal>
+			) : null}
+			{payLink ? (
+				<Modal
+					title="Payment link"
+					onClose={() => setPayLink(null)}
+					submitLabel="Close"
+					onSubmit={() => setPayLink(null)}
+				>
+					<p className="text-sm text-muted">{payLink.message}</p>
+					<p className="font-display text-2xl font-bold">
+						₹{Number(payLink.amount).toLocaleString('en-IN')}
+					</p>
+					<div className="flex flex-wrap gap-3 text-sm">
+						{payLink.upi_intent ? (
+							<a href={payLink.upi_intent} className="font-semibold text-teal-deep underline">
+								Open UPI
+							</a>
+						) : null}
+						{payLink.whatsapp_nudge ? (
+							<a
+								href={payLink.whatsapp_nudge}
+								target="_blank"
+								rel="noreferrer"
+								className="font-semibold text-teal-deep underline"
+							>
+								WhatsApp nudge
+							</a>
+						) : null}
+						{payLink.razorpay_stub_url ? (
+							<a
+								href={payLink.razorpay_stub_url}
+								target="_blank"
+								rel="noreferrer"
+								className="font-semibold text-teal-deep underline"
+							>
+								Razorpay stub
+							</a>
+						) : null}
+					</div>
+				</Modal>
+			) : null}
+			{invoiceDraft ? (
+				<Modal
+					title="WhatsApp draft"
+					onClose={() => setInvoiceDraft(null)}
+					submitLabel="Close"
+					onSubmit={() => setInvoiceDraft(null)}
+				>
+					<p className="text-sm font-semibold text-teal-deep">{invoiceDraft.summary}</p>
+					<p className="whitespace-pre-wrap text-sm">{invoiceDraft.message}</p>
+					{invoiceDraft.actions
+						.filter((a) => a.href && a.href !== '#')
+						.map((a) => (
+							<a
+								key={a.title}
+								href={a.href}
+								target="_blank"
+								rel="noreferrer"
+								className="mr-3 text-xs font-semibold text-teal-deep underline"
+							>
+								{a.title}
+							</a>
+						))}
 				</Modal>
 			) : null}
 		</>

@@ -108,6 +108,7 @@ export const v2 = {
 	updateLead: (id: string, data: Partial<Lead>) =>
 		apiFetch<Lead>(`/leads/${id}`, { method: 'PATCH', ...jsonBody(data) }),
 	deleteLead: (id: string) => apiFetch<void>(`/leads/${id}`, { method: 'DELETE' }),
+	leadActivity: (id: string) => apiFetch<ActivityEvent[]>(`/leads/${id}/activity`),
 
 	forms: () => apiFetch<FormDef[]>('/forms'),
 	createForm: (data: { title: string; is_published?: boolean; fields?: FormField[] }) =>
@@ -173,6 +174,12 @@ export const v2 = {
 	}) => apiFetch<Invoice>('/invoices', { method: 'POST', ...jsonBody(data) }),
 	payInvoice: (id: string, data: { amount: number; paid_on: string; method?: string }) =>
 		apiFetch<Invoice>(`/invoices/${id}/payments`, { method: 'POST', ...jsonBody(data) }),
+	creditNote: (id: string, data: { amount: number; reason?: string; issue_date?: string }) =>
+		apiFetch<Invoice>(`/invoices/${id}/credit-notes`, { method: 'POST', ...jsonBody(data) }),
+	paymentLink: (id: string) => apiFetch<PaymentLink>(`/invoices/${id}/payment-link`, { method: 'POST' }),
+
+	aiFollowUp: (data: { entity: string; entity_id?: string; tone?: string }) =>
+		apiFetch<AiFollowUp>('/ai/follow-up', { method: 'POST', ...jsonBody(data) }),
 
 	jobs: () => apiFetch<Job[]>('/jobs'),
 	createJob: (data: Partial<Job> & { title: string }) =>
@@ -280,6 +287,8 @@ export type Invoice = {
 	payment_status: string;
 	issue_date: string;
 	amount_paid?: number;
+	document_type?: string;
+	credit_of_invoice_id?: string | null;
 };
 export type InvoiceDetail = Invoice & {
 	client_id: string;
@@ -297,6 +306,28 @@ export type InvoiceDetail = Invoice & {
 		rate: number;
 		taxable_value: number;
 	}>;
+};
+export type PaymentLink = {
+	invoice_id: string;
+	amount: number;
+	upi_intent?: string | null;
+	whatsapp_nudge?: string | null;
+	razorpay_stub_url?: string | null;
+	message: string;
+};
+export type ActivityEvent = {
+	id: string;
+	entity: string;
+	entity_id?: string | null;
+	action: string;
+	payload: Record<string, unknown>;
+	created_at: string;
+};
+export type AiFollowUp = {
+	summary: string;
+	message: string;
+	channel: string;
+	actions: Array<{ title: string; href: string }>;
 };
 export type Job = { id: string; title: string; status: string; description?: string | null };
 export type Candidate = {
@@ -337,4 +368,22 @@ export async function openAuthenticatedDocument(path: string) {
 	const blob = await res.blob();
 	const url = URL.createObjectURL(blob);
 	window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+/** Download authenticated CSV export. */
+export async function downloadAuthenticatedCsv(path: string, filename: string) {
+	const headers = new Headers({ Accept: 'text/csv' });
+	const token = getToken();
+	if (token) headers.set('Authorization', `Bearer ${token}`);
+	const res = await fetch(`${runtime.apiRoot()}${path}`, { headers, credentials: 'include' });
+	if (!res.ok) throw new ApiError(res.status, `Export ${res.status}`, null);
+	const blob = await res.blob();
+	const url = URL.createObjectURL(blob);
+	const a = document.createElement('a');
+	a.href = url;
+	a.download = filename;
+	document.body.appendChild(a);
+	a.click();
+	a.remove();
+	URL.revokeObjectURL(url);
 }

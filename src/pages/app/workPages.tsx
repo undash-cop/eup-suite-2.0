@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
 import { ModulePage } from '@/components/ui/ModulePage';
-import { v2, type Project, type Task, type TimesheetEntry } from '@/lib/api';
+import { downloadAuthenticatedCsv, v2, type Project, type Task, type TimesheetEntry } from '@/lib/api';
 import { useApiMutation, useSafeQuery } from '@/lib/query';
 
 function RowActions({ onEdit, onDelete }: { onEdit?: () => void; onDelete?: () => void }) {
@@ -338,6 +338,12 @@ export function TimesheetsPage() {
 						</Button>
 						<Button variant="ghost" onClick={() => setWeekOffset((w) => w + 1)}>
 							Next →
+						</Button>
+						<Button
+							variant="ghost"
+							onClick={() => void downloadAuthenticatedCsv('/exports/timesheets.csv', 'timesheets.csv')}
+						>
+							Export CSV
 						</Button>
 					</div>
 					<p className="text-sm text-muted">
