@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ApiError, v2 } from '@/lib/api';
+import { ApiError, v2, type AiBrief } from '@/lib/api';
 
 const fallback = {
 	open_tasks: 0,
@@ -12,6 +12,15 @@ const fallback = {
 	ai_blurb: 'Connect /api/v2 to unlock your live AI brief for today.',
 };
 
+const fallbackBrief: AiBrief = {
+	summary: fallback.ai_blurb,
+	actions: [
+		{ title: 'Review unpaid GST invoices', href: '/app/invoices' },
+		{ title: 'Clear open tasks', href: '/app/tasks' },
+		{ title: 'Advance ATS pipeline', href: '/app/ats' },
+	],
+};
+
 export function HomeDashboard() {
 	const query = useQuery({
 		queryKey: ['home'],
@@ -19,15 +28,27 @@ export function HomeDashboard() {
 			try {
 				return await v2.home();
 			} catch (err) {
-				if (err instanceof ApiError) {
-					return fallback;
-				}
+				if (err instanceof ApiError) return fallback;
+				throw err;
+			}
+		},
+	});
+
+	const brief = useQuery({
+		queryKey: ['ai-brief'],
+		queryFn: async () => {
+			try {
+				return await v2.aiBrief();
+			} catch (err) {
+				if (err instanceof ApiError) return fallbackBrief;
 				throw err;
 			}
 		},
 	});
 
 	const data = query.data ?? fallback;
+	const actions = brief.data?.actions?.length ? brief.data.actions : fallbackBrief.actions;
+	const blurb = brief.data?.summary || data.ai_blurb;
 
 	const tiles = [
 		{ label: 'Open tasks', value: data.open_tasks, to: '/app/tasks' },
@@ -73,11 +94,20 @@ export function HomeDashboard() {
 				className="relative overflow-hidden rounded-[1.75rem] atmosphere-dark p-6 text-paper"
 			>
 				<div className="grain absolute inset-0" />
-				<div className="relative">
+				<div className="relative space-y-4">
 					<p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal">AI brief</p>
-					<p className="font-display mt-3 max-w-3xl text-2xl font-bold leading-snug">
-						{data.ai_blurb}
-					</p>
+					<p className="font-display max-w-3xl text-2xl font-bold leading-snug">{blurb}</p>
+					<div className="flex flex-wrap gap-2">
+						{actions.map((action) => (
+							<Link
+								key={action.title}
+								to={action.href.startsWith('/') ? action.href : '/app'}
+								className="rounded-xl bg-paper/10 px-3 py-2 text-sm font-semibold text-paper underline-offset-2 hover:underline"
+							>
+								{action.title}
+							</Link>
+						))}
+					</div>
 				</div>
 			</motion.section>
 		</div>

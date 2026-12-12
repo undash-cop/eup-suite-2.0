@@ -18,6 +18,7 @@ import { ProjectsPage, TasksPage, TimesheetsPage } from '@/pages/app/workPages';
 import { FeaturesPage } from '@/pages/marketing/FeaturesPage';
 import { HomePage } from '@/pages/marketing/HomePage';
 import { PricingPage } from '@/pages/marketing/PricingPage';
+import { PublicFormPage } from '@/pages/public/PublicFormPage';
 
 const queryClient = new QueryClient({
 	defaultOptions: {
@@ -62,6 +63,7 @@ export default function App() {
 						<Route path="settings" element={<SettingsPage />} />
 					</Route>
 
+					<Route path="f/:formId" element={<PublicFormPage />} />
 					<Route path="ui/*" element={<Navigate to="/app" replace />} />
 					<Route path="*" element={<Navigate to="/" replace />} />
 				</Routes>

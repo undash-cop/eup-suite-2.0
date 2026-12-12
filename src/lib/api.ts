@@ -102,15 +102,35 @@ export const v2 = {
 	deleteLead: (id: string) => apiFetch<void>(`/leads/${id}`, { method: 'DELETE' }),
 
 	forms: () => apiFetch<FormDef[]>('/forms'),
-	createForm: (data: { title: string; is_published?: boolean; fields?: unknown[] }) =>
+	createForm: (data: { title: string; is_published?: boolean; fields?: FormField[] }) =>
 		apiFetch<FormDef>('/forms', { method: 'POST', ...jsonBody(data) }),
-	updateForm: (id: string, data: Partial<FormDef> & { fields?: unknown[] }) =>
+	updateForm: (id: string, data: Partial<FormDef> & { fields?: FormField[] }) =>
 		apiFetch<FormDef>(`/forms/${id}`, { method: 'PATCH', ...jsonBody(data) }),
 	deleteForm: (id: string) => apiFetch<void>(`/forms/${id}`, { method: 'DELETE' }),
+	submitForm: (id: string, payload: Record<string, string>) =>
+		apiFetch<{ id: string; lead_id?: string }>(`/forms/${id}/submit`, {
+			method: 'POST',
+			...jsonBody({ payload }),
+		}),
+	publicForm: (id: string) => apiFetch<FormDef>(`/public/forms/${id}`),
+	submitPublicForm: (id: string, payload: Record<string, string>) =>
+		apiFetch<{ id: string; lead_id?: string }>(`/public/forms/${id}/submit`, {
+			method: 'POST',
+			...jsonBody({ payload }),
+		}),
 
 	marketingLists: () => apiFetch<MarketingList[]>('/marketing/lists'),
 	createMarketingList: (data: { name: string }) =>
 		apiFetch<MarketingList>('/marketing/lists', { method: 'POST', ...jsonBody(data) }),
+	marketingMembers: (listId: string) =>
+		apiFetch<MarketingMember[]>(`/marketing/lists/${listId}/members`),
+	addMarketingMember: (listId: string, lead_id: string) =>
+		apiFetch<MarketingMember>(`/marketing/lists/${listId}/members`, {
+			method: 'POST',
+			...jsonBody({ lead_id }),
+		}),
+	removeMarketingMember: (listId: string, memberId: string) =>
+		apiFetch<void>(`/marketing/lists/${listId}/members/${memberId}`, { method: 'DELETE' }),
 
 	clients: () => apiFetch<Client[]>('/clients'),
 	createClient: (data: Partial<Client> & { name: string }) =>
@@ -120,6 +140,8 @@ export const v2 = {
 	deleteClient: (id: string) => apiFetch<void>(`/clients/${id}`, { method: 'DELETE' }),
 
 	invoices: () => apiFetch<Invoice[]>('/invoices'),
+	invoice: (id: string) => apiFetch<InvoiceDetail>(`/invoices/${id}`),
+	invoicePdfUrl: (id: string) => `${runtime.apiRoot()}/invoices/${id}/pdf`,
 	createInvoice: (data: {
 		client_id: string;
 		number: string;
@@ -217,8 +239,16 @@ export type Lead = {
 	company_name?: string | null;
 };
 
-export type FormDef = { id: string; title: string; is_published: boolean };
+export type FormField = { key: string; label: string; type: string; required?: boolean };
+export type FormDef = { id: string; title: string; is_published: boolean; fields?: FormField[] };
 export type MarketingList = { id: string; name: string; member_count: number };
+export type MarketingMember = {
+	id: string;
+	list_id: string;
+	lead_id: string;
+	lead_name: string;
+	lead_email?: string | null;
+};
 export type Client = {
 	id: string;
 	name: string;
@@ -234,6 +264,24 @@ export type Invoice = {
 	total: number;
 	payment_status: string;
 	issue_date: string;
+	amount_paid?: number;
+};
+export type InvoiceDetail = Invoice & {
+	client_id: string;
+	client_gstin?: string | null;
+	taxable_value: number;
+	cgst_amount: number;
+	sgst_amount: number;
+	igst_amount: number;
+	notes?: string | null;
+	lines: Array<{
+		id: string;
+		description: string;
+		hsn_sac?: string | null;
+		quantity: number;
+		rate: number;
+		taxable_value: number;
+	}>;
 };
 export type Job = { id: string; title: string; status: string; description?: string | null };
 export type Candidate = {
@@ -243,6 +291,7 @@ export type Candidate = {
 	stage: string;
 	email?: string | null;
 	phone?: string | null;
+	notes?: string | null;
 };
 export type Organization = {
 	legal_name: string;
@@ -251,5 +300,19 @@ export type Organization = {
 	trade_name?: string | null;
 	state_code?: string | null;
 	timezone?: string | null;
+	address?: { line1?: string };
+	bank_upi?: { upi?: string; whatsapp?: string; bank_account?: string; ifsc?: string };
 };
 export type AiBrief = { summary: string; actions: Array<{ title: string; href: string }> };
+
+/** Open authenticated HTML (invoice print/PDF view) in a new tab. */
+export async function openAuthenticatedDocument(path: string) {
+	const headers = new Headers({ Accept: 'text/html' });
+	const token = getToken();
+	if (token) headers.set('Authorization', `Bearer ${token}`);
+	const res = await fetch(`${runtime.apiRoot()}${path}`, { headers, credentials: 'include' });
+	if (!res.ok) throw new ApiError(res.status, `Document ${res.status}`, null);
+	const blob = await res.blob();
+	const url = URL.createObjectURL(blob);
+	window.open(url, '_blank', 'noopener,noreferrer');
+}

@@ -4,10 +4,12 @@ import { Field, Input, Select } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
 import { ModulePage } from '@/components/ui/ModulePage';
 import {
+	openAuthenticatedDocument,
 	v2,
 	type Candidate,
 	type Client,
 	type FormDef,
+	type FormField,
 	type Invoice,
 	type Job,
 	type Lead,
@@ -126,38 +128,92 @@ export function LeadsPage() {
 	);
 }
 
+const DEFAULT_FIELDS: FormField[] = [
+	{ key: 'name', label: 'Name', type: 'text', required: true },
+	{ key: 'email', label: 'Email', type: 'email' },
+	{ key: 'phone', label: 'Phone', type: 'tel' },
+	{ key: 'company', label: 'Company', type: 'text' },
+];
+
 export function FormsPage() {
 	const { data = [] } = useSafeQuery(['forms'], v2.forms, [] as FormDef[]);
-	const create = useApiMutation(v2.createForm, ['forms']);
+	const create = useApiMutation(v2.createForm, ['forms', 'leads', 'home']);
 	const update = useApiMutation(
 		({ id, ...body }: { id: string } & Partial<FormDef>) => v2.updateForm(id, body),
 		['forms'],
 	);
 	const remove = useApiMutation(v2.deleteForm, ['forms']);
+	const submit = useApiMutation(
+		({ id, payload }: { id: string; payload: Record<string, string> }) => v2.submitForm(id, payload),
+		['forms', 'leads', 'home'],
+	);
 	const [open, setOpen] = useState(false);
 	const [title, setTitle] = useState('');
+	const [fieldsText, setFieldsText] = useState(
+		DEFAULT_FIELDS.map((f) => f.key).join(', '),
+	);
+	const [testId, setTestId] = useState<string | null>(null);
+	const [testValues, setTestValues] = useState({ name: '', email: '', phone: '' });
+
+	const parseFields = (): FormField[] => {
+		const keys = fieldsText
+			.split(',')
+			.map((k) => k.trim())
+			.filter(Boolean);
+		if (!keys.length) return DEFAULT_FIELDS;
+		return keys.map((key) => ({
+			key,
+			label: key.charAt(0).toUpperCase() + key.slice(1),
+			type: key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text',
+			required: key === 'name',
+		}));
+	};
 
 	return (
 		<>
 			<ModulePage
 				eyebrow="Grow"
 				title="Forms & Capture"
-				description="Publish capture forms that feed leads."
+				description="Publish capture forms that create leads. Public link: /f/{id}"
 				actionLabel="New form"
 				onAction={() => {
 					setTitle('');
+					setFieldsText(DEFAULT_FIELDS.map((f) => f.key).join(', '));
 					setOpen(true);
 				}}
 			>
 				{data.length ? (
 					<div className="space-y-3">
 						{data.map((form) => (
-							<div key={form.id} className="flex items-center justify-between rounded-3xl border border-line bg-paper px-4 py-4">
+							<div
+								key={form.id}
+								className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-line bg-paper px-4 py-4"
+							>
 								<div>
 									<p className="font-semibold">{form.title}</p>
-									<p className="text-xs text-muted">{form.is_published ? 'Published' : 'Draft'}</p>
+									<p className="text-xs text-muted">
+										{form.is_published ? 'Published' : 'Draft'} · {(form.fields ?? []).length || 3}{' '}
+										fields · /f/{form.id.slice(0, 8)}…
+									</p>
 								</div>
-								<div className="flex gap-2">
+								<div className="flex flex-wrap gap-2">
+									<Button
+										variant="ghost"
+										onClick={() => {
+											void navigator.clipboard.writeText(`${window.location.origin}/f/${form.id}`);
+										}}
+									>
+										Copy link
+									</Button>
+									<Button
+										variant="ghost"
+										onClick={() => {
+											setTestId(form.id);
+											setTestValues({ name: '', email: '', phone: '' });
+										}}
+									>
+										Test submit
+									</Button>
 									<Button
 										variant="ghost"
 										onClick={() =>
@@ -184,17 +240,46 @@ export function FormsPage() {
 						await create.mutateAsync({
 							title,
 							is_published: false,
-							fields: [
-								{ key: 'name', label: 'Name', type: 'text' },
-								{ key: 'email', label: 'Email', type: 'email' },
-								{ key: 'phone', label: 'Phone', type: 'tel' },
-							],
+							fields: parseFields(),
 						});
 						setOpen(false);
 					}}
 				>
 					<Field label="Title">
 						<Input value={title} onChange={(e) => setTitle(e.target.value)} />
+					</Field>
+					<Field label="Field keys (comma-separated)">
+						<Input value={fieldsText} onChange={(e) => setFieldsText(e.target.value)} />
+					</Field>
+				</Modal>
+			) : null}
+			{testId ? (
+				<Modal
+					title="Test form → lead"
+					onClose={() => setTestId(null)}
+					busy={submit.isPending}
+					onSubmit={async () => {
+						await submit.mutateAsync({ id: testId, payload: testValues });
+						setTestId(null);
+					}}
+				>
+					<Field label="Name">
+						<Input
+							value={testValues.name}
+							onChange={(e) => setTestValues({ ...testValues, name: e.target.value })}
+						/>
+					</Field>
+					<Field label="Email">
+						<Input
+							value={testValues.email}
+							onChange={(e) => setTestValues({ ...testValues, email: e.target.value })}
+						/>
+					</Field>
+					<Field label="Phone">
+						<Input
+							value={testValues.phone}
+							onChange={(e) => setTestValues({ ...testValues, phone: e.target.value })}
+						/>
 					</Field>
 				</Modal>
 			) : null}
@@ -204,16 +289,23 @@ export function FormsPage() {
 
 export function MarketingPage() {
 	const { data = [] } = useSafeQuery(['marketing'], v2.marketingLists, [] as MarketingList[]);
+	const leads = useSafeQuery(['leads'], v2.leads, [] as Lead[]);
 	const create = useApiMutation(v2.createMarketingList, ['marketing']);
+	const addMember = useApiMutation(
+		({ listId, lead_id }: { listId: string; lead_id: string }) => v2.addMarketingMember(listId, lead_id),
+		['marketing'],
+	);
 	const [open, setOpen] = useState(false);
+	const [memberOpen, setMemberOpen] = useState<string | null>(null);
 	const [name, setName] = useState('');
+	const [leadId, setLeadId] = useState('');
 
 	return (
 		<>
 			<ModulePage
 				eyebrow="Grow"
 				title="Marketing lite"
-				description="Simple lists for nurture — not an ad platform."
+				description="Simple lists for nurture — add leads, not an ad platform."
 				actionLabel="New list"
 				onAction={() => setOpen(true)}
 			>
@@ -223,6 +315,16 @@ export function MarketingPage() {
 							<div key={list.id} className="rounded-3xl border border-line bg-paper p-4">
 								<p className="font-display text-lg font-bold">{list.name}</p>
 								<p className="mt-1 text-sm text-muted">{list.member_count} members</p>
+								<button
+									type="button"
+									className="mt-3 text-xs font-semibold text-teal-deep"
+									onClick={() => {
+										setMemberOpen(list.id);
+										setLeadId(leads.data?.[0]?.id ?? '');
+									}}
+								>
+									Add lead
+								</button>
 							</div>
 						))}
 					</div>
@@ -241,6 +343,27 @@ export function MarketingPage() {
 				>
 					<Field label="List name">
 						<Input value={name} onChange={(e) => setName(e.target.value)} />
+					</Field>
+				</Modal>
+			) : null}
+			{memberOpen ? (
+				<Modal
+					title="Add lead to list"
+					onClose={() => setMemberOpen(null)}
+					busy={addMember.isPending}
+					onSubmit={async () => {
+						await addMember.mutateAsync({ listId: memberOpen, lead_id: leadId });
+						setMemberOpen(null);
+					}}
+				>
+					<Field label="Lead">
+						<Select value={leadId} onChange={(e) => setLeadId(e.target.value)}>
+							{(leads.data ?? []).map((lead) => (
+								<option key={lead.id} value={lead.id}>
+									{lead.name}
+								</option>
+							))}
+						</Select>
 					</Field>
 				</Modal>
 			) : null}
@@ -349,7 +472,7 @@ export function InvoicesPage() {
 	const [hsn, setHsn] = useState('998314');
 	const [taxable, setTaxable] = useState('10000');
 	const [place, setPlace] = useState('29');
-	const sameState = true;
+	const [sameState, setSameState] = useState(true);
 
 	const linePreview = useMemo(() => {
 		const value = Number(taxable) || 0;
@@ -363,7 +486,7 @@ export function InvoicesPage() {
 			<ModulePage
 				eyebrow="Money"
 				title="GST Invoices"
-				description="HSN/SAC lines with CGST/SGST/IGST breakup and payment status."
+				description="HSN/SAC lines with CGST/SGST/IGST breakup, UPI collect, and print/PDF."
 				actionLabel="Create invoice"
 				onAction={() => {
 					setClientId(clients.data?.[0]?.id ?? '');
@@ -373,6 +496,7 @@ export function InvoicesPage() {
 					setHsn('998314');
 					setTaxable('10000');
 					setPlace('29');
+					setSameState(true);
 					setOpen(true);
 				}}
 			>
@@ -398,24 +522,31 @@ export function InvoicesPage() {
 										<td className="px-4 py-3">{inv.payment_status}</td>
 										<td className="px-4 py-3">{inv.issue_date}</td>
 										<td className="px-4 py-3">
-											{inv.payment_status !== 'paid' ? (
+											<div className="flex flex-wrap gap-2">
 												<button
 													type="button"
 													className="text-xs font-semibold text-teal-deep"
-													onClick={() =>
-														void pay.mutateAsync({
-															id: inv.id,
-															amount: Number(inv.total),
-															paid_on: today(),
-															method: 'upi',
-														})
-													}
+													onClick={() => void openAuthenticatedDocument(`/invoices/${inv.id}/pdf`)}
 												>
-													Mark paid
+													PDF
 												</button>
-											) : (
-												'—'
-											)}
+												{inv.payment_status !== 'paid' ? (
+													<button
+														type="button"
+														className="text-xs font-semibold text-teal-deep"
+														onClick={() =>
+															void pay.mutateAsync({
+																id: inv.id,
+																amount: Number(inv.total) - Number(inv.amount_paid ?? 0),
+																paid_on: today(),
+																method: 'upi',
+															})
+														}
+													>
+														Mark paid
+													</button>
+												) : null}
+											</div>
 										</td>
 									</tr>
 								))}
@@ -471,6 +602,15 @@ export function InvoicesPage() {
 					</Field>
 					<Field label="Place of supply (state)">
 						<Input value={place} onChange={(e) => setPlace(e.target.value)} />
+					</Field>
+					<Field label="Tax type">
+						<Select
+							value={sameState ? 'intra' : 'inter'}
+							onChange={(e) => setSameState(e.target.value === 'intra')}
+						>
+							<option value="intra">Intra-state (CGST + SGST)</option>
+							<option value="inter">Inter-state (IGST)</option>
+						</Select>
 					</Field>
 					<Field label="Line description">
 						<Input value={description} onChange={(e) => setDescription(e.target.value)} />
@@ -630,20 +770,27 @@ export function AtsPage() {
 }
 
 export function SettingsPage() {
-	const { data } = useSafeQuery(
-		['organization'],
-		v2.organization,
-		{ legal_name: 'Your Pvt Ltd', gstin: null, cin: null } as Organization,
-	);
+	const empty: Organization = {
+		legal_name: 'Your Pvt Ltd',
+		gstin: null,
+		cin: null,
+		trade_name: '',
+		state_code: '',
+		address: { line1: '' },
+		bank_upi: { upi: '', whatsapp: '', bank_account: '', ifsc: '' },
+	};
+	const { data } = useSafeQuery(['organization'], v2.organization, empty);
 	const update = useApiMutation(v2.updateOrganization, ['organization']);
 	const [form, setForm] = useState<Organization | null>(null);
-	const current = form ?? data ?? { legal_name: '', gstin: '', cin: '', state_code: '', trade_name: '' };
+	const current = form ?? data ?? empty;
+	const bank = current.bank_upi ?? {};
+	const address = current.address ?? {};
 
 	return (
 		<ModulePage
 			eyebrow="Settings"
-			title="Company & users"
-			description="GSTIN, CIN, and company master for Indian Pvt Ltd invoicing."
+			title="Company master"
+			description="GSTIN, address, UPI, and WhatsApp for invoices and nudges."
 		>
 			<div className="max-w-xl space-y-3 rounded-3xl border border-line bg-paper p-5">
 				<Field label="Legal name">
@@ -671,6 +818,48 @@ export function SettingsPage() {
 					<Input
 						value={current.state_code ?? ''}
 						onChange={(e) => setForm({ ...current, state_code: e.target.value })}
+					/>
+				</Field>
+				<Field label="Address line">
+					<Input
+						value={address.line1 ?? ''}
+						onChange={(e) =>
+							setForm({ ...current, address: { ...address, line1: e.target.value } })
+						}
+					/>
+				</Field>
+				<Field label="UPI VPA">
+					<Input
+						value={bank.upi ?? ''}
+						onChange={(e) =>
+							setForm({ ...current, bank_upi: { ...bank, upi: e.target.value } })
+						}
+						placeholder="company@upi"
+					/>
+				</Field>
+				<Field label="Bank account">
+					<Input
+						value={bank.bank_account ?? ''}
+						onChange={(e) =>
+							setForm({ ...current, bank_upi: { ...bank, bank_account: e.target.value } })
+						}
+					/>
+				</Field>
+				<Field label="IFSC">
+					<Input
+						value={bank.ifsc ?? ''}
+						onChange={(e) =>
+							setForm({ ...current, bank_upi: { ...bank, ifsc: e.target.value } })
+						}
+					/>
+				</Field>
+				<Field label="WhatsApp business number">
+					<Input
+						value={bank.whatsapp ?? ''}
+						onChange={(e) =>
+							setForm({ ...current, bank_upi: { ...bank, whatsapp: e.target.value } })
+						}
+						placeholder="+91…"
 					/>
 				</Field>
 				<Button
