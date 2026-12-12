@@ -1,8 +1,8 @@
-# Production custom domain: https://eup.undash-cop.com
-[build.environment]
-  NODE_VERSION = "22"
+[build]
+  command = "npm run build"
+  publish = "dist"
 
 [[redirects]]
-    from = "/*"
-    to = "/"
-    status = 200
+  from = "/*"
+  to = "/index.html"
+  status = 200

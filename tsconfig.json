@@ -1,43 +1,7 @@
 {
-	"compilerOptions": {
-		"experimentalDecorators": true,
-		"baseUrl": ".",
-		"outDir": "./dist",
-		"sourceMap": true,
-		"lib": ["dom", "dom.iterable", "esnext"],
-		"allowJs": false,
-		"allowSyntheticDefaultImports": true,
-		"alwaysStrict": true,
-		"skipLibCheck": true,
-		"esModuleInterop": true,
-		"strict": true,
-		"forceConsistentCasingInFileNames": true,
-		"module": "esnext",
-		"target": "es5",
-		"downlevelIteration": true,
-		"moduleResolution": "bundler",
-		"resolveJsonModule": true,
-		"isolatedModules": false,
-		"jsx": "react",
-		"removeComments": true,
-		"noUnusedLocals": true,
-		"noUnusedParameters": true,
-		"paths": {
-			"app-ui/*": ["src/*"],
-			"documents/*": ["src/documents/*"],
-			"components/*": ["src/components/*"],
-			"pages/*": ["src/pages/*"],
-			"hooks/*": ["src/hooks/*"],
-			"lib/*": ["src/lib/*"],
-			"styles/*": ["src/styles/*"],
-			"utils/*": ["src/utils/*"],
-			"logics/*": ["src/logic/*"],
-			"client/*": ["src/client/*"],
-			"store/*": ["src/store/*"],
-			"config/*": ["src/config/*"],
-			"public/*": ["public/*"]
-		}
-	},
-	"include": ["src"]
-	// "exclude": ["node_modules", "src/__tests__"]
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
 }

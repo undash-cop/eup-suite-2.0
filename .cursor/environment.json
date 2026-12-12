@@ -3,5 +3,5 @@
 		"dockerfile": "Dockerfile",
 		"context": ".."
 	},
-	"install": "corepack enable && yarn install --frozen-lockfile || yarn install"
+	"install": "npm install"
 }

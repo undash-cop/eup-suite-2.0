@@ -1,0 +1,71 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppShell } from '@/components/layout/AppShell';
+import { MarketingShell } from '@/components/layout/MarketingShell';
+import { HomeDashboard } from '@/pages/app/HomeDashboard';
+import {
+	AtsPage,
+	ClientsPage,
+	FormsPage,
+	InvoicesPage,
+	LeadsPage,
+	MarketingPage,
+	ProjectsPage,
+	SettingsPage,
+	TasksPage,
+	TimesheetsPage,
+} from '@/pages/app/modulePages';
+import { RequireAuth } from '@/pages/app/RequireAuth';
+import { FeaturesPage } from '@/pages/marketing/FeaturesPage';
+import { HomePage } from '@/pages/marketing/HomePage';
+import { PricingPage } from '@/pages/marketing/PricingPage';
+
+const queryClient = new QueryClient({
+	defaultOptions: {
+		queries: {
+			retry: 1,
+			staleTime: 30_000,
+			refetchOnWindowFocus: false,
+		},
+	},
+});
+
+export default function App() {
+	return (
+		<QueryClientProvider client={queryClient}>
+			<BrowserRouter>
+				<Routes>
+					<Route element={<MarketingShell />}>
+						<Route index element={<HomePage />} />
+						<Route path="features" element={<FeaturesPage />} />
+						<Route path="pricing" element={<PricingPage />} />
+					</Route>
+
+					<Route
+						path="app"
+						element={
+							<RequireAuth>
+								<AppShell />
+							</RequireAuth>
+						}
+					>
+						<Route index element={<HomeDashboard />} />
+						<Route path="tasks" element={<TasksPage />} />
+						<Route path="projects" element={<ProjectsPage />} />
+						<Route path="timesheets" element={<TimesheetsPage />} />
+						<Route path="leads" element={<LeadsPage />} />
+						<Route path="forms" element={<FormsPage />} />
+						<Route path="marketing" element={<MarketingPage />} />
+						<Route path="clients" element={<ClientsPage />} />
+						<Route path="invoices" element={<InvoicesPage />} />
+						<Route path="ats" element={<AtsPage />} />
+						<Route path="settings" element={<SettingsPage />} />
+					</Route>
+
+					<Route path="ui/*" element={<Navigate to="/app" replace />} />
+					<Route path="*" element={<Navigate to="/" replace />} />
+				</Routes>
+			</BrowserRouter>
+		</QueryClientProvider>
+	);
+}
