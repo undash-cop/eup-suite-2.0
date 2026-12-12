@@ -53,7 +53,21 @@ export async function apiFetch<T>(
 		return undefined as T;
 	}
 
-	return (await res.json()) as T;
+	const json = await res.json();
+	// Fast EUP Server FormattedORJSONResponse wraps payloads as { status, data }
+	if (
+		json &&
+		typeof json === 'object' &&
+		'status' in json &&
+		('data' in json || 'error' in json)
+	) {
+		const envelope = json as { status: string; data?: T; error?: unknown };
+		if (envelope.status === 'Failed') {
+			throw new ApiError(res.status, `API failed on ${path}`, envelope.error);
+		}
+		return envelope.data as T;
+	}
+	return json as T;
 }
 
 export const v2 = {
