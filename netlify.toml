@@ -1,10 +1,12 @@
+# Production custom domain: https://eup.undash-cop.com
 [build]
-  command = "npm ci && npm run build"
+  command = "yarn build"
   publish = "dist"
 
 [build.environment]
   NODE_VERSION = "22"
-  NPM_FLAGS = "--no-fund --no-audit"
+  NETLIFY_USE_YARN = "true"
+  YARN_VERSION = "1.22.22"
 
 [[redirects]]
   from = "/*"
