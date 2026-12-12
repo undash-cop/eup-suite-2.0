@@ -1,0 +1,133 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/Button';
+import { Field, Input } from '@/components/ui/Field';
+import { v2, type Organization } from '@/lib/api';
+import { useApiMutation, useSafeQuery } from '@/lib/query';
+
+const steps = ['Company', 'First lead', 'Done'] as const;
+
+export function OnboardingPage() {
+	const { data } = useSafeQuery(
+		['organization'],
+		v2.organization,
+		{ legal_name: '', gstin: '', state_code: '' } as Organization,
+	);
+	const updateOrg = useApiMutation(v2.updateOrganization, ['organization']);
+	const createLead = useApiMutation(v2.createLead, ['leads', 'home']);
+	const [step, setStep] = useState(0);
+	const [legalName, setLegalName] = useState('');
+	const [gstin, setGstin] = useState('');
+	const [stateCode, setStateCode] = useState('29');
+	const [leadName, setLeadName] = useState('');
+	const [leadEmail, setLeadEmail] = useState('');
+
+	const current = {
+		legal_name: legalName || data?.legal_name || '',
+		gstin: gstin || data?.gstin || '',
+		state_code: stateCode || data?.state_code || '',
+	};
+
+	return (
+		<div className="mx-auto max-w-xl space-y-6">
+			<div>
+				<p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-deep">Onboarding</p>
+				<h1 className="font-display mt-2 text-3xl font-bold">Go live in three steps</h1>
+				<p className="mt-2 text-muted">Org → GSTIN → first lead. Invoice when you are ready.</p>
+			</div>
+			<ol className="flex gap-2 text-xs font-semibold uppercase tracking-wide">
+				{steps.map((label, i) => (
+					<li
+						key={label}
+						className={`rounded-full px-3 py-1 ${i === step ? 'bg-ink text-paper' : 'bg-mist text-muted'}`}
+					>
+						{label}
+					</li>
+				))}
+			</ol>
+
+			{step === 0 ? (
+				<div className="space-y-3 rounded-3xl border border-line bg-paper p-5">
+					<Field label="Legal name">
+						<Input
+							value={current.legal_name}
+							onChange={(e) => setLegalName(e.target.value)}
+							placeholder="Acme Soft Pvt Ltd"
+						/>
+					</Field>
+					<Field label="GSTIN">
+						<Input value={current.gstin ?? ''} onChange={(e) => setGstin(e.target.value)} />
+					</Field>
+					<Field label="State code">
+						<Input value={current.state_code ?? ''} onChange={(e) => setStateCode(e.target.value)} />
+					</Field>
+					<Button
+						variant="dark"
+						disabled={updateOrg.isPending || !current.legal_name}
+						onClick={async () => {
+							await updateOrg.mutateAsync({
+								legal_name: current.legal_name,
+								gstin: current.gstin || undefined,
+								state_code: current.state_code || undefined,
+							});
+							setStep(1);
+						}}
+					>
+						Save & continue
+					</Button>
+				</div>
+			) : null}
+
+			{step === 1 ? (
+				<div className="space-y-3 rounded-3xl border border-line bg-paper p-5">
+					<Field label="Lead name">
+						<Input value={leadName} onChange={(e) => setLeadName(e.target.value)} />
+					</Field>
+					<Field label="Lead email">
+						<Input value={leadEmail} onChange={(e) => setLeadEmail(e.target.value)} />
+					</Field>
+					<div className="flex flex-wrap gap-2">
+						<Button
+							variant="dark"
+							disabled={createLead.isPending || !leadName}
+							onClick={async () => {
+								await createLead.mutateAsync({
+									name: leadName,
+									email: leadEmail || undefined,
+									source: 'onboarding',
+									stage: 'new',
+								});
+								setStep(2);
+							}}
+						>
+							Create lead
+						</Button>
+						<Button variant="ghost" onClick={() => setStep(2)}>
+							Skip for now
+						</Button>
+					</div>
+				</div>
+			) : null}
+
+			{step === 2 ? (
+				<div className="space-y-4 rounded-3xl border border-line bg-paper p-5">
+					<p className="font-display text-xl font-bold">You are set</p>
+					<p className="text-sm text-muted">
+						Next: add a client and raise a GST invoice, or open the project board.
+					</p>
+					<div className="flex flex-wrap gap-2">
+						<Link to="/app/invoices">
+							<Button variant="dark">GST invoices</Button>
+						</Link>
+						<Link to="/app/projects">
+							<Button variant="ghost">Projects</Button>
+						</Link>
+						<Link to="/app">
+							<Button variant="ghost">Home</Button>
+						</Link>
+					</div>
+				</div>
+			) : null}
+		</div>
+	);
+}

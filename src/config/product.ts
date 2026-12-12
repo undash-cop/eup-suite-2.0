@@ -26,6 +26,7 @@ export const appNav: NavItem[] = [
 	{ label: 'Clients', to: '/app/clients', group: 'Money' },
 	{ label: 'GST Invoices', to: '/app/invoices', group: 'Money' },
 	{ label: 'ATS', to: '/app/ats', group: 'People' },
+	{ label: 'Onboarding', to: '/app/onboarding' },
 	{ label: 'Settings', to: '/app/settings' },
 ];
 

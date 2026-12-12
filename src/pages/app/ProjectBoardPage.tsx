@@ -13,6 +13,10 @@ export function ProjectBoardPage() {
 		() => v2.board(projectId),
 		{ project_id: projectId, columns: [], cards: [] } as Board,
 	);
+	const addColumn = useApiMutation(
+		(data: { title: string; position?: number }) => v2.addBoardColumn(projectId, data),
+		['board'],
+	);
 	const addCard = useApiMutation(
 		(data: { column_id: string; title: string; description?: string }) =>
 			v2.addBoardCard(projectId, data),
@@ -24,11 +28,14 @@ export function ProjectBoardPage() {
 		['board'],
 	);
 	const removeCard = useApiMutation(v2.deleteBoardCard, ['board']);
+	const removeColumn = useApiMutation(v2.deleteBoardColumn, ['board']);
 
 	const [open, setOpen] = useState(false);
+	const [columnOpen, setColumnOpen] = useState(false);
 	const [columnId, setColumnId] = useState('');
 	const [title, setTitle] = useState('');
 	const [description, setDescription] = useState('');
+	const [columnTitle, setColumnTitle] = useState('');
 
 	const data = board.data;
 
@@ -42,25 +49,39 @@ export function ProjectBoardPage() {
 					<h1 className="font-display mt-2 text-3xl font-bold">Scrum board</h1>
 					<p className="mt-1 text-muted">Move cards across columns as delivery progresses.</p>
 				</div>
-				<Button
-					variant="dark"
-					onClick={() => {
-						setColumnId(data?.columns[0]?.id ?? '');
-						setTitle('');
-						setDescription('');
-						setOpen(true);
-					}}
-				>
-					Add card
-				</Button>
+				<div className="flex flex-wrap gap-2">
+					<Button variant="ghost" onClick={() => { setColumnTitle(''); setColumnOpen(true); }}>
+						Add column
+					</Button>
+					<Button
+						variant="dark"
+						onClick={() => {
+							setColumnId(data?.columns[0]?.id ?? '');
+							setTitle('');
+							setDescription('');
+							setOpen(true);
+						}}
+					>
+						Add card
+					</Button>
+				</div>
 			</div>
 
-			<div className="grid gap-4 md:grid-cols-3">
+			<div className="grid gap-4 md:grid-cols-3 xl:grid-cols-4">
 				{(data?.columns ?? []).map((column) => {
 					const cards = (data?.cards ?? []).filter((c) => c.column_id === column.id);
 					return (
 						<section key={column.id} className="rounded-3xl border border-line bg-paper/80 p-4">
-							<p className="text-xs font-semibold uppercase tracking-wide text-muted">{column.title}</p>
+							<div className="flex items-start justify-between gap-2">
+								<p className="text-xs font-semibold uppercase tracking-wide text-muted">{column.title}</p>
+								<button
+									type="button"
+									className="text-[11px] font-semibold text-coral"
+									onClick={() => void removeColumn.mutateAsync(column.id)}
+								>
+									Remove
+								</button>
+							</div>
 							<div className="mt-3 space-y-2">
 								{cards.map((card) => (
 									<article key={card.id} className="rounded-2xl border border-line bg-mist/40 p-3">
@@ -132,6 +153,25 @@ export function ProjectBoardPage() {
 					</Field>
 					<Field label="Description">
 						<Textarea value={description} onChange={(e) => setDescription(e.target.value)} />
+					</Field>
+				</Modal>
+			) : null}
+
+			{columnOpen ? (
+				<Modal
+					title="Add column"
+					onClose={() => setColumnOpen(false)}
+					busy={addColumn.isPending}
+					onSubmit={async () => {
+						await addColumn.mutateAsync({
+							title: columnTitle,
+							position: data?.columns.length ?? 0,
+						});
+						setColumnOpen(false);
+					}}
+				>
+					<Field label="Column title">
+						<Input value={columnTitle} onChange={(e) => setColumnTitle(e.target.value)} />
 					</Field>
 				</Modal>
 			) : null}

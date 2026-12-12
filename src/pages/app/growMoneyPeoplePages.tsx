@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { Field, Input, Select } from '@/components/ui/Field';
+import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
 import { ModulePage } from '@/components/ui/ModulePage';
 import {
@@ -15,6 +15,7 @@ import {
 	type Lead,
 	type MarketingList,
 	type Organization,
+	type OrgUser,
 } from '@/lib/api';
 import { useApiMutation, useSafeQuery } from '@/lib/query';
 
@@ -635,6 +636,10 @@ export function AtsPage() {
 	const jobs = useSafeQuery(['jobs'], v2.jobs, [] as Job[]);
 	const candidates = useSafeQuery(['candidates'], v2.candidates, [] as Candidate[]);
 	const createJob = useApiMutation(v2.createJob, ['jobs', 'home']);
+	const updateJob = useApiMutation(
+		({ id, ...body }: { id: string } & Partial<Job>) => v2.updateJob(id, body),
+		['jobs', 'home'],
+	);
 	const createCandidate = useApiMutation(v2.createCandidate, ['candidates', 'home']);
 	const updateCandidate = useApiMutation(
 		({ id, ...body }: { id: string } & Partial<Candidate>) => v2.updateCandidate(id, body),
@@ -642,17 +647,31 @@ export function AtsPage() {
 	);
 	const [jobOpen, setJobOpen] = useState(false);
 	const [candOpen, setCandOpen] = useState(false);
+	const [notesOpen, setNotesOpen] = useState<Candidate | null>(null);
 	const [jobTitle, setJobTitle] = useState('');
-	const [cand, setCand] = useState({ name: '', email: '', phone: '', job_id: '', stage: 'applied' });
+	const [jobDescription, setJobDescription] = useState('');
+	const [cand, setCand] = useState({
+		name: '',
+		email: '',
+		phone: '',
+		job_id: '',
+		stage: 'applied',
+		notes: '',
+	});
+	const [notes, setNotes] = useState('');
 
 	return (
 		<>
 			<ModulePage
 				eyebrow="People"
 				title="ATS"
-				description="Lean hiring pipeline from applied to hired."
+				description="Lean hiring pipeline from applied to hired — with notes."
 				actionLabel="Post opening"
-				onAction={() => setJobOpen(true)}
+				onAction={() => {
+					setJobTitle('');
+					setJobDescription('');
+					setJobOpen(true);
+				}}
 			>
 				<div className="space-y-6">
 					<div className="flex justify-end">
@@ -665,6 +684,7 @@ export function AtsPage() {
 									phone: '',
 									job_id: jobs.data?.[0]?.id ?? '',
 									stage: 'applied',
+									notes: '',
 								});
 								setCandOpen(true);
 							}}
@@ -678,6 +698,16 @@ export function AtsPage() {
 								<div key={job.id} className="rounded-3xl border border-line bg-paper p-4">
 									<p className="font-display text-lg font-bold">{job.title}</p>
 									<p className="text-xs text-muted">{job.status}</p>
+									{job.description ? <p className="mt-2 text-sm text-muted">{job.description}</p> : null}
+									{job.status === 'open' ? (
+										<button
+											type="button"
+											className="mt-3 text-xs font-semibold text-coral"
+											onClick={() => void updateJob.mutateAsync({ id: job.id, status: 'closed' })}
+										>
+											Close opening
+										</button>
+									) : null}
 								</div>
 							))}
 						</div>
@@ -690,6 +720,7 @@ export function AtsPage() {
 										<th className="px-4 py-3">Candidate</th>
 										<th className="px-4 py-3">Stage</th>
 										<th className="px-4 py-3">Email</th>
+										<th className="px-4 py-3">Notes</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -711,6 +742,18 @@ export function AtsPage() {
 												</Select>
 											</td>
 											<td className="px-4 py-3">{c.email ?? '—'}</td>
+											<td className="px-4 py-3">
+												<button
+													type="button"
+													className="text-xs font-semibold text-teal-deep"
+													onClick={() => {
+														setNotesOpen(c);
+														setNotes(c.notes ?? '');
+													}}
+												>
+													{c.notes ? 'Edit' : 'Add'}
+												</button>
+											</td>
 										</tr>
 									))}
 								</tbody>
@@ -725,13 +768,19 @@ export function AtsPage() {
 					onClose={() => setJobOpen(false)}
 					busy={createJob.isPending}
 					onSubmit={async () => {
-						await createJob.mutateAsync({ title: jobTitle, status: 'open' });
+						await createJob.mutateAsync({
+							title: jobTitle,
+							description: jobDescription || undefined,
+							status: 'open',
+						});
 						setJobOpen(false);
-						setJobTitle('');
 					}}
 				>
 					<Field label="Role title">
 						<Input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} />
+					</Field>
+					<Field label="Description">
+						<Textarea value={jobDescription} onChange={(e) => setJobDescription(e.target.value)} />
 					</Field>
 				</Modal>
 			) : null}
@@ -762,6 +811,24 @@ export function AtsPage() {
 					</Field>
 					<Field label="Phone">
 						<Input value={cand.phone} onChange={(e) => setCand({ ...cand, phone: e.target.value })} />
+					</Field>
+					<Field label="Notes">
+						<Textarea value={cand.notes} onChange={(e) => setCand({ ...cand, notes: e.target.value })} />
+					</Field>
+				</Modal>
+			) : null}
+			{notesOpen ? (
+				<Modal
+					title={`Notes · ${notesOpen.name}`}
+					onClose={() => setNotesOpen(null)}
+					busy={updateCandidate.isPending}
+					onSubmit={async () => {
+						await updateCandidate.mutateAsync({ id: notesOpen.id, notes });
+						setNotesOpen(null);
+					}}
+				>
+					<Field label="Interview / screening notes">
+						<Textarea value={notes} onChange={(e) => setNotes(e.target.value)} />
 					</Field>
 				</Modal>
 			) : null}
@@ -870,6 +937,103 @@ export function SettingsPage() {
 					{update.isPending ? 'Saving…' : 'Save company profile'}
 				</Button>
 			</div>
+
+			<UsersSection />
 		</ModulePage>
+	);
+}
+
+function UsersSection() {
+	const { data = [] } = useSafeQuery(['users'], v2.users, [] as OrgUser[]);
+	const create = useApiMutation(v2.createUser, ['users']);
+	const update = useApiMutation(
+		({ id, ...body }: { id: string } & Partial<OrgUser>) => v2.updateUser(id, body),
+		['users'],
+	);
+	const remove = useApiMutation(v2.deleteUser, ['users']);
+	const [open, setOpen] = useState(false);
+	const [form, setForm] = useState({ name: '', email: '', role: 'member' });
+
+	return (
+		<div className="mt-8 max-w-xl space-y-3">
+			<div className="flex items-end justify-between gap-3">
+				<div>
+					<p className="text-xs font-semibold uppercase tracking-wide text-muted">Users</p>
+					<p className="mt-1 text-sm text-muted">Owner / Member seats for a 2–3 person team.</p>
+				</div>
+				<Button variant="ghost" onClick={() => setOpen(true)}>
+					Invite
+				</Button>
+			</div>
+			{data.length ? (
+				<div className="overflow-hidden rounded-3xl border border-line bg-paper">
+					<table className="w-full text-left text-sm">
+						<thead className="bg-mist/80 text-xs uppercase tracking-wide text-muted">
+							<tr>
+								<th className="px-4 py-3">Name</th>
+								<th className="px-4 py-3">Role</th>
+								<th className="px-4 py-3">Email</th>
+								<th className="px-4 py-3" />
+							</tr>
+						</thead>
+						<tbody>
+							{data.map((user) => (
+								<tr key={user.id} className="border-t border-line">
+									<td className="px-4 py-3 font-medium">{user.name}</td>
+									<td className="px-4 py-3">
+										<Select
+											value={user.role}
+											onChange={(e) => void update.mutateAsync({ id: user.id, role: e.target.value })}
+										>
+											<option value="owner">owner</option>
+											<option value="member">member</option>
+										</Select>
+									</td>
+									<td className="px-4 py-3">{user.email}</td>
+									<td className="px-4 py-3">
+										<button
+											type="button"
+											className="text-xs font-semibold text-coral"
+											onClick={() => void remove.mutateAsync(user.id)}
+										>
+											Remove
+										</button>
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			) : (
+				<p className="rounded-3xl border border-dashed border-line px-4 py-6 text-sm text-muted">
+					No seats loaded yet — invite your co-founder.
+				</p>
+			)}
+			{open ? (
+				<Modal
+					title="Invite user"
+					onClose={() => setOpen(false)}
+					busy={create.isPending}
+					onSubmit={async () => {
+						await create.mutateAsync(form);
+						setOpen(false);
+						setForm({ name: '', email: '', role: 'member' });
+					}}
+				>
+					<Field label="Name">
+						<Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+					</Field>
+					<Field label="Email">
+						<Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+					</Field>
+					<Field label="Role">
+						<Select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+							<option value="member">member</option>
+							<option value="owner">owner</option>
+						</Select>
+					</Field>
+				</Modal>
+			) : null}
+		</div>
 	);
 }

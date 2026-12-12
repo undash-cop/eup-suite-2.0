@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { MarketingShell } from '@/components/layout/MarketingShell';
 import { HomeDashboard } from '@/pages/app/HomeDashboard';
+import { OnboardingPage } from '@/pages/app/OnboardingPage';
 import { ProjectBoardPage } from '@/pages/app/ProjectBoardPage';
 import { RequireAuth } from '@/pages/app/RequireAuth';
 import {
@@ -60,6 +61,7 @@ export default function App() {
 						<Route path="clients" element={<ClientsPage />} />
 						<Route path="invoices" element={<InvoicesPage />} />
 						<Route path="ats" element={<AtsPage />} />
+						<Route path="onboarding" element={<OnboardingPage />} />
 						<Route path="settings" element={<SettingsPage />} />
 					</Route>
 

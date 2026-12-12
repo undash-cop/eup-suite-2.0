@@ -78,6 +78,12 @@ export const v2 = {
 		apiFetch<Project>(`/projects/${id}`, { method: 'PATCH', ...jsonBody(data) }),
 	deleteProject: (id: string) => apiFetch<void>(`/projects/${id}`, { method: 'DELETE' }),
 	board: (projectId: string) => apiFetch<Board>(`/projects/${projectId}/board`),
+	addBoardColumn: (projectId: string, data: { title: string; position?: number }) =>
+		apiFetch<BoardColumn>(`/projects/${projectId}/board/columns`, { method: 'POST', ...jsonBody(data) }),
+	updateBoardColumn: (columnId: string, data: { title?: string; position?: number }) =>
+		apiFetch<BoardColumn>(`/board/columns/${columnId}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteBoardColumn: (columnId: string) =>
+		apiFetch<void>(`/board/columns/${columnId}`, { method: 'DELETE' }),
 	addBoardCard: (projectId: string, data: { column_id: string; title: string; description?: string }) =>
 		apiFetch<BoardCard>(`/projects/${projectId}/board/cards`, { method: 'POST', ...jsonBody(data) }),
 	moveBoardCard: (cardId: string, data: { column_id: string; position?: number }) =>
@@ -92,6 +98,8 @@ export const v2 = {
 		billable?: boolean;
 		note?: string;
 	}) => apiFetch<TimesheetEntry>('/timesheets', { method: 'POST', ...jsonBody(data) }),
+	updateTimesheet: (id: string, data: Partial<TimesheetEntry>) =>
+		apiFetch<TimesheetEntry>(`/timesheets/${id}`, { method: 'PATCH', ...jsonBody(data) }),
 	deleteTimesheet: (id: string) => apiFetch<void>(`/timesheets/${id}`, { method: 'DELETE' }),
 
 	leads: () => apiFetch<Lead[]>('/leads'),
@@ -183,6 +191,13 @@ export const v2 = {
 	organization: () => apiFetch<Organization>('/organization'),
 	updateOrganization: (data: Partial<Organization>) =>
 		apiFetch<Organization>('/organization', { method: 'PATCH', ...jsonBody(data) }),
+
+	users: () => apiFetch<OrgUser[]>('/users'),
+	createUser: (data: { email: string; name: string; role?: string }) =>
+		apiFetch<OrgUser>('/users', { method: 'POST', ...jsonBody(data) }),
+	updateUser: (id: string, data: Partial<OrgUser>) =>
+		apiFetch<OrgUser>(`/users/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteUser: (id: string) => apiFetch<void>(`/users/${id}`, { method: 'DELETE' }),
 };
 
 export type HomeSummary = {
@@ -302,6 +317,13 @@ export type Organization = {
 	timezone?: string | null;
 	address?: { line1?: string };
 	bank_upi?: { upi?: string; whatsapp?: string; bank_account?: string; ifsc?: string };
+};
+export type OrgUser = {
+	id: string;
+	email: string;
+	name: string;
+	role: string;
+	status: string;
 };
 export type AiBrief = { summary: string; actions: Array<{ title: string; href: string }> };
 
