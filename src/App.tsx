@@ -3,6 +3,8 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { MarketingShell } from '@/components/layout/MarketingShell';
 import { HomeDashboard } from '@/pages/app/HomeDashboard';
+import { ProjectBoardPage } from '@/pages/app/ProjectBoardPage';
+import { RequireAuth } from '@/pages/app/RequireAuth';
 import {
 	AtsPage,
 	ClientsPage,
@@ -10,12 +12,9 @@ import {
 	InvoicesPage,
 	LeadsPage,
 	MarketingPage,
-	ProjectsPage,
 	SettingsPage,
-	TasksPage,
-	TimesheetsPage,
-} from '@/pages/app/modulePages';
-import { RequireAuth } from '@/pages/app/RequireAuth';
+} from '@/pages/app/growMoneyPeoplePages';
+import { ProjectsPage, TasksPage, TimesheetsPage } from '@/pages/app/workPages';
 import { FeaturesPage } from '@/pages/marketing/FeaturesPage';
 import { HomePage } from '@/pages/marketing/HomePage';
 import { PricingPage } from '@/pages/marketing/PricingPage';
@@ -24,7 +23,7 @@ const queryClient = new QueryClient({
 	defaultOptions: {
 		queries: {
 			retry: 1,
-			staleTime: 30_000,
+			staleTime: 15_000,
 			refetchOnWindowFocus: false,
 		},
 	},
@@ -52,6 +51,7 @@ export default function App() {
 						<Route index element={<HomeDashboard />} />
 						<Route path="tasks" element={<TasksPage />} />
 						<Route path="projects" element={<ProjectsPage />} />
+						<Route path="projects/:projectId/board" element={<ProjectBoardPage />} />
 						<Route path="timesheets" element={<TimesheetsPage />} />
 						<Route path="leads" element={<LeadsPage />} />
 						<Route path="forms" element={<FormsPage />} />

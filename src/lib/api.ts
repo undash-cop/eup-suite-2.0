@@ -12,26 +12,20 @@ export class ApiError extends Error {
 }
 
 type TokenProvider = () => string | undefined;
-
 let getToken: TokenProvider = () => undefined;
 
 export function setApiTokenProvider(provider: TokenProvider) {
 	getToken = provider;
 }
 
-export async function apiFetch<T>(
-	path: string,
-	init: RequestInit = {},
-): Promise<T> {
+export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
 	const headers = new Headers(init.headers);
 	headers.set('Accept', 'application/json');
 	if (init.body && !headers.has('Content-Type')) {
 		headers.set('Content-Type', 'application/json');
 	}
 	const token = getToken();
-	if (token) {
-		headers.set('Authorization', `Bearer ${token}`);
-	}
+	if (token) headers.set('Authorization', `Bearer ${token}`);
 
 	const res = await fetch(`${runtime.apiRoot()}${path}`, {
 		...init,
@@ -49,18 +43,10 @@ export async function apiFetch<T>(
 		throw new ApiError(res.status, `API ${res.status} on ${path}`, body);
 	}
 
-	if (res.status === 204) {
-		return undefined as T;
-	}
+	if (res.status === 204) return undefined as T;
 
 	const json = await res.json();
-	// Fast EUP Server FormattedORJSONResponse wraps payloads as { status, data }
-	if (
-		json &&
-		typeof json === 'object' &&
-		'status' in json &&
-		('data' in json || 'error' in json)
-	) {
+	if (json && typeof json === 'object' && 'status' in json && ('data' in json || 'error' in json)) {
 		const envelope = json as { status: string; data?: T; error?: unknown };
 		if (envelope.status === 'Failed') {
 			throw new ApiError(res.status, `API failed on ${path}`, envelope.error);
@@ -70,20 +56,111 @@ export async function apiFetch<T>(
 	return json as T;
 }
 
+function jsonBody(data: unknown): RequestInit {
+	return { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) };
+}
+
 export const v2 = {
 	home: () => apiFetch<HomeSummary>('/home'),
-	tasks: () => apiFetch<Task[]>('/tasks'),
-	projects: () => apiFetch<Project[]>('/projects'),
-	timesheets: () => apiFetch<TimesheetEntry[]>('/timesheets'),
-	leads: () => apiFetch<Lead[]>('/leads'),
-	forms: () => apiFetch<FormDef[]>('/forms'),
-	marketingLists: () => apiFetch<MarketingList[]>('/marketing/lists'),
-	clients: () => apiFetch<Client[]>('/clients'),
-	invoices: () => apiFetch<Invoice[]>('/invoices'),
-	jobs: () => apiFetch<Job[]>('/jobs'),
-	candidates: () => apiFetch<Candidate[]>('/candidates'),
-	organization: () => apiFetch<Organization>('/organization'),
 	aiBrief: () => apiFetch<AiBrief>('/ai/brief'),
+
+	tasks: () => apiFetch<Task[]>('/tasks'),
+	createTask: (data: Partial<Task> & { title: string }) =>
+		apiFetch<Task>('/tasks', { method: 'POST', ...jsonBody(data) }),
+	updateTask: (id: string, data: Partial<Task>) =>
+		apiFetch<Task>(`/tasks/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteTask: (id: string) => apiFetch<void>(`/tasks/${id}`, { method: 'DELETE' }),
+
+	projects: () => apiFetch<Project[]>('/projects'),
+	createProject: (data: Partial<Project> & { name: string }) =>
+		apiFetch<Project>('/projects', { method: 'POST', ...jsonBody(data) }),
+	updateProject: (id: string, data: Partial<Project>) =>
+		apiFetch<Project>(`/projects/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteProject: (id: string) => apiFetch<void>(`/projects/${id}`, { method: 'DELETE' }),
+	board: (projectId: string) => apiFetch<Board>(`/projects/${projectId}/board`),
+	addBoardCard: (projectId: string, data: { column_id: string; title: string; description?: string }) =>
+		apiFetch<BoardCard>(`/projects/${projectId}/board/cards`, { method: 'POST', ...jsonBody(data) }),
+	moveBoardCard: (cardId: string, data: { column_id: string; position?: number }) =>
+		apiFetch<BoardCard>(`/board/cards/${cardId}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteBoardCard: (cardId: string) => apiFetch<void>(`/board/cards/${cardId}`, { method: 'DELETE' }),
+
+	timesheets: () => apiFetch<TimesheetEntry[]>('/timesheets'),
+	createTimesheet: (data: {
+		project_id: string;
+		work_date: string;
+		hours: number;
+		billable?: boolean;
+		note?: string;
+	}) => apiFetch<TimesheetEntry>('/timesheets', { method: 'POST', ...jsonBody(data) }),
+	deleteTimesheet: (id: string) => apiFetch<void>(`/timesheets/${id}`, { method: 'DELETE' }),
+
+	leads: () => apiFetch<Lead[]>('/leads'),
+	createLead: (data: Partial<Lead> & { name: string }) =>
+		apiFetch<Lead>('/leads', { method: 'POST', ...jsonBody(data) }),
+	updateLead: (id: string, data: Partial<Lead>) =>
+		apiFetch<Lead>(`/leads/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteLead: (id: string) => apiFetch<void>(`/leads/${id}`, { method: 'DELETE' }),
+
+	forms: () => apiFetch<FormDef[]>('/forms'),
+	createForm: (data: { title: string; is_published?: boolean; fields?: unknown[] }) =>
+		apiFetch<FormDef>('/forms', { method: 'POST', ...jsonBody(data) }),
+	updateForm: (id: string, data: Partial<FormDef> & { fields?: unknown[] }) =>
+		apiFetch<FormDef>(`/forms/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteForm: (id: string) => apiFetch<void>(`/forms/${id}`, { method: 'DELETE' }),
+
+	marketingLists: () => apiFetch<MarketingList[]>('/marketing/lists'),
+	createMarketingList: (data: { name: string }) =>
+		apiFetch<MarketingList>('/marketing/lists', { method: 'POST', ...jsonBody(data) }),
+
+	clients: () => apiFetch<Client[]>('/clients'),
+	createClient: (data: Partial<Client> & { name: string }) =>
+		apiFetch<Client>('/clients', { method: 'POST', ...jsonBody(data) }),
+	updateClient: (id: string, data: Partial<Client>) =>
+		apiFetch<Client>(`/clients/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteClient: (id: string) => apiFetch<void>(`/clients/${id}`, { method: 'DELETE' }),
+
+	invoices: () => apiFetch<Invoice[]>('/invoices'),
+	createInvoice: (data: {
+		client_id: string;
+		number: string;
+		issue_date: string;
+		due_date?: string;
+		place_of_supply?: string;
+		notes?: string;
+		lines: Array<{
+			description: string;
+			hsn_sac?: string;
+			quantity: number;
+			rate: number;
+			taxable_value: number;
+			cgst_rate?: number;
+			sgst_rate?: number;
+			igst_rate?: number;
+			cgst_amount?: number;
+			sgst_amount?: number;
+			igst_amount?: number;
+		}>;
+	}) => apiFetch<Invoice>('/invoices', { method: 'POST', ...jsonBody(data) }),
+	payInvoice: (id: string, data: { amount: number; paid_on: string; method?: string }) =>
+		apiFetch<Invoice>(`/invoices/${id}/payments`, { method: 'POST', ...jsonBody(data) }),
+
+	jobs: () => apiFetch<Job[]>('/jobs'),
+	createJob: (data: Partial<Job> & { title: string }) =>
+		apiFetch<Job>('/jobs', { method: 'POST', ...jsonBody(data) }),
+	updateJob: (id: string, data: Partial<Job>) =>
+		apiFetch<Job>(`/jobs/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteJob: (id: string) => apiFetch<void>(`/jobs/${id}`, { method: 'DELETE' }),
+
+	candidates: () => apiFetch<Candidate[]>('/candidates'),
+	createCandidate: (data: Partial<Candidate> & { name: string; job_id: string }) =>
+		apiFetch<Candidate>('/candidates', { method: 'POST', ...jsonBody(data) }),
+	updateCandidate: (id: string, data: Partial<Candidate>) =>
+		apiFetch<Candidate>(`/candidates/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteCandidate: (id: string) => apiFetch<void>(`/candidates/${id}`, { method: 'DELETE' }),
+
+	organization: () => apiFetch<Organization>('/organization'),
+	updateOrganization: (data: Partial<Organization>) =>
+		apiFetch<Organization>('/organization', { method: 'PATCH', ...jsonBody(data) }),
 };
 
 export type HomeSummary = {
@@ -100,7 +177,7 @@ export type Task = {
 	title: string;
 	status: string;
 	due_at?: string | null;
-	owner_name?: string | null;
+	description?: string | null;
 };
 
 export type Project = {
@@ -108,7 +185,18 @@ export type Project = {
 	name: string;
 	status: string;
 	short_name?: string | null;
+	description?: string | null;
 };
+
+export type BoardColumn = { id: string; title: string; position: number };
+export type BoardCard = {
+	id: string;
+	column_id: string;
+	title: string;
+	description?: string | null;
+	position: number;
+};
+export type Board = { project_id: string; columns: BoardColumn[]; cards: BoardCard[] };
 
 export type TimesheetEntry = {
 	id: string;
@@ -126,26 +214,19 @@ export type Lead = {
 	phone?: string | null;
 	stage: string;
 	source?: string | null;
+	company_name?: string | null;
 };
 
-export type FormDef = {
-	id: string;
-	title: string;
-	is_published: boolean;
-};
-
-export type MarketingList = {
-	id: string;
-	name: string;
-	member_count: number;
-};
-
+export type FormDef = { id: string; title: string; is_published: boolean };
+export type MarketingList = { id: string; name: string; member_count: number };
 export type Client = {
 	id: string;
 	name: string;
 	gstin?: string | null;
+	email?: string | null;
+	phone?: string | null;
+	state_code?: string | null;
 };
-
 export type Invoice = {
 	id: string;
 	number: string;
@@ -154,27 +235,21 @@ export type Invoice = {
 	payment_status: string;
 	issue_date: string;
 };
-
-export type Job = {
-	id: string;
-	title: string;
-	status: string;
-};
-
+export type Job = { id: string; title: string; status: string; description?: string | null };
 export type Candidate = {
 	id: string;
 	name: string;
 	job_id: string;
 	stage: string;
+	email?: string | null;
+	phone?: string | null;
 };
-
 export type Organization = {
 	legal_name: string;
 	gstin?: string | null;
 	cin?: string | null;
+	trade_name?: string | null;
+	state_code?: string | null;
+	timezone?: string | null;
 };
-
-export type AiBrief = {
-	summary: string;
-	actions: Array<{ title: string; href: string }>;
-};
+export type AiBrief = { summary: string; actions: Array<{ title: string; href: string }> };
