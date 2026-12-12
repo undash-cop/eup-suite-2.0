@@ -267,13 +267,14 @@ export function TimesheetsPage() {
 	const [hours, setHours] = useState('1');
 	const [billable, setBillable] = useState(true);
 	const [note, setNote] = useState('');
+	const [weekAnchor] = useState(() => startOfWeek(new Date()));
 	const [weekOffset, setWeekOffset] = useState(0);
 
 	const weekStart = useMemo(() => {
-		const base = startOfWeek(new Date());
+		const base = new Date(weekAnchor);
 		base.setDate(base.getDate() + weekOffset * 7);
 		return base;
-	}, [weekOffset]);
+	}, [weekAnchor, weekOffset]);
 	const weekDays = useMemo(
 		() => Array.from({ length: 7 }, (_, i) => {
 			const d = new Date(weekStart);
