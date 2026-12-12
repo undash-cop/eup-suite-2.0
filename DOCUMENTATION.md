@@ -1,8 +1,11 @@
-# EUP Suite 2.0 — Project Documentation
+# EUP Suite — Project Documentation
 
-> **Enterprise Unified Process Dashboard** — an all-in-one admin suite for startups and small businesses, built by [Undash-cop](https://undash-cop.com).
+> **Enterprise Unified Process** — company OS for Indian Pvt Ltd startups, built by [Undash-cop](https://undash-cop.com).
 
-This document is the product and technical reference for the **EUP Suite 2.0 UI** (`eup-admin-ui` v2.0.0). For setup and run instructions, see [README.md](README.md).
+**Canonical 2027 product scope:** [`PRODUCT_SCOPE.md`](PRODUCT_SCOPE.md)  
+**UI rewrite (Vite / React 19 / Tailwind):** targets Fast EUP Server **`/api/v2`**. This document still describes much of the legacy v1-era architecture; treat scope + README as source of truth for the rewrite.
+
+For setup and run instructions, see [README.md](README.md).
 
 ---
 
