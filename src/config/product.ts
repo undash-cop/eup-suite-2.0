@@ -1,0 +1,64 @@
+export const product = {
+	name: 'EUP Suite',
+	tagline: 'Company OS for Indian Pvt Ltd startups',
+	hero:
+		'Run tasks, projects with timesheets, CRM lite, GST invoicing, and hiring — with AI that cuts founder busywork.',
+	builderName: 'Undash-cop',
+	builderUrl: 'https://undash-cop.com',
+	salesEmail: 'info@undash-cop.com',
+};
+
+export type NavItem = {
+	label: string;
+	to: string;
+	group?: string;
+};
+
+/** Locked 2027 navigation — see PRODUCT_SCOPE.md */
+export const appNav: NavItem[] = [
+	{ label: 'Home', to: '/app' },
+	{ label: 'Tasks', to: '/app/tasks', group: 'Work' },
+	{ label: 'Projects', to: '/app/projects', group: 'Work' },
+	{ label: 'Timesheets', to: '/app/timesheets', group: 'Work' },
+	{ label: 'Leads', to: '/app/leads', group: 'Grow' },
+	{ label: 'Forms', to: '/app/forms', group: 'Grow' },
+	{ label: 'Marketing', to: '/app/marketing', group: 'Grow' },
+	{ label: 'Clients', to: '/app/clients', group: 'Money' },
+	{ label: 'GST Invoices', to: '/app/invoices', group: 'Money' },
+	{ label: 'ATS', to: '/app/ats', group: 'People' },
+	{ label: 'Onboarding', to: '/app/onboarding' },
+	{ label: 'Settings', to: '/app/settings' },
+];
+
+export const marketingFeatures = [
+	{
+		key: 'work',
+		title: 'Work',
+		body: 'Tasks, project boards, and timesheets that feed billing.',
+	},
+	{
+		key: 'grow',
+		title: 'Grow',
+		body: 'Forms → leads, light CRM, and simple marketing lists.',
+	},
+	{
+		key: 'money',
+		title: 'Money',
+		body: 'Clients and GST invoices with HSN/SAC and tax breakup.',
+	},
+	{
+		key: 'people',
+		title: 'People',
+		body: 'Lean ATS from applied to hired — built for 2–3 person teams.',
+	},
+	{
+		key: 'ai',
+		title: 'AI layer',
+		body: 'Daily brief and WhatsApp follow-ups via OpenRouter free models — unpaid nudges included.',
+	},
+	{
+		key: 'india',
+		title: 'India-ready',
+		body: 'GSTIN company profile, INR defaults, WhatsApp-friendly workflows.',
+	},
+];

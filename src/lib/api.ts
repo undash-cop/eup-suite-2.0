@@ -1,0 +1,389 @@
+import { runtime } from '@/config/runtime';
+
+export class ApiError extends Error {
+	status: number;
+	body: unknown;
+
+	constructor(status: number, message: string, body: unknown) {
+		super(message);
+		this.status = status;
+		this.body = body;
+	}
+}
+
+type TokenProvider = () => string | undefined;
+let getToken: TokenProvider = () => undefined;
+
+export function setApiTokenProvider(provider: TokenProvider) {
+	getToken = provider;
+}
+
+export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+	const headers = new Headers(init.headers);
+	headers.set('Accept', 'application/json');
+	if (init.body && !headers.has('Content-Type')) {
+		headers.set('Content-Type', 'application/json');
+	}
+	const token = getToken();
+	if (token) headers.set('Authorization', `Bearer ${token}`);
+
+	const res = await fetch(`${runtime.apiRoot()}${path}`, {
+		...init,
+		headers,
+		credentials: 'include',
+	});
+
+	if (!res.ok) {
+		let body: unknown = null;
+		try {
+			body = await res.json();
+		} catch {
+			body = await res.text();
+		}
+		throw new ApiError(res.status, `API ${res.status} on ${path}`, body);
+	}
+
+	if (res.status === 204) return undefined as T;
+
+	const json = await res.json();
+	if (json && typeof json === 'object' && 'status' in json && ('data' in json || 'error' in json)) {
+		const envelope = json as { status: string; data?: T; error?: unknown };
+		if (envelope.status === 'Failed') {
+			throw new ApiError(res.status, `API failed on ${path}`, envelope.error);
+		}
+		return envelope.data as T;
+	}
+	return json as T;
+}
+
+function jsonBody(data: unknown): RequestInit {
+	return { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) };
+}
+
+export const v2 = {
+	home: () => apiFetch<HomeSummary>('/home'),
+	aiBrief: () => apiFetch<AiBrief>('/ai/brief'),
+
+	tasks: () => apiFetch<Task[]>('/tasks'),
+	createTask: (data: Partial<Task> & { title: string }) =>
+		apiFetch<Task>('/tasks', { method: 'POST', ...jsonBody(data) }),
+	updateTask: (id: string, data: Partial<Task>) =>
+		apiFetch<Task>(`/tasks/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteTask: (id: string) => apiFetch<void>(`/tasks/${id}`, { method: 'DELETE' }),
+
+	projects: () => apiFetch<Project[]>('/projects'),
+	createProject: (data: Partial<Project> & { name: string }) =>
+		apiFetch<Project>('/projects', { method: 'POST', ...jsonBody(data) }),
+	updateProject: (id: string, data: Partial<Project>) =>
+		apiFetch<Project>(`/projects/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteProject: (id: string) => apiFetch<void>(`/projects/${id}`, { method: 'DELETE' }),
+	board: (projectId: string) => apiFetch<Board>(`/projects/${projectId}/board`),
+	addBoardColumn: (projectId: string, data: { title: string; position?: number }) =>
+		apiFetch<BoardColumn>(`/projects/${projectId}/board/columns`, { method: 'POST', ...jsonBody(data) }),
+	updateBoardColumn: (columnId: string, data: { title?: string; position?: number }) =>
+		apiFetch<BoardColumn>(`/board/columns/${columnId}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteBoardColumn: (columnId: string) =>
+		apiFetch<void>(`/board/columns/${columnId}`, { method: 'DELETE' }),
+	addBoardCard: (projectId: string, data: { column_id: string; title: string; description?: string }) =>
+		apiFetch<BoardCard>(`/projects/${projectId}/board/cards`, { method: 'POST', ...jsonBody(data) }),
+	moveBoardCard: (cardId: string, data: { column_id: string; position?: number }) =>
+		apiFetch<BoardCard>(`/board/cards/${cardId}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteBoardCard: (cardId: string) => apiFetch<void>(`/board/cards/${cardId}`, { method: 'DELETE' }),
+
+	timesheets: () => apiFetch<TimesheetEntry[]>('/timesheets'),
+	createTimesheet: (data: {
+		project_id: string;
+		work_date: string;
+		hours: number;
+		billable?: boolean;
+		note?: string;
+	}) => apiFetch<TimesheetEntry>('/timesheets', { method: 'POST', ...jsonBody(data) }),
+	updateTimesheet: (id: string, data: Partial<TimesheetEntry>) =>
+		apiFetch<TimesheetEntry>(`/timesheets/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteTimesheet: (id: string) => apiFetch<void>(`/timesheets/${id}`, { method: 'DELETE' }),
+
+	leads: () => apiFetch<Lead[]>('/leads'),
+	createLead: (data: Partial<Lead> & { name: string }) =>
+		apiFetch<Lead>('/leads', { method: 'POST', ...jsonBody(data) }),
+	updateLead: (id: string, data: Partial<Lead>) =>
+		apiFetch<Lead>(`/leads/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteLead: (id: string) => apiFetch<void>(`/leads/${id}`, { method: 'DELETE' }),
+	leadActivity: (id: string) => apiFetch<ActivityEvent[]>(`/leads/${id}/activity`),
+
+	forms: () => apiFetch<FormDef[]>('/forms'),
+	createForm: (data: { title: string; is_published?: boolean; fields?: FormField[] }) =>
+		apiFetch<FormDef>('/forms', { method: 'POST', ...jsonBody(data) }),
+	updateForm: (id: string, data: Partial<FormDef> & { fields?: FormField[] }) =>
+		apiFetch<FormDef>(`/forms/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteForm: (id: string) => apiFetch<void>(`/forms/${id}`, { method: 'DELETE' }),
+	submitForm: (id: string, payload: Record<string, string>) =>
+		apiFetch<{ id: string; lead_id?: string }>(`/forms/${id}/submit`, {
+			method: 'POST',
+			...jsonBody({ payload }),
+		}),
+	publicForm: (id: string) => apiFetch<FormDef>(`/public/forms/${id}`),
+	submitPublicForm: (id: string, payload: Record<string, string>) =>
+		apiFetch<{ id: string; lead_id?: string }>(`/public/forms/${id}/submit`, {
+			method: 'POST',
+			...jsonBody({ payload }),
+		}),
+
+	marketingLists: () => apiFetch<MarketingList[]>('/marketing/lists'),
+	createMarketingList: (data: { name: string }) =>
+		apiFetch<MarketingList>('/marketing/lists', { method: 'POST', ...jsonBody(data) }),
+	marketingMembers: (listId: string) =>
+		apiFetch<MarketingMember[]>(`/marketing/lists/${listId}/members`),
+	addMarketingMember: (listId: string, lead_id: string) =>
+		apiFetch<MarketingMember>(`/marketing/lists/${listId}/members`, {
+			method: 'POST',
+			...jsonBody({ lead_id }),
+		}),
+	removeMarketingMember: (listId: string, memberId: string) =>
+		apiFetch<void>(`/marketing/lists/${listId}/members/${memberId}`, { method: 'DELETE' }),
+
+	clients: () => apiFetch<Client[]>('/clients'),
+	createClient: (data: Partial<Client> & { name: string }) =>
+		apiFetch<Client>('/clients', { method: 'POST', ...jsonBody(data) }),
+	updateClient: (id: string, data: Partial<Client>) =>
+		apiFetch<Client>(`/clients/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteClient: (id: string) => apiFetch<void>(`/clients/${id}`, { method: 'DELETE' }),
+
+	invoices: () => apiFetch<Invoice[]>('/invoices'),
+	invoice: (id: string) => apiFetch<InvoiceDetail>(`/invoices/${id}`),
+	invoicePdfUrl: (id: string) => `${runtime.apiRoot()}/invoices/${id}/pdf`,
+	createInvoice: (data: {
+		client_id: string;
+		number: string;
+		issue_date: string;
+		due_date?: string;
+		place_of_supply?: string;
+		notes?: string;
+		lines: Array<{
+			description: string;
+			hsn_sac?: string;
+			quantity: number;
+			rate: number;
+			taxable_value: number;
+			cgst_rate?: number;
+			sgst_rate?: number;
+			igst_rate?: number;
+			cgst_amount?: number;
+			sgst_amount?: number;
+			igst_amount?: number;
+		}>;
+	}) => apiFetch<Invoice>('/invoices', { method: 'POST', ...jsonBody(data) }),
+	payInvoice: (id: string, data: { amount: number; paid_on: string; method?: string }) =>
+		apiFetch<Invoice>(`/invoices/${id}/payments`, { method: 'POST', ...jsonBody(data) }),
+	creditNote: (id: string, data: { amount: number; reason?: string; issue_date?: string }) =>
+		apiFetch<Invoice>(`/invoices/${id}/credit-notes`, { method: 'POST', ...jsonBody(data) }),
+	paymentLink: (id: string) => apiFetch<PaymentLink>(`/invoices/${id}/payment-link`, { method: 'POST' }),
+
+	aiFollowUp: (data: { entity: string; entity_id?: string; tone?: string }) =>
+		apiFetch<AiFollowUp>('/ai/follow-up', { method: 'POST', ...jsonBody(data) }),
+
+	jobs: () => apiFetch<Job[]>('/jobs'),
+	createJob: (data: Partial<Job> & { title: string }) =>
+		apiFetch<Job>('/jobs', { method: 'POST', ...jsonBody(data) }),
+	updateJob: (id: string, data: Partial<Job>) =>
+		apiFetch<Job>(`/jobs/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteJob: (id: string) => apiFetch<void>(`/jobs/${id}`, { method: 'DELETE' }),
+
+	candidates: () => apiFetch<Candidate[]>('/candidates'),
+	createCandidate: (data: Partial<Candidate> & { name: string; job_id: string }) =>
+		apiFetch<Candidate>('/candidates', { method: 'POST', ...jsonBody(data) }),
+	updateCandidate: (id: string, data: Partial<Candidate>) =>
+		apiFetch<Candidate>(`/candidates/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteCandidate: (id: string) => apiFetch<void>(`/candidates/${id}`, { method: 'DELETE' }),
+
+	organization: () => apiFetch<Organization>('/organization'),
+	updateOrganization: (data: Partial<Organization>) =>
+		apiFetch<Organization>('/organization', { method: 'PATCH', ...jsonBody(data) }),
+
+	users: () => apiFetch<OrgUser[]>('/users'),
+	createUser: (data: { email: string; name: string; role?: string }) =>
+		apiFetch<OrgUser>('/users', { method: 'POST', ...jsonBody(data) }),
+	updateUser: (id: string, data: Partial<OrgUser>) =>
+		apiFetch<OrgUser>(`/users/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteUser: (id: string) => apiFetch<void>(`/users/${id}`, { method: 'DELETE' }),
+};
+
+export type HomeSummary = {
+	open_tasks: number;
+	open_leads: number;
+	unpaid_invoices: number;
+	hours_this_week: number;
+	open_roles: number;
+	ai_blurb?: string;
+};
+
+export type Task = {
+	id: string;
+	title: string;
+	status: string;
+	due_at?: string | null;
+	description?: string | null;
+};
+
+export type Project = {
+	id: string;
+	name: string;
+	status: string;
+	short_name?: string | null;
+	description?: string | null;
+};
+
+export type BoardColumn = { id: string; title: string; position: number };
+export type BoardCard = {
+	id: string;
+	column_id: string;
+	title: string;
+	description?: string | null;
+	position: number;
+};
+export type Board = { project_id: string; columns: BoardColumn[]; cards: BoardCard[] };
+
+export type TimesheetEntry = {
+	id: string;
+	project_id: string;
+	work_date: string;
+	hours: number;
+	billable: boolean;
+	note?: string | null;
+};
+
+export type Lead = {
+	id: string;
+	name: string;
+	email?: string | null;
+	phone?: string | null;
+	stage: string;
+	source?: string | null;
+	company_name?: string | null;
+};
+
+export type FormField = { key: string; label: string; type: string; required?: boolean };
+export type FormDef = { id: string; title: string; is_published: boolean; fields?: FormField[] };
+export type MarketingList = { id: string; name: string; member_count: number };
+export type MarketingMember = {
+	id: string;
+	list_id: string;
+	lead_id: string;
+	lead_name: string;
+	lead_email?: string | null;
+};
+export type Client = {
+	id: string;
+	name: string;
+	gstin?: string | null;
+	email?: string | null;
+	phone?: string | null;
+	state_code?: string | null;
+};
+export type Invoice = {
+	id: string;
+	number: string;
+	client_name: string;
+	total: number;
+	payment_status: string;
+	issue_date: string;
+	amount_paid?: number;
+	document_type?: string;
+	credit_of_invoice_id?: string | null;
+};
+export type InvoiceDetail = Invoice & {
+	client_id: string;
+	client_gstin?: string | null;
+	taxable_value: number;
+	cgst_amount: number;
+	sgst_amount: number;
+	igst_amount: number;
+	notes?: string | null;
+	lines: Array<{
+		id: string;
+		description: string;
+		hsn_sac?: string | null;
+		quantity: number;
+		rate: number;
+		taxable_value: number;
+	}>;
+};
+export type PaymentLink = {
+	invoice_id: string;
+	amount: number;
+	upi_intent?: string | null;
+	whatsapp_nudge?: string | null;
+	razorpay_stub_url?: string | null;
+	message: string;
+};
+export type ActivityEvent = {
+	id: string;
+	entity: string;
+	entity_id?: string | null;
+	action: string;
+	payload: Record<string, unknown>;
+	created_at: string;
+};
+export type AiFollowUp = {
+	summary: string;
+	message: string;
+	channel: string;
+	actions: Array<{ title: string; href: string }>;
+};
+export type Job = { id: string; title: string; status: string; description?: string | null };
+export type Candidate = {
+	id: string;
+	name: string;
+	job_id: string;
+	stage: string;
+	email?: string | null;
+	phone?: string | null;
+	notes?: string | null;
+};
+export type Organization = {
+	legal_name: string;
+	gstin?: string | null;
+	cin?: string | null;
+	trade_name?: string | null;
+	state_code?: string | null;
+	timezone?: string | null;
+	address?: { line1?: string };
+	bank_upi?: { upi?: string; whatsapp?: string; bank_account?: string; ifsc?: string };
+};
+export type OrgUser = {
+	id: string;
+	email: string;
+	name: string;
+	role: string;
+	status: string;
+};
+export type AiBrief = { summary: string; actions: Array<{ title: string; href: string }> };
+
+/** Open authenticated HTML (invoice print/PDF view) in a new tab. */
+export async function openAuthenticatedDocument(path: string) {
+	const headers = new Headers({ Accept: 'text/html' });
+	const token = getToken();
+	if (token) headers.set('Authorization', `Bearer ${token}`);
+	const res = await fetch(`${runtime.apiRoot()}${path}`, { headers, credentials: 'include' });
+	if (!res.ok) throw new ApiError(res.status, `Document ${res.status}`, null);
+	const blob = await res.blob();
+	const url = URL.createObjectURL(blob);
+	window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+/** Download authenticated CSV export. */
+export async function downloadAuthenticatedCsv(path: string, filename: string) {
+	const headers = new Headers({ Accept: 'text/csv' });
+	const token = getToken();
+	if (token) headers.set('Authorization', `Bearer ${token}`);
+	const res = await fetch(`${runtime.apiRoot()}${path}`, { headers, credentials: 'include' });
+	if (!res.ok) throw new ApiError(res.status, `Export ${res.status}`, null);
+	const blob = await res.blob();
+	const url = URL.createObjectURL(blob);
+	const a = document.createElement('a');
+	a.href = url;
+	a.download = filename;
+	document.body.appendChild(a);
+	a.click();
+	a.remove();
+	URL.revokeObjectURL(url);
+}

@@ -1,41 +1,39 @@
-# EUP Suite 2.0 - UI
-### Enterprise Unified Process Dashboard for handling the startups face lite managements software
+# EUP Suite (UI v3)
+
+Company OS for Indian Pvt Ltd startups — Vite + React 19 rewrite.
+
+See [`PRODUCT_SCOPE.md`](PRODUCT_SCOPE.md) for locked 2027 modules and platform must-haves.
 
 ## Prerequisites
 
-- **Node.js 22+** (see [`.nvmrc`](.nvmrc) / [`.node-version`](.node-version))
-- **Yarn** (classic)
-- **Fast EUP Server** running — update the API URL in [`public/custom/main.js`](public/custom/main.js) if needed
+- Node.js 22+
+- Fast EUP Server with `/api/v2` (v1 can remain for compatibility)
+- Keycloak realm `eup`
+
+## Setup
 
 ```bash
-nvm install 22    # first time only
-nvm use           # or: fnm use / mise install
-node -v           # v22.x
-yarn install
+npm install
 ```
 
-If Cursor shows **“Your project uses Node.js 20”**, your shell default is still on 20 — run `nvm use` in the project root (or set Node 22 as your global default with `nvm alias default 22`).
+Runtime URLs: edit [`public/custom/main.js`](public/custom/main.js).
 
->Note: Before running the project, the Fast EUP Server should be running and the API URL should be set in [`public/custom/main.js`](public/custom/main.js).
+## Develop
 
-<br />
-
-## EUP Running
-Always make to use run this command after cloning project
-
-```
-yarn install
+```bash
+npm run dev
 ```
 
-Commands to run
+- Marketing: `http://localhost:3000/`
+- App (Keycloak): `http://localhost:3000/app`
 
-```
-yarn run dev
-```
+## Build
 
-Command to build
-
-```
-yarn workspace run build
+```bash
+npm run build
+npm run preview
 ```
 
+## Backend
+
+API repo: [`undash-cop/fast-eup-server`](https://github.com/undash-cop/fast-eup-server) — new schema and routes under `/api/v2`.

@@ -1,9 +1,0 @@
-{
-	"supportsES6": true,
-	"withoutPrefixEnums": true,
-	"withInterfaces": true,
-	"withSeparateModelsAndApi": true,
-	"apiPackage": "Apis",
-	"modelPackage": "Models"
-
-}

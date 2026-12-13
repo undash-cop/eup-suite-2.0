@@ -1,0 +1,8 @@
+/// <reference types="vite/client" />
+
+interface Window {
+	APP_URL?: string;
+	AUTH_URL?: string;
+	API_BASE_URL?: string;
+	API_PREFIX?: string;
+}
