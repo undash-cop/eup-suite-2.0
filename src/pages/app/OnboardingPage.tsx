@@ -47,7 +47,7 @@ export function OnboardingPage() {
 			</ol>
 
 			{step === 0 ? (
-				<div className="space-y-3 rounded-3xl border border-line bg-paper p-5">
+				<div className="space-y-3 data-panel p-5">
 					<Field label="Legal name">
 						<Input
 							value={current.legal_name}
@@ -79,7 +79,7 @@ export function OnboardingPage() {
 			) : null}
 
 			{step === 1 ? (
-				<div className="space-y-3 rounded-3xl border border-line bg-paper p-5">
+				<div className="space-y-3 data-panel p-5">
 					<Field label="Lead name">
 						<Input value={leadName} onChange={(e) => setLeadName(e.target.value)} />
 					</Field>
@@ -110,7 +110,7 @@ export function OnboardingPage() {
 			) : null}
 
 			{step === 2 ? (
-				<div className="space-y-4 rounded-3xl border border-line bg-paper p-5">
+				<div className="space-y-4 data-panel p-5">
 					<p className="font-display text-xl font-bold">You are set</p>
 					<p className="text-sm text-muted">
 						Next: add a client and raise a GST invoice, or open the project board.

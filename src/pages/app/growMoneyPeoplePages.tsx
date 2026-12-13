@@ -101,9 +101,9 @@ export function LeadsPage() {
 					</Button>
 				</div>
 				{data.length ? (
-					<div className="overflow-hidden rounded-3xl border border-line bg-paper">
-						<table className="w-full text-left text-sm">
-							<thead className="bg-mist/80 text-xs uppercase tracking-wide text-muted">
+					<div className="data-panel">
+						<table className="data-table">
+							<thead>
 								<tr>
 									<th className="px-4 py-3">Name</th>
 									<th className="px-4 py-3">Stage</th>
@@ -134,21 +134,21 @@ export function LeadsPage() {
 											<div className="flex flex-wrap gap-2">
 												<button
 													type="button"
-													className="text-xs font-semibold text-teal-deep"
+													className="link-action"
 													onClick={() => void openTimeline(lead)}
 												>
 													Timeline
 												</button>
 												<button
 													type="button"
-													className="text-xs font-semibold text-teal-deep"
+													className="link-action"
 													onClick={() => void draftWhatsApp(lead)}
 												>
 													WhatsApp
 												</button>
 												<button
 													type="button"
-													className="text-xs font-semibold text-coral"
+													className="link-danger"
 													onClick={() => void remove.mutateAsync(lead.id)}
 												>
 													Delete
@@ -314,7 +314,7 @@ export function FormsPage() {
 						{data.map((form) => (
 							<div
 								key={form.id}
-								className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-line bg-paper px-4 py-4"
+								className="flex flex-wrap items-center justify-between gap-3 data-panel px-4 py-4"
 							>
 								<div>
 									<p className="font-semibold">{form.title}</p>
@@ -439,12 +439,12 @@ export function MarketingPage() {
 				{data.length ? (
 					<div className="grid gap-3 sm:grid-cols-2">
 						{data.map((list) => (
-							<div key={list.id} className="rounded-3xl border border-line bg-paper p-4">
+							<div key={list.id} className="data-panel p-4">
 								<p className="font-display text-lg font-bold">{list.name}</p>
 								<p className="mt-1 text-sm text-muted">{list.member_count} members</p>
 								<button
 									type="button"
-									className="mt-3 text-xs font-semibold text-teal-deep"
+									className="link-action mt-3"
 									onClick={() => {
 										setMemberOpen(list.id);
 										setLeadId(leads.data?.[0]?.id ?? '');
@@ -515,9 +515,9 @@ export function ClientsPage() {
 				onAction={() => setOpen(true)}
 			>
 				{data.length ? (
-					<div className="overflow-hidden rounded-3xl border border-line bg-paper">
-						<table className="w-full text-left text-sm">
-							<thead className="bg-mist/80 text-xs uppercase tracking-wide text-muted">
+					<div className="data-panel">
+						<table className="data-table">
+							<thead>
 								<tr>
 									<th className="px-4 py-3">Name</th>
 									<th className="px-4 py-3">GSTIN</th>
@@ -534,7 +534,7 @@ export function ClientsPage() {
 										<td className="px-4 py-3">
 											<button
 												type="button"
-												className="text-xs font-semibold text-coral"
+												className="link-danger"
 												onClick={() => void remove.mutateAsync(client.id)}
 											>
 												Delete
@@ -649,9 +649,9 @@ export function InvoicesPage() {
 					</Button>
 				</div>
 				{data.length ? (
-					<div className="overflow-hidden rounded-3xl border border-line bg-paper">
-						<table className="w-full text-left text-sm">
-							<thead className="bg-mist/80 text-xs uppercase tracking-wide text-muted">
+					<div className="data-panel">
+						<table className="data-table">
+							<thead>
 								<tr>
 									<th className="px-4 py-3">Number</th>
 									<th className="px-4 py-3">Type</th>
@@ -671,13 +671,26 @@ export function InvoicesPage() {
 										</td>
 										<td className="px-4 py-3">{inv.client_name}</td>
 										<td className="px-4 py-3">₹{Number(inv.total).toLocaleString('en-IN')}</td>
-										<td className="px-4 py-3">{inv.payment_status}</td>
+										<td className="px-4 py-3">
+											<span
+												className="status-chip"
+												data-tone={
+													inv.payment_status === 'paid'
+														? 'ok'
+														: inv.payment_status === 'credited'
+															? 'warn'
+															: 'bad'
+												}
+											>
+												{inv.payment_status}
+											</span>
+										</td>
 										<td className="px-4 py-3">{inv.issue_date}</td>
 										<td className="px-4 py-3">
 											<div className="flex flex-wrap gap-2">
 												<button
 													type="button"
-													className="text-xs font-semibold text-teal-deep"
+													className="link-action"
 													onClick={() => void openAuthenticatedDocument(`/invoices/${inv.id}/pdf`)}
 												>
 													PDF
@@ -686,7 +699,7 @@ export function InvoicesPage() {
 													<>
 														<button
 															type="button"
-															className="text-xs font-semibold text-teal-deep"
+															className="link-action"
 															onClick={() =>
 																void pay.mutateAsync({
 																	id: inv.id,
@@ -700,7 +713,7 @@ export function InvoicesPage() {
 														</button>
 														<button
 															type="button"
-															className="text-xs font-semibold text-teal-deep"
+															className="link-action"
 															onClick={async () => {
 																setInvoiceDraft(null);
 																setPayLink(await v2.paymentLink(inv.id));
@@ -710,7 +723,7 @@ export function InvoicesPage() {
 														</button>
 														<button
 															type="button"
-															className="text-xs font-semibold text-teal-deep"
+															className="link-action"
 															onClick={async () => {
 																setPayLink(null);
 																setInvoiceDraft(
@@ -725,7 +738,7 @@ export function InvoicesPage() {
 												{!isCredit(inv) ? (
 													<button
 														type="button"
-														className="text-xs font-semibold text-teal-deep"
+														className="link-action"
 														onClick={() => {
 															setCreditFor(inv);
 															setCreditAmount(String(dueAmount(inv) || inv.total));
@@ -972,14 +985,14 @@ export function AtsPage() {
 					{(jobs.data?.length ?? 0) > 0 ? (
 						<div className="grid gap-3 md:grid-cols-2">
 							{(jobs.data ?? []).map((job) => (
-								<div key={job.id} className="rounded-3xl border border-line bg-paper p-4">
+								<div key={job.id} className="data-panel p-4">
 									<p className="font-display text-lg font-bold">{job.title}</p>
 									<p className="text-xs text-muted">{job.status}</p>
 									{job.description ? <p className="mt-2 text-sm text-muted">{job.description}</p> : null}
 									{job.status === 'open' ? (
 										<button
 											type="button"
-											className="mt-3 text-xs font-semibold text-coral"
+											className="link-danger mt-3"
 											onClick={() => void updateJob.mutateAsync({ id: job.id, status: 'closed' })}
 										>
 											Close opening
@@ -990,9 +1003,9 @@ export function AtsPage() {
 						</div>
 					) : null}
 					{(candidates.data?.length ?? 0) > 0 ? (
-						<div className="overflow-hidden rounded-3xl border border-line bg-paper">
-							<table className="w-full text-left text-sm">
-								<thead className="bg-mist/80 text-xs uppercase tracking-wide text-muted">
+						<div className="data-panel">
+							<table className="data-table">
+								<thead>
 									<tr>
 										<th className="px-4 py-3">Candidate</th>
 										<th className="px-4 py-3">Stage</th>
@@ -1023,7 +1036,7 @@ export function AtsPage() {
 												<div className="flex flex-wrap gap-2">
 													<button
 														type="button"
-														className="text-xs font-semibold text-teal-deep"
+														className="link-action"
 														onClick={() => {
 															setNotesOpen(c);
 															setNotes(c.notes ?? '');
@@ -1033,7 +1046,7 @@ export function AtsPage() {
 													</button>
 													<button
 														type="button"
-														className="text-xs font-semibold text-teal-deep"
+														className="link-action"
 														onClick={async () => {
 															setCandDraft(
 																await v2.aiFollowUp({ entity: 'candidate', entity_id: c.id }),
@@ -1173,7 +1186,7 @@ export function SettingsPage() {
 			title="Company master"
 			description="GSTIN, address, UPI, and WhatsApp for invoices and nudges."
 		>
-			<div className="max-w-xl space-y-3 rounded-3xl border border-line bg-paper p-5">
+			<div className="max-w-xl space-y-3 data-panel p-5">
 				<Field label="Legal name">
 					<Input
 						value={current.legal_name ?? ''}
@@ -1280,9 +1293,9 @@ function UsersSection() {
 				</Button>
 			</div>
 			{data.length ? (
-				<div className="overflow-hidden rounded-3xl border border-line bg-paper">
-					<table className="w-full text-left text-sm">
-						<thead className="bg-mist/80 text-xs uppercase tracking-wide text-muted">
+				<div className="data-panel">
+					<table className="data-table">
+						<thead>
 							<tr>
 								<th className="px-4 py-3">Name</th>
 								<th className="px-4 py-3">Role</th>
@@ -1307,7 +1320,7 @@ function UsersSection() {
 									<td className="px-4 py-3">
 										<button
 											type="button"
-											className="text-xs font-semibold text-coral"
+											className="link-danger"
 											onClick={() => void remove.mutateAsync(user.id)}
 										>
 											Remove
@@ -1319,7 +1332,7 @@ function UsersSection() {
 					</table>
 				</div>
 			) : (
-				<p className="rounded-3xl border border-dashed border-line px-4 py-6 text-sm text-muted">
+				<p className="data-panel px-4 py-6 text-sm text-muted">
 					No seats loaded yet — invite your co-founder.
 				</p>
 			)}

@@ -24,16 +24,16 @@ export function ModulePage({
 	emptyBody = 'Create your first record to start running the company from EUP.',
 }: Props) {
 	return (
-		<div className="space-y-8">
-			<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+		<div className="space-y-7">
+			<div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
 				<div>
-					<p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-deep">
-						{eyebrow}
-					</p>
-					<h1 className="font-display mt-2 text-3xl font-bold tracking-tight text-ink md:text-4xl">
+					<p className="eyebrow">{eyebrow}</p>
+					<h1 className="font-display mt-2 text-3xl font-bold tracking-tight text-ink md:text-[2.15rem]">
 						{title}
 					</h1>
-					<p className="mt-2 max-w-2xl text-muted">{description}</p>
+					<p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted md:text-[0.95rem]">
+						{description}
+					</p>
 				</div>
 				{actionLabel ? (
 					<Button variant="dark" onClick={onAction}>
@@ -43,23 +43,21 @@ export function ModulePage({
 			</div>
 
 			{children ? (
-				<motion.div
-					initial={{ opacity: 0, y: 12 }}
-					animate={{ opacity: 1, y: 0 }}
-					transition={{ duration: 0.35 }}
-				>
+				<motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28 }}>
 					{children}
 				</motion.div>
 			) : (
-				<motion.div
-					initial={{ opacity: 0, y: 16 }}
-					animate={{ opacity: 1, y: 0 }}
-					className="relative overflow-hidden rounded-3xl border border-dashed border-line bg-paper/80 px-6 py-16 text-center"
-				>
-					<div className="grain absolute inset-0" />
-					<p className="font-display relative text-xl font-bold">{emptyTitle}</p>
-					<p className="relative mx-auto mt-2 max-w-md text-sm text-muted">{emptyBody}</p>
-				</motion.div>
+				<div className="data-panel px-6 py-14 text-center">
+					<p className="font-display text-xl font-bold">{emptyTitle}</p>
+					<p className="mx-auto mt-2 max-w-md text-sm text-muted">{emptyBody}</p>
+					{actionLabel ? (
+						<div className="mt-5">
+							<Button variant="dark" onClick={onAction}>
+								{actionLabel}
+							</Button>
+						</div>
+					) : null}
+				</div>
 			)}
 		</div>
 	);

@@ -1,9 +1,9 @@
-import { motion } from 'framer-motion';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 type Props = {
 	variant?: 'primary' | 'ghost' | 'dark' | 'amber';
+	size?: 'sm' | 'md' | 'lg';
 	children: ReactNode;
 	className?: string;
 	type?: ButtonHTMLAttributes<HTMLButtonElement>['type'];
@@ -13,6 +13,7 @@ type Props = {
 
 export function Button({
 	variant = 'primary',
+	size = 'md',
 	className,
 	children,
 	type = 'button',
@@ -26,22 +27,28 @@ export function Button({
 				? 'bg-ink text-paper hover:bg-ink-soft'
 				: variant === 'amber'
 					? 'bg-amber text-ink hover:brightness-105'
-					: 'bg-transparent text-ink hover:bg-mist border border-line';
+					: 'border border-line bg-transparent text-ink hover:bg-mist';
+
+	const sizes =
+		size === 'sm'
+			? 'rounded-[var(--radius-control)] px-3 py-1.5 text-xs'
+			: size === 'lg'
+				? 'rounded-[var(--radius-control)] px-5 py-3 text-sm'
+				: 'rounded-[var(--radius-control)] px-4 py-2.5 text-sm';
 
 	return (
-		<motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.98 }} className="inline-flex">
-			<button
-				type={type}
-				disabled={disabled}
-				onClick={onClick}
-				className={cn(
-					'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50',
-					styles,
-					className,
-				)}
-			>
-				{children}
-			</button>
-		</motion.div>
+		<button
+			type={type}
+			disabled={disabled}
+			onClick={onClick}
+			className={cn(
+				'inline-flex items-center justify-center gap-2 font-semibold transition-[background-color,color,transform] duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-50',
+				styles,
+				sizes,
+				className,
+			)}
+		>
+			{children}
+		</button>
 	);
 }

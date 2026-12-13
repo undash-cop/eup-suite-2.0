@@ -59,52 +59,51 @@ export function HomeDashboard() {
 	];
 
 	return (
-		<div className="space-y-8">
-			<div>
-				<p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-deep">Home</p>
-				<h1 className="font-display mt-2 text-3xl font-bold tracking-tight md:text-4xl">
+		<div className="space-y-7">
+			<div className="border-b border-line pb-5">
+				<p className="eyebrow">Home</p>
+				<h1 className="font-display mt-2 text-3xl font-bold tracking-tight md:text-[2.15rem]">
 					Today at the company
 				</h1>
-				<p className="mt-2 text-muted">Work, pipeline, cash, and hiring in one glance.</p>
+				<p className="mt-2 text-sm text-muted">Work, pipeline, cash, and hiring in one glance.</p>
 			</div>
 
-			<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+			<div className="data-panel grid grid-cols-2 divide-x divide-y divide-line xl:grid-cols-5 xl:divide-y-0">
 				{tiles.map((tile, i) => (
 					<motion.div
 						key={tile.label}
-						initial={{ opacity: 0, y: 10 }}
+						initial={{ opacity: 0, y: 8 }}
 						animate={{ opacity: 1, y: 0 }}
-						transition={{ delay: i * 0.05 }}
+						transition={{ delay: i * 0.04 }}
 					>
-						<Link
-							to={tile.to}
-							className="block rounded-3xl border border-line bg-paper/80 p-4 transition hover:-translate-y-0.5 hover:border-teal"
-						>
-							<p className="text-xs uppercase tracking-wide text-muted">{tile.label}</p>
-							<p className="font-display mt-2 text-3xl font-bold">{tile.value}</p>
+						<Link to={tile.to} className="block px-4 py-4 transition hover:bg-mist/70">
+							<p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+								{tile.label}
+							</p>
+							<p className="font-display mt-2 text-3xl font-bold tracking-tight">{tile.value}</p>
 						</Link>
 					</motion.div>
 				))}
 			</div>
 
 			<motion.section
-				initial={{ opacity: 0, y: 12 }}
+				initial={{ opacity: 0, y: 10 }}
 				animate={{ opacity: 1, y: 0 }}
-				transition={{ delay: 0.2 }}
-				className="relative overflow-hidden rounded-[1.75rem] atmosphere-dark p-6 text-paper"
+				transition={{ delay: 0.16 }}
+				className="relative overflow-hidden rounded-[var(--radius-panel)] atmosphere-dark p-6 text-paper md:p-7"
 			>
 				<div className="grain absolute inset-0" />
 				<div className="relative space-y-4">
-					<p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal">
+					<p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal">
 						AI brief · OpenRouter free
 					</p>
-					<p className="font-display max-w-3xl text-2xl font-bold leading-snug">{blurb}</p>
-					<div className="flex flex-wrap gap-2">
+					<p className="font-display max-w-3xl text-xl font-bold leading-snug md:text-2xl">{blurb}</p>
+					<div className="flex flex-wrap gap-2 pt-1">
 						{actions.map((action) => (
 							<Link
 								key={action.title}
 								to={action.href.startsWith('/') ? action.href : '/app'}
-								className="rounded-xl bg-paper/10 px-3 py-2 text-sm font-semibold text-paper underline-offset-2 hover:underline"
+								className="rounded-[var(--radius-control)] border border-white/15 bg-white/5 px-3 py-2 text-sm font-semibold text-paper transition hover:bg-white/10"
 							>
 								{action.title}
 							</Link>

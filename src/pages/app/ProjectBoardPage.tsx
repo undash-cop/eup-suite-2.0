@@ -71,12 +71,12 @@ export function ProjectBoardPage() {
 				{(data?.columns ?? []).map((column) => {
 					const cards = (data?.cards ?? []).filter((c) => c.column_id === column.id);
 					return (
-						<section key={column.id} className="rounded-3xl border border-line bg-paper/80 p-4">
+						<section key={column.id} className="data-panel p-4">
 							<div className="flex items-start justify-between gap-2">
 								<p className="text-xs font-semibold uppercase tracking-wide text-muted">{column.title}</p>
 								<button
 									type="button"
-									className="text-[11px] font-semibold text-coral"
+									className="link-danger"
 									onClick={() => void removeColumn.mutateAsync(column.id)}
 								>
 									Remove
