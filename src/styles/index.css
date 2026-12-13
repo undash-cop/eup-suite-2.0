@@ -14,6 +14,10 @@
 	--color-amber: #f0a202;
 	--color-coral: #e85d4c;
 	--color-muted: #5b6f76;
+
+	--radius-control: 0.625rem;
+	--radius-panel: 0.875rem;
+	--shadow-panel: 0 1px 0 rgba(11, 31, 36, 0.04);
 }
 
 @layer base {
@@ -51,6 +55,15 @@
 	select {
 		font: inherit;
 	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-teal);
+		outline-offset: 2px;
+	}
+
+	::selection {
+		background: rgba(30, 200, 178, 0.28);
+	}
 }
 
 @layer utilities {
@@ -58,18 +71,31 @@
 		font-family: var(--font-display);
 	}
 
+	.eyebrow {
+		font-size: 0.6875rem;
+		font-weight: 650;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--color-teal-deep);
+	}
+
 	.atmosphere {
 		background:
-			radial-gradient(1200px 600px at 10% -10%, rgba(30, 200, 178, 0.18), transparent 55%),
-			radial-gradient(900px 500px at 90% 0%, rgba(240, 162, 2, 0.12), transparent 50%),
-			linear-gradient(180deg, #f8fbfc 0%, #eef3f5 55%, #e7eef1 100%);
+			radial-gradient(1100px 560px at 8% -8%, rgba(30, 200, 178, 0.16), transparent 58%),
+			radial-gradient(860px 480px at 92% 4%, rgba(240, 162, 2, 0.1), transparent 52%),
+			linear-gradient(180deg, #f7fbfc 0%, #eef3f5 52%, #e8eef1 100%);
 	}
 
 	.atmosphere-dark {
 		background:
-			radial-gradient(900px 500px at 15% 0%, rgba(30, 200, 178, 0.22), transparent 55%),
-			radial-gradient(700px 400px at 85% 10%, rgba(232, 93, 76, 0.14), transparent 45%),
-			linear-gradient(165deg, #0b1f24 0%, #102830 45%, #0b1f24 100%);
+			radial-gradient(900px 520px at 18% 0%, rgba(30, 200, 178, 0.24), transparent 55%),
+			radial-gradient(700px 420px at 88% 12%, rgba(15, 143, 128, 0.18), transparent 48%),
+			linear-gradient(160deg, #0b1f24 0%, #123039 48%, #0b1f24 100%);
+	}
+
+	.app-surface {
+		background:
+			linear-gradient(180deg, #f4f8f9 0%, #eef3f5 100%);
 	}
 
 	.grain::before {
@@ -77,7 +103,95 @@
 		pointer-events: none;
 		position: absolute;
 		inset: 0;
-		opacity: 0.045;
+		opacity: 0.03;
 		background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	}
+
+	.data-panel {
+		overflow: hidden;
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius-panel);
+		background: var(--color-paper);
+		box-shadow: var(--shadow-panel);
+	}
+
+	.data-table {
+		width: 100%;
+		border-collapse: collapse;
+		text-align: left;
+		font-size: 0.875rem;
+	}
+
+	.data-table thead {
+		background: color-mix(in srgb, var(--color-mist) 88%, white);
+	}
+
+	.data-table th {
+		padding: 0.75rem 1rem;
+		font-size: 0.6875rem;
+		font-weight: 650;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-muted);
+	}
+
+	.data-table td {
+		padding: 0.8rem 1rem;
+		border-top: 1px solid var(--color-line);
+		vertical-align: middle;
+	}
+
+	.data-table tbody tr:hover td {
+		background: color-mix(in srgb, var(--color-mist) 55%, transparent);
+	}
+
+	.link-action {
+		font-size: 0.75rem;
+		font-weight: 650;
+		color: var(--color-teal-deep);
+	}
+
+	.link-action:hover {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.link-danger {
+		font-size: 0.75rem;
+		font-weight: 650;
+		color: var(--color-coral);
+	}
+
+	.link-danger:hover {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.status-chip {
+		display: inline-flex;
+		align-items: center;
+		border-radius: 999px;
+		padding: 0.2rem 0.55rem;
+		font-size: 0.6875rem;
+		font-weight: 650;
+		letter-spacing: 0.02em;
+		background: var(--color-mist);
+		color: var(--color-ink-soft);
+		text-transform: capitalize;
+	}
+
+	.status-chip[data-tone='ok'] {
+		background: color-mix(in srgb, var(--color-teal) 18%, white);
+		color: var(--color-teal-deep);
+	}
+
+	.status-chip[data-tone='warn'] {
+		background: color-mix(in srgb, var(--color-amber) 22%, white);
+		color: #8a5a00;
+	}
+
+	.status-chip[data-tone='bad'] {
+		background: color-mix(in srgb, var(--color-coral) 16%, white);
+		color: #b33a2d;
 	}
 }

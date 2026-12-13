@@ -58,12 +58,14 @@ export function PublicFormPage() {
 		<div className="atmosphere flex min-h-screen items-center justify-center px-4 py-10">
 			<form
 				onSubmit={(e) => void onSubmit(e)}
-				className="w-full max-w-md space-y-4 rounded-[1.75rem] border border-line bg-paper p-6 shadow-xl"
+				className="data-panel w-full max-w-md space-y-4 p-6"
 			>
-				<p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-deep">EUP Suite</p>
+				<p className="eyebrow">EUP Suite</p>
 				<h1 className="font-display text-2xl font-bold">{form.data.title}</h1>
 				{done ? (
-					<p className="rounded-xl bg-mist px-3 py-3 text-sm">Thanks — we received your details.</p>
+					<p className="rounded-[var(--radius-control)] bg-mist px-3 py-3 text-sm">
+						Thanks — we received your details.
+					</p>
 				) : (
 					<>
 						{fields.map((field) => (

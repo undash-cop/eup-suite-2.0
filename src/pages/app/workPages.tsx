@@ -11,12 +11,12 @@ function RowActions({ onEdit, onDelete }: { onEdit?: () => void; onDelete?: () =
 	return (
 		<div className="flex gap-2">
 			{onEdit ? (
-				<button type="button" className="text-xs font-semibold text-teal-deep" onClick={onEdit}>
+				<button type="button" className="link-action" onClick={onEdit}>
 					Edit
 				</button>
 			) : null}
 			{onDelete ? (
-				<button type="button" className="text-xs font-semibold text-coral" onClick={onDelete}>
+				<button type="button" className="link-danger" onClick={onDelete}>
 					Delete
 				</button>
 			) : null}
@@ -77,9 +77,9 @@ export function TasksPage() {
 				onAction={startCreate}
 			>
 				{data.length ? (
-					<div className="overflow-hidden rounded-3xl border border-line bg-paper">
-						<table className="w-full text-left text-sm">
-							<thead className="bg-mist/80 text-xs uppercase tracking-wide text-muted">
+					<div className="data-panel">
+						<table className="data-table">
+							<thead>
 								<tr>
 									<th className="px-4 py-3">Title</th>
 									<th className="px-4 py-3">Status</th>
@@ -190,7 +190,7 @@ export function ProjectsPage() {
 				{data.length ? (
 					<div className="grid gap-3 md:grid-cols-2">
 						{data.map((project) => (
-							<div key={project.id} className="rounded-3xl border border-line bg-paper p-5">
+							<div key={project.id} className="data-panel p-5">
 								<p className="font-display text-xl font-bold">{project.name}</p>
 								<p className="mt-1 text-sm text-muted">
 									{project.short_name ?? 'No code'} · {project.status}
@@ -363,9 +363,9 @@ export function TimesheetsPage() {
 					</div>
 				) : null}
 				{weekRows.length ? (
-					<div className="overflow-hidden rounded-3xl border border-line bg-paper">
-						<table className="w-full text-left text-sm">
-							<thead className="bg-mist/80 text-xs uppercase tracking-wide text-muted">
+					<div className="data-panel">
+						<table className="data-table">
+							<thead>
 								<tr>
 									<th className="px-4 py-3">Date</th>
 									<th className="px-4 py-3">Project</th>
@@ -392,7 +392,7 @@ export function TimesheetsPage() {
 						</table>
 					</div>
 				) : (
-					<p className="rounded-3xl border border-dashed border-line px-4 py-8 text-center text-sm text-muted">
+					<p className="data-panel px-4 py-8 text-center text-sm text-muted">
 						No hours logged this week.
 					</p>
 				)}
