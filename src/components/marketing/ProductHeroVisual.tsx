@@ -29,8 +29,8 @@ export function ProductHeroVisual() {
 				<rect x="220" width="860" height="680" fill="#f4f8f9" />
 
 				{/* Sidebar brand + nav */}
-				<text x="36" y="52" fill="#1ec8b2" fontFamily="Syne, sans-serif" fontSize="22" fontWeight="800">
-					EUP
+				<text x="36" y="52" fill="#1ec8b2" fontFamily="Syne, sans-serif" fontSize="20" fontWeight="800">
+					EUP 3.0
 				</text>
 				{[0, 1, 2, 3, 4, 5, 6].map((i) => (
 					<rect

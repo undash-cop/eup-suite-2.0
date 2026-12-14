@@ -60,7 +60,7 @@ export function PublicFormPage() {
 				onSubmit={(e) => void onSubmit(e)}
 				className="data-panel w-full max-w-md space-y-4 p-6"
 			>
-				<p className="eyebrow">EUP Suite</p>
+				<p className="eyebrow">EUP Suite 3.0</p>
 				<h1 className="font-display text-2xl font-bold">{form.data.title}</h1>
 				{done ? (
 					<p className="rounded-[var(--radius-control)] bg-mist px-3 py-3 text-sm">

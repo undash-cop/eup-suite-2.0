@@ -1,11 +1,20 @@
 export const product = {
-	name: 'EUP Suite',
-	tagline: 'Company OS for Indian Pvt Ltd startups',
+	name: 'EUP Suite 3.0',
+	shortName: 'EUP Suite',
+	version: '3.0',
+	tagline: '2027 ready AI platform',
 	hero:
 		'Run tasks, projects with timesheets, CRM lite, GST invoicing, and hiring — with AI that cuts founder busywork.',
 	builderName: 'Undash-cop',
 	builderUrl: 'https://undash-cop.com',
 	salesEmail: 'info@undash-cop.com',
+	logo: {
+		light: '/svg/logo-wordmark.svg',
+		dark: '/svg/logo-wordmark-light.svg',
+		mark: '/svg/logo-mark.png',
+		legacyLight: '/svg/logo-light.png',
+		legacyDark: '/svg/logo.png',
+	},
 };
 
 export type NavItem = {

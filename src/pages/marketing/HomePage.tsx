@@ -23,22 +23,30 @@ export function HomePage() {
 				</div>
 
 				<div className="relative mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-center px-4 pb-20 pt-24 md:px-6 md:pb-24">
-					<motion.p
+					<motion.div
 						initial={{ opacity: 0, y: 18 }}
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ duration: 0.45 }}
-						className="font-display text-5xl font-extrabold leading-[0.92] tracking-tight sm:text-6xl md:text-7xl"
+						className="flex items-center gap-4 sm:gap-5"
 					>
-						{product.name}
-					</motion.p>
-					<motion.h1
+						<img
+							src={product.logo.mark}
+							alt=""
+							aria-hidden
+							className="h-14 w-14 object-contain sm:h-16 sm:w-16 md:h-20 md:w-20"
+						/>
+						<h1 className="font-display text-4xl font-extrabold leading-[0.95] tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
+							{product.name}
+						</h1>
+					</motion.div>
+					<motion.p
 						initial={{ opacity: 0, y: 18 }}
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ delay: 0.08, duration: 0.45 }}
 						className="font-display mt-5 max-w-xl text-xl font-semibold tracking-tight text-paper/90 md:text-2xl"
 					>
 						{product.tagline}
-					</motion.h1>
+					</motion.p>
 					<motion.p
 						initial={{ opacity: 0, y: 18 }}
 						animate={{ opacity: 1, y: 0 }}
