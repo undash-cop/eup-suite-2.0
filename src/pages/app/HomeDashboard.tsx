@@ -82,28 +82,31 @@ export function HomeDashboard() {
 	];
 
 	return (
-		<div className="space-y-7">
+		<div className="space-y-6">
 			<div className="border-b border-line pb-5">
 				<p className="eyebrow">Home</p>
-				<h1 className="font-display mt-2 text-3xl font-bold tracking-tight md:text-[2.15rem]">
+				<h1 className="font-display mt-2 text-[1.75rem] font-bold tracking-tight md:text-[2rem]">
 					Today at the company
 				</h1>
 				<p className="mt-2 text-sm text-muted">Work, pipeline, cash, and hiring in one glance.</p>
 			</div>
 
-			<div className="data-panel grid grid-cols-2 divide-x divide-y divide-line xl:grid-cols-5 xl:divide-y-0">
+			<div className="data-panel grid grid-cols-2 xl:grid-cols-5">
 				{tiles.map((tile, i) => (
 					<motion.div
 						key={tile.label}
 						initial={{ opacity: 0, y: 8 }}
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ delay: i * 0.04 }}
+						className="border-b border-r border-line last:border-r-0 even:border-r-0 xl:border-b-0 xl:even:border-r"
 					>
-						<Link to={tile.to} className="block px-4 py-4 transition hover:bg-mist/70">
-							<p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+						<Link to={tile.to} className="block px-4 py-5 transition hover:bg-mist/60">
+							<p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
 								{tile.label}
 							</p>
-							<p className="font-display mt-2 text-3xl font-bold tracking-tight">{tile.value}</p>
+							<p className="font-display mt-2 text-3xl font-bold tracking-tight tabular-nums">
+								{tile.value}
+							</p>
 						</Link>
 					</motion.div>
 				))}
@@ -111,11 +114,9 @@ export function HomeDashboard() {
 
 			{pending.length ? (
 				<section className="data-panel overflow-hidden">
-					<div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+					<div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5">
 						<div>
-							<p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
-								Reminders
-							</p>
+							<p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Reminders</p>
 							<p className="text-sm text-ink-soft">
 								{pending.length} pending · overdue invoices, tasks, interviews
 							</p>
@@ -125,7 +126,7 @@ export function HomeDashboard() {
 						{pending.map((r) => (
 							<li
 								key={r.id}
-								className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+								className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
 							>
 								<div className="min-w-0">
 									<div className="flex flex-wrap items-center gap-2">
@@ -144,14 +145,14 @@ export function HomeDashboard() {
 											href={r.whatsapp_url}
 											target="_blank"
 											rel="noreferrer"
-											className="rounded-[var(--radius-control)] border border-line px-3 py-1.5 text-xs font-semibold text-teal-deep transition hover:bg-mist"
+											className="rounded-[var(--radius-control)] border border-line px-3 py-1.5 text-xs font-bold text-teal-deep transition hover:bg-mist"
 										>
 											Open WhatsApp
 										</a>
 									) : null}
 									<button
 										type="button"
-										className="rounded-[var(--radius-control)] border border-line px-3 py-1.5 text-xs font-semibold transition hover:bg-mist disabled:opacity-50"
+										className="rounded-[var(--radius-control)] border border-line px-3 py-1.5 text-xs font-bold transition hover:bg-mist disabled:opacity-50"
 										disabled={markSent.isPending}
 										onClick={() => void markSent.mutateAsync(r.id)}
 									>
@@ -171,8 +172,9 @@ export function HomeDashboard() {
 				className="relative overflow-hidden rounded-[var(--radius-panel)] atmosphere-dark p-6 text-paper md:p-7"
 			>
 				<div className="grain absolute inset-0" />
+				<div className="petal-rail absolute inset-x-0 top-0 h-1" />
 				<div className="relative space-y-4">
-					<p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal">
+					<p className="text-[11px] font-bold uppercase tracking-[0.16em] text-teal">
 						AI brief · OpenRouter free
 					</p>
 					<p className="font-display max-w-3xl text-xl font-bold leading-snug md:text-2xl">{blurb}</p>

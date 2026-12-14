@@ -30,16 +30,14 @@ export function ModulePage({
 	const showEmpty = isEmpty === true || (!children && isEmpty !== false);
 
 	return (
-		<div className="space-y-7">
-			<div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
-				<div>
+		<div className="space-y-6">
+			<div className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
+				<div className="min-w-0">
 					<p className="eyebrow">{eyebrow}</p>
-					<h1 className="font-display mt-2 text-3xl font-bold tracking-tight text-ink md:text-[2.15rem]">
+					<h1 className="font-display mt-2 text-[1.75rem] font-bold tracking-tight text-ink md:text-[2rem]">
 						{title}
 					</h1>
-					<p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted md:text-[0.95rem]">
-						{description}
-					</p>
+					<p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{description}</p>
 				</div>
 				{actionLabel ? (
 					<Button variant="dark" onClick={onAction}>
@@ -51,11 +49,12 @@ export function ModulePage({
 			{toolbar ? <div className="flex flex-wrap items-center gap-2">{toolbar}</div> : null}
 
 			{showEmpty ? (
-				<div className="data-panel px-6 py-14 text-center">
+				<div className="data-panel px-6 py-16 text-center">
+					<div className="petal-rail mx-auto mb-5 h-1 w-16 rounded-full" />
 					<p className="font-display text-xl font-bold">{emptyTitle}</p>
-					<p className="mx-auto mt-2 max-w-md text-sm text-muted">{emptyBody}</p>
+					<p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">{emptyBody}</p>
 					{actionLabel ? (
-						<div className="mt-5">
+						<div className="mt-6">
 							<Button variant="dark" onClick={onAction}>
 								{actionLabel}
 							</Button>
@@ -63,7 +62,11 @@ export function ModulePage({
 					) : null}
 				</div>
 			) : children ? (
-				<motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28 }}>
+				<motion.div
+					initial={{ opacity: 0, y: 8 }}
+					animate={{ opacity: 1, y: 0 }}
+					transition={{ duration: 0.28 }}
+				>
 					{children}
 				</motion.div>
 			) : null}

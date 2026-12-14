@@ -22,7 +22,7 @@ export function Button({
 }: Props) {
 	const styles =
 		variant === 'primary'
-			? 'bg-teal text-ink hover:bg-teal-deep hover:text-paper'
+			? 'bg-teal text-ink shadow-[0_8px_24px_-12px_rgba(26,168,150,0.8)] hover:bg-teal-deep hover:text-paper'
 			: variant === 'dark'
 				? 'bg-ink text-paper hover:bg-ink-soft'
 				: variant === 'amber'
@@ -33,7 +33,7 @@ export function Button({
 		size === 'sm'
 			? 'rounded-[var(--radius-control)] px-3 py-1.5 text-xs'
 			: size === 'lg'
-				? 'rounded-[var(--radius-control)] px-5 py-3 text-sm'
+				? 'rounded-[var(--radius-control)] px-6 py-3 text-sm'
 				: 'rounded-[var(--radius-control)] px-4 py-2.5 text-sm';
 
 	return (
