@@ -20,11 +20,9 @@ function groupNav(items: NavItemExtra[]) {
 function NavGroups({
 	items,
 	onNavigate,
-	dark,
 }: {
 	items: NavItemExtra[];
 	onNavigate?: () => void;
-	dark?: boolean;
 }) {
 	const groups = groupNav(items);
 	return (
@@ -32,14 +30,7 @@ function NavGroups({
 			{Object.entries(groups).map(([group, groupItems]) => (
 				<div key={group}>
 					{group !== 'Main' ? (
-						<p
-							className={cn(
-								'mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.16em]',
-								dark ? 'text-paper/40' : 'text-muted',
-							)}
-						>
-							{group}
-						</p>
+						<p className="mb-2 px-3 text-[11px] font-semibold text-muted">{group}</p>
 					) : null}
 					<ul className="space-y-0.5">
 						{groupItems.map((item) => (
@@ -50,19 +41,12 @@ function NavGroups({
 									onClick={onNavigate}
 									className={({ isActive }) =>
 										cn(
-											'relative block rounded-[var(--radius-control)] px-3 py-2 text-sm font-semibold transition-colors',
-											dark
-												? isActive
-													? 'bg-paper/12 text-paper'
-													: item.secondary
-														? 'text-paper/45 hover:bg-paper/8 hover:text-paper/80'
-														: 'text-paper/70 hover:bg-paper/8 hover:text-paper'
-												: isActive
-													? 'bg-ink text-paper'
-													: item.secondary
-														? 'text-muted hover:bg-mist'
-														: 'text-ink-soft hover:bg-mist',
-											isActive && dark ? 'before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-teal' : null,
+											'block rounded-xl px-3 py-2 text-sm font-semibold transition-colors',
+											isActive
+												? 'bg-[#e8f1ff] text-teal-deep'
+												: item.secondary
+													? 'text-muted hover:bg-mist/70'
+													: 'text-ink-soft hover:bg-mist/70 hover:text-ink',
 										)
 									}
 								>
@@ -95,37 +79,31 @@ export function AppShell() {
 	return (
 		<div className="min-h-screen app-surface">
 			<div className="mx-auto flex min-h-screen max-w-[1500px]">
-				<aside className="sticky top-0 hidden h-screen w-[15.75rem] shrink-0 flex-col bg-ink px-3 py-5 text-paper md:flex">
-					<div className="petal-rail absolute inset-y-0 left-0 w-1" aria-hidden />
-					<div className="relative px-2 pb-2">
-						<BrandLogo variant="dark" to="/app" imgClassName="h-9" showTagline />
+				<aside className="sticky top-0 hidden h-screen w-[15.5rem] shrink-0 flex-col border-r border-line bg-paper px-3 py-5 md:flex">
+					<div className="px-2 pb-2">
+						<BrandLogo variant="light" to="/app" imgClassName="h-8" showTagline={false} />
+						<p className="mt-2 px-0.5 text-xs text-muted">Company OS</p>
 					</div>
-					<div className="relative mt-6 flex min-h-0 flex-1 flex-col">
-						<NavGroups items={navItems} dark />
+					<div className="mt-5 flex min-h-0 flex-1 flex-col">
+						<NavGroups items={navItems} />
 					</div>
-					<div className="relative mt-4 space-y-3 border-t border-paper/10 px-2 pt-4">
+					<div className="mt-4 space-y-3 border-t border-line px-2 pt-4">
 						<div>
-							<p className="truncate text-sm font-semibold text-paper">
-								{auth.profile?.name ?? 'Signed in'}
-							</p>
-							<p className="truncate text-xs text-paper/50">{auth.profile?.email}</p>
+							<p className="truncate text-sm font-semibold">{auth.profile?.name ?? 'Signed in'}</p>
+							<p className="truncate text-xs text-muted">{auth.profile?.email}</p>
 						</div>
-						<Button
-							variant="ghost"
-							className="w-full border-paper/15 text-paper hover:bg-paper/10"
-							onClick={() => auth.logout()}
-						>
+						<Button variant="ghost" className="w-full !rounded-xl" onClick={() => auth.logout()}>
 							Sign out
 						</Button>
 					</div>
 				</aside>
 
 				<main className="flex min-w-0 flex-1 flex-col">
-					<div className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-paper/95 px-4 py-3 backdrop-blur md:hidden">
+					<div className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-paper/90 px-4 py-3 backdrop-blur md:hidden">
 						<div className="flex min-w-0 items-center gap-3">
 							<button
 								type="button"
-								className="rounded-[var(--radius-control)] border border-line px-2.5 py-1.5 text-xs font-bold"
+								className="rounded-full border border-line px-3 py-1.5 text-xs font-semibold"
 								aria-expanded={menuOpen}
 								onClick={() => setMenuOpen(true)}
 							>
@@ -133,7 +111,7 @@ export function AppShell() {
 							</button>
 							<BrandLogo variant="mark" to="/app" compact showTagline={false} imgClassName="h-7 w-7" />
 						</div>
-						<Button variant="ghost" size="sm" onClick={() => auth.logout()}>
+						<Button variant="ghost" size="sm" className="!rounded-xl" onClick={() => auth.logout()}>
 							Sign out
 						</Button>
 					</div>
@@ -158,7 +136,7 @@ export function AppShell() {
 						<motion.button
 							type="button"
 							aria-label="Close menu"
-							className="fixed inset-0 z-40 bg-ink/50 md:hidden"
+							className="fixed inset-0 z-40 bg-ink/30 md:hidden"
 							initial={{ opacity: 0 }}
 							animate={{ opacity: 1 }}
 							exit={{ opacity: 0 }}
@@ -169,19 +147,15 @@ export function AppShell() {
 							animate={{ x: 0 }}
 							exit={{ x: '-100%' }}
 							transition={{ type: 'spring', stiffness: 380, damping: 36 }}
-							className="fixed inset-y-0 left-0 z-50 flex w-[17rem] flex-col bg-ink px-3 py-5 text-paper md:hidden"
+							className="fixed inset-y-0 left-0 z-50 flex w-[17rem] flex-col border-r border-line bg-paper px-3 py-5 md:hidden"
 						>
 							<div className="mb-4 flex items-center justify-between gap-2 px-2">
-								<BrandLogo variant="dark" to={null} imgClassName="h-9" showTagline={false} />
-								<button
-									type="button"
-									className="text-sm text-paper/60"
-									onClick={() => setMenuOpen(false)}
-								>
+								<BrandLogo variant="light" to={null} imgClassName="h-8" showTagline={false} />
+								<button type="button" className="text-sm text-muted" onClick={() => setMenuOpen(false)}>
 									Close
 								</button>
 							</div>
-							<NavGroups items={navItems} dark onNavigate={() => setMenuOpen(false)} />
+							<NavGroups items={navItems} onNavigate={() => setMenuOpen(false)} />
 						</motion.aside>
 					</>
 				) : null}
