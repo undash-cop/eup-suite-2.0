@@ -156,16 +156,16 @@ Settings
 | Scope item | Status in current UI |
 |------------|----------------------|
 | Tasks & Events | Implemented |
-| Projects + Board | Implemented |
-| Timesheets | Not built |
-| Leads & Contacts (CRM lite) | Contacts only — reshape |
-| Forms & Capture | Forms implemented — wire to leads |
-| Marketing lite | Not built |
-| Clients + GST Invoices | Not built (Accounts stubs only) |
-| ATS | Not built (Recruitment stub only) |
-| AI layer | Not built |
-| Platform must-haves (WhatsApp, Razorpay, DPDP, onboarding, INR billing) | Not built |
-| Legacy modules (Mail, Ecom, Helpdesk, etc.) | Present as stubs — remove from product |
+| Projects + Board | Implemented (project risk blurb) |
+| Timesheets | Implemented (weekly view + bill → invoice) |
+| Leads & Contacts (CRM lite) | Implemented (stages, timeline, AI summarize) |
+| Forms & Capture | Implemented (publish + public `/f/{id}` → leads) |
+| Marketing lite | Implemented (lists + members) |
+| Clients + GST Invoices | Implemented (series, HSN/SAC, credit notes, pay links) |
+| ATS | Implemented (pipeline + hire → team user) |
+| AI layer | Implemented (home brief, follow-ups, summarize, project risk, reminders) |
+| Platform must-haves (WhatsApp, Razorpay, DPDP, onboarding, INR billing) | Implemented in Settings + invoice flows |
+| Legacy modules (Mail, Ecom, Helpdesk, etc.) | Removed from product nav |
 
 ---
 

@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Textarea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
-import { v2, type Board } from '@/lib/api';
+import { v2, type Board, type ProjectRisk } from '@/lib/api';
 import { useApiMutation, useSafeQuery } from '@/lib/query';
 
 export function ProjectBoardPage() {
@@ -13,6 +13,23 @@ export function ProjectBoardPage() {
 		() => v2.board(projectId),
 		{ project_id: projectId, columns: [], cards: [] } as Board,
 	);
+	const [risk, setRisk] = useState<ProjectRisk | null>(null);
+
+	useEffect(() => {
+		if (!projectId) return;
+		let cancelled = false;
+		void (async () => {
+			try {
+				const result = await v2.projectRisk(projectId);
+				if (!cancelled) setRisk(result);
+			} catch {
+				if (!cancelled) setRisk(null);
+			}
+		})();
+		return () => {
+			cancelled = true;
+		};
+	}, [projectId]);
 	const addColumn = useApiMutation(
 		(data: { title: string; position?: number }) => v2.addBoardColumn(projectId, data),
 		['board'],
@@ -48,6 +65,19 @@ export function ProjectBoardPage() {
 					</Link>
 					<h1 className="font-display mt-2 text-3xl font-bold">Scrum board</h1>
 					<p className="mt-1 text-muted">Move cards across columns as delivery progresses.</p>
+					{risk ? (
+						<p className="mt-3 max-w-2xl text-sm text-muted">
+							<span
+								className="status-chip mr-2"
+								data-tone={
+									risk.risk_level === 'high' ? 'bad' : risk.risk_level === 'medium' ? 'warn' : 'ok'
+								}
+							>
+								{risk.risk_level} risk
+							</span>
+							{risk.summary}
+						</p>
+					) : null}
 				</div>
 				<div className="flex flex-wrap gap-2">
 					<Button variant="ghost" onClick={() => { setColumnTitle(''); setColumnOpen(true); }}>

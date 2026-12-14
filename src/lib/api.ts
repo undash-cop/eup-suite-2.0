@@ -153,7 +153,7 @@ export const v2 = {
 	invoicePdfUrl: (id: string) => `${runtime.apiRoot()}/invoices/${id}/pdf`,
 	createInvoice: (data: {
 		client_id: string;
-		number: string;
+		number?: string;
 		issue_date: string;
 		due_date?: string;
 		place_of_supply?: string;
@@ -178,8 +178,29 @@ export const v2 = {
 		apiFetch<Invoice>(`/invoices/${id}/credit-notes`, { method: 'POST', ...jsonBody(data) }),
 	paymentLink: (id: string) => apiFetch<PaymentLink>(`/invoices/${id}/payment-link`, { method: 'POST' }),
 
+	invoiceSeries: () => apiFetch<InvoiceSeries[]>('/invoice-series'),
+	updateInvoiceSeries: (id: string, data: Partial<InvoiceSeries>) =>
+		apiFetch<InvoiceSeries>(`/invoice-series/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	nextInvoiceNumber: () =>
+		apiFetch<{ number: string; series_id: string }>('/invoice-series/next-number'),
+	suggestTimesheetInvoice: (data: TimesheetInvoicePayload) =>
+		apiFetch<TimesheetInvoiceSuggest>('/timesheets/invoice-suggest', {
+			method: 'POST',
+			...jsonBody(data),
+		}),
+	createInvoiceFromTimesheets: (data: TimesheetInvoicePayload) =>
+		apiFetch<Invoice>('/timesheets/invoice', { method: 'POST', ...jsonBody(data) }),
+
+	reminders: () => apiFetch<Reminder[]>('/reminders'),
+	scanReminders: () => apiFetch<ReminderScan>('/reminders/scan', { method: 'POST' }),
+	sendReminder: (id: string) =>
+		apiFetch<Reminder>(`/reminders/${id}/send`, { method: 'POST' }),
+
 	aiFollowUp: (data: { entity: string; entity_id?: string; tone?: string }) =>
 		apiFetch<AiFollowUp>('/ai/follow-up', { method: 'POST', ...jsonBody(data) }),
+	aiSummarize: (data: { entity: string; entity_id: string }) =>
+		apiFetch<AiSummarize>('/ai/summarize', { method: 'POST', ...jsonBody(data) }),
+	projectRisk: (projectId: string) => apiFetch<ProjectRisk>(`/ai/project-risk/${projectId}`),
 
 	jobs: () => apiFetch<Job[]>('/jobs'),
 	createJob: (data: Partial<Job> & { title: string }) =>
@@ -194,6 +215,11 @@ export const v2 = {
 	updateCandidate: (id: string, data: Partial<Candidate>) =>
 		apiFetch<Candidate>(`/candidates/${id}`, { method: 'PATCH', ...jsonBody(data) }),
 	deleteCandidate: (id: string) => apiFetch<void>(`/candidates/${id}`, { method: 'DELETE' }),
+	hireCandidate: (id: string, data?: { role?: string; email?: string; name?: string }) =>
+		apiFetch<HireCandidateResult>(`/candidates/${id}/hire`, {
+			method: 'POST',
+			...jsonBody(data ?? {}),
+		}),
 
 	organization: () => apiFetch<Organization>('/organization'),
 	updateOrganization: (data: Partial<Organization>) =>
@@ -205,6 +231,28 @@ export const v2 = {
 	updateUser: (id: string, data: Partial<OrgUser>) =>
 		apiFetch<OrgUser>(`/users/${id}`, { method: 'PATCH', ...jsonBody(data) }),
 	deleteUser: (id: string) => apiFetch<void>(`/users/${id}`, { method: 'DELETE' }),
+
+	privacyConsent: (data: {
+		subject_type: string;
+		subject_id: string;
+		purpose?: string;
+		granted?: boolean;
+		channel?: string;
+		notes?: string;
+	}) => apiFetch<ConsentRecord>('/privacy/consent', { method: 'POST', ...jsonBody(data) }),
+	privacyConsents: () => apiFetch<ConsentRecord[]>('/privacy/consents'),
+	privacyExport: (data: { subject_type: string; subject_id: string }) =>
+		apiFetch<PrivacyExportResult>('/privacy/export', { method: 'POST', ...jsonBody(data) }),
+	privacyDelete: (data: { subject_type: string; subject_id: string }) =>
+		apiFetch<{ request_id: string; status: string }>('/privacy/delete', {
+			method: 'POST',
+			...jsonBody(data),
+		}),
+
+	billingSubscription: () => apiFetch<Subscription>('/billing/subscription'),
+	updateBillingSubscription: (data: { plan?: string; seats?: number; billing_email?: string }) =>
+		apiFetch<Subscription>('/billing/subscription', { method: 'PATCH', ...jsonBody(data) }),
+	billingCheckout: () => apiFetch<Subscription>('/billing/checkout', { method: 'POST' }),
 };
 
 export type HomeSummary = {
@@ -230,6 +278,8 @@ export type Project = {
 	status: string;
 	short_name?: string | null;
 	description?: string | null;
+	client_id?: string | null;
+	default_hourly_rate?: number | null;
 };
 
 export type BoardColumn = { id: string; title: string; position: number };
@@ -312,7 +362,10 @@ export type PaymentLink = {
 	amount: number;
 	upi_intent?: string | null;
 	whatsapp_nudge?: string | null;
+	razorpay_url?: string | null;
 	razorpay_stub_url?: string | null;
+	payment_link_id?: string | null;
+	provider?: string;
 	message: string;
 };
 export type ActivityEvent = {
@@ -338,6 +391,7 @@ export type Candidate = {
 	email?: string | null;
 	phone?: string | null;
 	notes?: string | null;
+	linked_user_id?: string | null;
 };
 export type Organization = {
 	legal_name: string;
@@ -357,6 +411,104 @@ export type OrgUser = {
 	status: string;
 };
 export type AiBrief = { summary: string; actions: Array<{ title: string; href: string }> };
+
+export type InvoiceSeries = {
+	id: string;
+	document_type: string;
+	prefix: string;
+	next_seq: number;
+	pad_width: number;
+	fy_aware: boolean;
+};
+
+export type TimesheetInvoicePayload = {
+	project_id: string;
+	entry_ids?: string[];
+	work_date_from?: string;
+	work_date_to?: string;
+	hourly_rate?: number;
+	hsn_sac?: string;
+	cgst_rate?: number;
+	sgst_rate?: number;
+	igst_rate?: number;
+	issue_date?: string;
+	due_date?: string;
+	place_of_supply?: string;
+	notes?: string;
+};
+
+export type TimesheetInvoiceSuggest = {
+	project_id: string;
+	client_id?: string | null;
+	client_name?: string | null;
+	hours: number;
+	rate: number;
+	taxable_value: number;
+	lines: Array<{
+		description: string;
+		hsn_sac?: string;
+		quantity: number;
+		rate: number;
+		taxable_value: number;
+	}>;
+	entry_ids: string[];
+};
+
+export type Reminder = {
+	id: string;
+	entity: string;
+	entity_id: string;
+	channel: string;
+	due_at: string;
+	status: string;
+	message?: string | null;
+	sent_at?: string | null;
+	title?: string | null;
+	whatsapp_url?: string | null;
+};
+
+export type ReminderScan = { reminders: Reminder[]; created: number };
+
+export type ConsentRecord = {
+	id: string;
+	subject_type: string;
+	subject_id: string;
+	purpose: string;
+	granted: boolean;
+	channel?: string | null;
+	created_at: string;
+};
+
+export type PrivacyExportResult = {
+	request_id: string;
+	subject_type: string;
+	data: Record<string, unknown>;
+};
+
+export type AiSummarize = { summary: string; highlights: string[] };
+
+export type ProjectRisk = {
+	project_id: string;
+	risk_level: string;
+	summary: string;
+	signals: string[];
+};
+
+export type Subscription = {
+	plan: string;
+	status: string;
+	seats: number;
+	amount_inr: number;
+	gst_rate: number;
+	gst_amount: number;
+	total_inr: number;
+	billing_email?: string | null;
+	current_period_end?: string | null;
+	checkout_url?: string | null;
+	plans?: Array<{ id: string; label: string; amount_inr: number; seats: number }>;
+};
+
+export type HireCandidateResult = { candidate: Candidate; user: OrgUser };
 
 /** Open authenticated HTML (invoice print/PDF view) in a new tab. */
 export async function openAuthenticatedDocument(path: string) {

@@ -1,25 +1,33 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { BrandLogo } from '@/components/brand/BrandLogo';
-import { appNav, product, type NavItem } from '@/config/product';
+import { appNav, product, type NavItemExtra } from '@/config/product';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/cn';
+import { v2, type Organization } from '@/lib/api';
+import { useSafeQuery } from '@/lib/query';
 import { Button } from '@/components/ui/Button';
 
-function groupNav(items: NavItem[]) {
-	return items.reduce<Record<string, NavItem[]>>((acc, item) => {
+function groupNav(items: NavItemExtra[]) {
+	return items.reduce<Record<string, NavItemExtra[]>>((acc, item) => {
 		const key = item.group ?? 'Main';
 		acc[key] = acc[key] ? [...acc[key], item] : [item];
 		return acc;
 	}, {});
 }
 
-function NavGroups({ onNavigate }: { onNavigate?: () => void }) {
-	const groups = groupNav(appNav);
+function NavGroups({
+	items,
+	onNavigate,
+}: {
+	items: NavItemExtra[];
+	onNavigate?: () => void;
+}) {
+	const groups = groupNav(items);
 	return (
 		<nav className="flex-1 space-y-6 overflow-y-auto px-1">
-			{Object.entries(groups).map(([group, items]) => (
+			{Object.entries(groups).map(([group, groupItems]) => (
 				<div key={group}>
 					{group !== 'Main' ? (
 						<p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
@@ -27,7 +35,7 @@ function NavGroups({ onNavigate }: { onNavigate?: () => void }) {
 						</p>
 					) : null}
 					<ul className="space-y-0.5">
-						{items.map((item) => (
+						{groupItems.map((item) => (
 							<li key={item.to}>
 								<NavLink
 									to={item.to}
@@ -36,6 +44,7 @@ function NavGroups({ onNavigate }: { onNavigate?: () => void }) {
 									className={({ isActive }) =>
 										cn(
 											'block rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium transition-colors',
+											item.secondary && !isActive ? 'text-muted' : null,
 											isActive ? 'bg-ink text-paper' : 'text-ink-soft hover:bg-mist',
 										)
 									}
@@ -55,6 +64,16 @@ export function AppShell() {
 	const auth = useAuth();
 	const location = useLocation();
 	const [menuOpen, setMenuOpen] = useState(false);
+	const org = useSafeQuery(
+		['organization'],
+		v2.organization,
+		{ legal_name: '', gstin: null } as Organization,
+	);
+	const hasGstin = Boolean(org.data?.gstin?.trim());
+	const navItems = useMemo(
+		() => appNav.filter((item) => !(item.hideWhenGstin && hasGstin)),
+		[hasGstin],
+	);
 
 	return (
 		<div className="min-h-screen app-surface">
@@ -65,7 +84,7 @@ export function AppShell() {
 						<p className="mt-1.5 px-1 text-xs text-muted">{product.tagline}</p>
 					</div>
 					<div className="mt-6 flex min-h-0 flex-1 flex-col">
-						<NavGroups />
+						<NavGroups items={navItems} />
 					</div>
 					<div className="mt-4 space-y-3 border-t border-line px-2 pt-4">
 						<div>
@@ -134,7 +153,7 @@ export function AppShell() {
 									Close
 								</button>
 							</div>
-							<NavGroups onNavigate={() => setMenuOpen(false)} />
+							<NavGroups items={navItems} onNavigate={() => setMenuOpen(false)} />
 						</motion.aside>
 					</>
 				) : null}
