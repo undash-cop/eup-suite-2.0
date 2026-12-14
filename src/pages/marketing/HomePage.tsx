@@ -4,135 +4,266 @@ import { ProductHeroVisual } from '@/components/marketing/ProductHeroVisual';
 import { Button } from '@/components/ui/Button';
 import { marketingFeatures, product } from '@/config/product';
 
-const petal = ['bg-petal-blue', 'bg-petal-green', 'bg-amber', 'bg-coral', 'bg-teal', 'bg-petal-blue'];
+const fadeUp = {
+	initial: { opacity: 0, y: 20 },
+	animate: { opacity: 1, y: 0 },
+};
+
+const proofs = [
+	{ value: 'GST-ready', label: 'INR invoices with HSN/SAC' },
+	{ value: '2–3 seats', label: 'Built for micro Pvt Ltd teams' },
+	{ value: 'AI brief', label: 'OpenRouter free models included' },
+];
 
 export function HomePage() {
 	return (
 		<>
-			<section className="relative min-h-[100svh] overflow-hidden atmosphere-dark text-paper">
-				{/* Full-bleed product visual — desktop only (mobile stays brand-first, no overlap) */}
-				<div className="absolute inset-0 bg-ink atmosphere-dark">
-					<motion.div
-						initial={{ opacity: 0, x: 40 }}
-						animate={{ opacity: 1, x: 0 }}
-						transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-						className="absolute inset-0 left-[36%] hidden md:block"
-					>
-						<ProductHeroVisual />
-					</motion.div>
-					<div className="absolute inset-0 hidden bg-gradient-to-r from-ink from-35% via-ink/90 via-48% to-transparent md:block" />
-					<div className="grain absolute inset-0" />
-				</div>
-
-				<div className="relative mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-center px-4 pb-16 pt-24 md:px-6 md:pb-24 md:pt-28">
-					<div className="max-w-xl">
+			{/* Webflow SaaS hero: brand → line → CTA → full-bleed product plane */}
+			<section className="atmosphere-soft overflow-hidden">
+				<div className="mx-auto max-w-6xl px-4 pt-16 md:px-6 md:pt-24">
+					<div className="mx-auto max-w-3xl text-center">
 						<motion.div
-							initial={{ opacity: 0, y: 20 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ duration: 0.5 }}
-							className="flex items-center gap-4"
+							{...fadeUp}
+							transition={{ duration: 0.4 }}
+							className="mb-6 flex items-center justify-center gap-3"
 						>
 							<img
 								src={product.logo.mark}
 								alt=""
 								aria-hidden
-								className="h-16 w-16 object-contain drop-shadow-lg sm:h-[4.5rem] sm:w-[4.5rem]"
+								className="h-11 w-11 object-contain sm:h-12 sm:w-12"
 							/>
-							<div>
-								<p className="text-[11px] font-bold uppercase tracking-[0.18em] text-teal">
-									by {product.builderName}
-								</p>
-								<h1 className="font-display mt-1 text-4xl font-extrabold leading-[0.95] tracking-tight sm:text-5xl md:text-6xl">
-									{product.name}
-								</h1>
-							</div>
+							<span className="rounded-full border border-line bg-paper/90 px-3.5 py-1.5 text-sm font-semibold text-ink-soft">
+								{product.tagline}
+							</span>
 						</motion.div>
 
-						<motion.p
-							initial={{ opacity: 0, y: 16 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ delay: 0.1, duration: 0.45 }}
-							className="font-display mt-7 text-2xl font-semibold tracking-tight text-paper sm:text-3xl"
+						<motion.h1
+							{...fadeUp}
+							transition={{ delay: 0.05, duration: 0.55 }}
+							className="display-xl text-ink"
 						>
-							{product.tagline}
-						</motion.p>
+							{product.name}
+						</motion.h1>
 
 						<motion.p
-							initial={{ opacity: 0, y: 16 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ delay: 0.18, duration: 0.45 }}
-							className="mt-4 max-w-md text-[0.95rem] leading-relaxed text-paper/72"
+							{...fadeUp}
+							transition={{ delay: 0.12, duration: 0.45 }}
+							className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg"
 						>
 							{product.hero}
 						</motion.p>
 
 						<motion.div
-							initial={{ opacity: 0, y: 16 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ delay: 0.26, duration: 0.45 }}
-							className="mt-9 flex flex-wrap gap-3"
+							{...fadeUp}
+							transition={{ delay: 0.2, duration: 0.45 }}
+							className="mt-9 flex flex-wrap items-center justify-center gap-3"
 						>
 							<Link to="/app">
 								<Button variant="primary" size="lg">
-									Start workspace
+									Get started
 								</Button>
 							</Link>
 							<Link to="/features">
-								<Button
-									variant="ghost"
-									size="lg"
-									className="border-paper/30 bg-paper/5 text-paper hover:border-paper/50 hover:bg-paper/12"
-								>
-									See modules
+								<Button variant="ghost" size="lg">
+									See product
 								</Button>
 							</Link>
 						</motion.div>
 					</div>
-				</div>
 
-				{/* Bottom petal rail motion */}
-				<motion.div
-					initial={{ scaleX: 0 }}
-					animate={{ scaleX: 1 }}
-					transition={{ delay: 0.35, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-					className="petal-rail absolute inset-x-0 bottom-0 h-1 origin-left"
-				/>
+					<motion.div
+						initial={{ opacity: 0, y: 36, scale: 0.985 }}
+						animate={{ opacity: 1, y: 0, scale: 1 }}
+						transition={{ delay: 0.28, duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+						className="product-frame relative mx-auto mt-14 max-w-5xl md:mt-20"
+					>
+						<div className="aspect-[16/10] w-full">
+							<ProductHeroVisual />
+						</div>
+					</motion.div>
+				</div>
 			</section>
 
-			<section className="mx-auto max-w-6xl px-4 py-20 md:px-6 md:py-24">
-				<div className="max-w-2xl">
-					<p className="eyebrow">Locked 2027 scope</p>
-					<h2 className="font-display mt-3 text-3xl font-bold tracking-tight md:text-4xl">
-						Only what a 2–3 person Pvt Ltd runs daily
-					</h2>
-					<p className="mt-3 text-muted">
-						Work, grow, collect GST, hire — AI drafts the busywork. Nothing else in the nav.
-					</p>
-				</div>
-
-				<div className="mt-14 grid gap-0 sm:grid-cols-2 lg:grid-cols-3">
-					{marketingFeatures.map((feature, index) => (
-						<motion.article
-							key={feature.key}
-							initial={{ opacity: 0, y: 16 }}
-							whileInView={{ opacity: 1, y: 0 }}
-							viewport={{ once: true, margin: '-50px' }}
-							transition={{ delay: index * 0.05, duration: 0.4 }}
-							className="group relative border-t border-line px-0 py-8 sm:px-5 sm:py-9"
+			{/* Proof strip — Webflow social-proof rhythm */}
+			<section className="border-y border-line bg-paper">
+				<div className="mx-auto grid max-w-6xl gap-0 px-4 md:grid-cols-3 md:px-6">
+					{proofs.map((item, i) => (
+						<div
+							key={item.value}
+							className={`flex flex-col gap-1 py-8 md:px-8 md:py-10 ${
+								i < proofs.length - 1 ? 'border-b border-line md:border-b-0 md:border-r' : ''
+							}`}
 						>
-							<span
-								className={`absolute left-0 top-8 h-8 w-1 rounded-full sm:left-0 ${petal[index % petal.length]}`}
-								aria-hidden
-							/>
-							<p className="pl-4 text-[11px] font-bold uppercase tracking-[0.14em] text-muted sm:pl-5">
-								{String(index + 1).padStart(2, '0')}
-							</p>
-							<h3 className="font-display mt-2 pl-4 text-xl font-bold tracking-tight sm:pl-5">
-								{feature.title}
-							</h3>
-							<p className="mt-2 pl-4 text-sm leading-relaxed text-muted sm:pl-5">{feature.body}</p>
-						</motion.article>
+							<p className="font-display text-xl font-bold tracking-tight md:text-2xl">{item.value}</p>
+							<p className="text-sm text-muted">{item.label}</p>
+						</div>
 					))}
+				</div>
+			</section>
+
+			{/* Three pillars */}
+			<section className="bg-paper section-pad">
+				<div className="mx-auto max-w-6xl px-4 md:px-6">
+					<div className="max-w-2xl">
+						<p className="eyebrow">Modules</p>
+						<h2 className="display-lg mt-3 text-ink">One OS for work, growth, and cash</h2>
+						<p className="mt-4 text-base text-muted md:text-lg">
+							The same loop founders already run — without five tabs and a shared spreadsheet.
+						</p>
+					</div>
+					<div className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
+						{marketingFeatures.slice(0, 3).map((feature, i) => (
+							<motion.div
+								key={feature.key}
+								initial={{ opacity: 0, y: 14 }}
+								whileInView={{ opacity: 1, y: 0 }}
+								viewport={{ once: true }}
+								transition={{ delay: i * 0.06 }}
+							>
+								<p className="font-display text-4xl font-extrabold tracking-tight text-teal/40">
+									{String(i + 1).padStart(2, '0')}
+								</p>
+								<h3 className="font-display mt-3 text-2xl font-bold tracking-tight">{feature.title}</h3>
+								<p className="mt-3 text-sm leading-relaxed text-muted md:text-base">{feature.body}</p>
+							</motion.div>
+						))}
+					</div>
+				</div>
+			</section>
+
+			{/* Alternating narrative — Webflow section pattern */}
+			<section className="border-t border-line bg-canvas section-pad">
+				<div className="mx-auto max-w-6xl space-y-24 px-4 md:space-y-32 md:px-6">
+					{marketingFeatures.slice(3).map((feature, i) => (
+						<motion.div
+							key={feature.key}
+							initial={{ opacity: 0, y: 24 }}
+							whileInView={{ opacity: 1, y: 0 }}
+							viewport={{ once: true, margin: '-80px' }}
+							transition={{ duration: 0.5 }}
+							className={`grid items-center gap-10 md:grid-cols-2 md:gap-16 ${
+								i % 2 === 1 ? 'md:[&>*:first-child]:order-2' : ''
+							}`}
+						>
+							<div>
+								<p className="eyebrow text-teal-deep">0{i + 4}</p>
+								<h2 className="font-display mt-3 text-3xl font-bold tracking-tight md:text-4xl">
+									{feature.title}
+								</h2>
+								<p className="mt-4 text-base leading-relaxed text-muted md:text-lg">{feature.body}</p>
+								<Link
+									to="/features"
+									className="mt-7 inline-flex items-center gap-1 text-sm font-semibold text-teal-deep transition hover:gap-2"
+								>
+									Explore modules
+									<span aria-hidden>→</span>
+								</Link>
+							</div>
+							<div className="relative overflow-hidden rounded-[1.25rem] border border-line bg-paper p-6 shadow-[var(--shadow-panel)] md:p-8">
+								<div
+									className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full"
+									style={{
+										background:
+											i === 0
+												? 'radial-gradient(circle, rgba(20,110,245,0.16), transparent 70%)'
+												: i === 1
+													? 'radial-gradient(circle, rgba(232,135,58,0.16), transparent 70%)'
+													: 'radial-gradient(circle, rgba(20,110,245,0.12), transparent 70%)',
+									}}
+								/>
+								{i === 0 ? (
+									<div className="relative space-y-3">
+										<div className="flex gap-2">
+											{['Applied', 'Screen', 'Offer'].map((stage) => (
+												<div
+													key={stage}
+													className="flex-1 rounded-xl border border-line bg-canvas p-3"
+												>
+													<p className="text-[10px] font-bold uppercase tracking-wide text-muted">
+														{stage}
+													</p>
+													<div className="mt-3 space-y-2">
+														<div className="h-8 rounded-lg bg-paper border border-line" />
+														<div className="h-8 rounded-lg bg-paper border border-line" />
+													</div>
+												</div>
+											))}
+										</div>
+									</div>
+								) : i === 1 ? (
+									<div className="relative rounded-xl border border-line bg-ink p-5 text-paper">
+										<p className="text-[11px] font-bold uppercase tracking-[0.12em] text-teal">
+											AI brief
+										</p>
+										<p className="font-display mt-3 text-lg font-bold leading-snug">
+											3 unpaid invoices · 2 tasks due · 1 interview today
+										</p>
+										<div className="mt-5 flex flex-wrap gap-2">
+											<span className="rounded-full bg-paper/10 px-3 py-1.5 text-xs font-semibold">
+												Follow up GST
+											</span>
+											<span className="rounded-full bg-paper/10 px-3 py-1.5 text-xs font-semibold">
+												Clear board
+											</span>
+										</div>
+									</div>
+								) : (
+									<div className="relative space-y-3">
+										<div className="rounded-xl border border-line bg-canvas p-4">
+											<p className="text-[11px] font-bold uppercase tracking-wide text-muted">
+												Company profile
+											</p>
+											<div className="mt-3 grid grid-cols-2 gap-3">
+												<div>
+													<p className="text-[10px] text-muted">GSTIN</p>
+													<p className="mt-1 font-semibold tabular-nums">27AABCU9603R1ZM</p>
+												</div>
+												<div>
+													<p className="text-[10px] text-muted">Currency</p>
+													<p className="mt-1 font-semibold">INR · Asia/Kolkata</p>
+												</div>
+											</div>
+										</div>
+										<div className="flex gap-2">
+											<div className="h-10 flex-1 rounded-xl bg-teal/10" />
+											<div className="h-10 w-24 rounded-xl bg-amber/20" />
+										</div>
+									</div>
+								)}
+							</div>
+						</motion.div>
+					))}
+				</div>
+			</section>
+
+			{/* CTA band */}
+			<section className="atmosphere-dark text-paper">
+				<div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-4 py-16 md:flex-row md:items-center md:justify-between md:px-6 md:py-24">
+					<div className="max-w-xl">
+						<h2 className="font-display text-3xl font-bold tracking-tight md:text-5xl md:leading-[1.05]">
+							Run the company from one workspace
+						</h2>
+						<p className="mt-4 text-base text-paper/65 md:text-lg">
+							GSTIN onboarding to first invoice in minutes — built for 2–3 person Indian Pvt Ltd teams.
+						</p>
+					</div>
+					<div className="flex flex-wrap gap-3">
+						<Link to="/app">
+							<Button variant="primary" size="lg">
+								Get started
+							</Button>
+						</Link>
+						<Link to="/pricing">
+							<Button
+								variant="ghost"
+								size="lg"
+								className="border-paper/20 bg-transparent text-paper hover:bg-paper/10"
+							>
+								View pricing
+							</Button>
+						</Link>
+					</div>
 				</div>
 			</section>
 		</>

@@ -50,7 +50,7 @@ export function ModulePage({
 
 			{showEmpty ? (
 				<div className="data-panel px-6 py-16 text-center">
-					<div className="petal-rail mx-auto mb-5 h-1 w-16 rounded-full" />
+					<div className="mx-auto mb-5 h-1 w-16 rounded-full bg-brand" />
 					<p className="font-display text-xl font-bold">{emptyTitle}</p>
 					<p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">{emptyBody}</p>
 					{actionLabel ? (

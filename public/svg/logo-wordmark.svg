@@ -16,5 +16,5 @@
   <path d="M62 94C45 73 27 54 34 32C50 27 67 46 77 69C80 77 75 88 62 94Z" fill="url(#petalBlue)"/>
   <path d="M77 69C83 38 95 14 117 18C122 42 109 69 93 90C86 98 80 90 77 69Z" fill="url(#petalGreen)"/>
   <path d="M62 94C38 96 19 89 18 75C34 70 53 77 70 86C77 90 72 94 62 94Z" fill="url(#petalOrange)"/>
-  <text x="144" y="78" fill="#0B1F24" font-family="Bricolage Grotesque, Syne, Arial, sans-serif" font-size="42" font-weight="800" letter-spacing="0.02em">EUP Suite 3.0</text>
+  <text x="144" y="78" fill="#0B0F14" font-family="Bricolage Grotesque, Figtree, Arial, sans-serif" font-size="42" font-weight="800" letter-spacing="0.02em">EUP Suite 3.0</text>
 </svg>
