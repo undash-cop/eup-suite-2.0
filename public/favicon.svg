@@ -1,4 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#0B1F24"/>
-  <path d="M16 40V24h8.5c5.2 0 8.5 2.8 8.5 7.2S29.7 38.4 24.5 38.4H22V40H16zm6-6.4h2.2c2.4 0 3.8-1.2 3.8-3.2s-1.4-3.2-3.8-3.2H22v6.4zM36 40V24h12v5.2H42V40h-6z" fill="#1EC8B2"/>
+  <rect width="64" height="64" rx="14" fill="#0B1F24"/>
+  <defs>
+    <linearGradient id="b" x1="14" y1="10" x2="34" y2="46" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4DA3FF"/><stop offset="1" stop-color="#1B57D6"/>
+    </linearGradient>
+    <linearGradient id="g" x1="30" y1="8" x2="48" y2="46" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8BE34A"/><stop offset="1" stop-color="#2F9B3A"/>
+    </linearGradient>
+    <linearGradient id="o" x1="10" y1="36" x2="40" y2="52" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF9A3C"/><stop offset="1" stop-color="#E0452B"/>
+    </linearGradient>
+  </defs>
+  <path d="M30 48C20 36 10 26 14 14C24 12 34 22 38 34C40 38 36 44 30 48Z" fill="url(#b)"/>
+  <path d="M38 34C42 18 48 8 58 10C60 22 52 36 44 46C40 50 36 44 38 34Z" fill="url(#g)"/>
+  <path d="M30 48C16 49 8 45 7 36C16 34 26 38 36 44C40 46 36 48 30 48Z" fill="url(#o)"/>
 </svg>

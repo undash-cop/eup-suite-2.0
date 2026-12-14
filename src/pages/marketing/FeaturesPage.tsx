@@ -12,7 +12,7 @@ export function FeaturesPage() {
 				animate={{ opacity: 1, y: 0 }}
 				className="font-display mt-3 text-4xl font-extrabold tracking-tight md:text-5xl"
 			>
-				{product.name} modules
+				{product.shortName} modules
 			</motion.h1>
 			<p className="mt-4 max-w-2xl text-muted">
 				Work, Grow, Money, People — plus GSTIN profile, payments, WhatsApp-ready flows, and AI. No

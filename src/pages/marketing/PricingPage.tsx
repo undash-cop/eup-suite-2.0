@@ -28,7 +28,7 @@ const tiers = [
 ];
 
 export function PricingPage() {
-	const mailto = `mailto:${product.salesEmail}?subject=${encodeURIComponent('EUP Suite inquiry')}`;
+	const mailto = `mailto:${product.salesEmail}?subject=${encodeURIComponent('EUP Suite 3.0 inquiry')}`;
 
 	return (
 		<section className="mx-auto max-w-6xl px-4 py-14 md:px-6 md:py-20">

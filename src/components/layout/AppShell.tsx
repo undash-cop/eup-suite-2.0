@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 import { appNav, product, type NavItem } from '@/config/product';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/cn';
@@ -59,9 +60,9 @@ export function AppShell() {
 		<div className="min-h-screen app-surface">
 			<div className="mx-auto flex min-h-screen max-w-[1440px]">
 				<aside className="sticky top-0 hidden h-screen w-[15.5rem] shrink-0 flex-col border-r border-line bg-paper px-3 py-5 md:flex">
-					<div className="px-2 pb-1">
-						<p className="font-display text-lg font-extrabold tracking-tight">{product.name}</p>
-						<p className="mt-0.5 text-xs text-muted">Company OS</p>
+					<div className="px-1 pb-1">
+						<BrandLogo variant="light" to="/app" imgClassName="h-9" />
+						<p className="mt-1.5 px-1 text-xs text-muted">{product.tagline}</p>
 					</div>
 					<div className="mt-6 flex min-h-0 flex-1 flex-col">
 						<NavGroups />
@@ -79,7 +80,7 @@ export function AppShell() {
 
 				<main className="flex min-w-0 flex-1 flex-col">
 					<div className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-paper/90 px-4 py-3 backdrop-blur md:hidden">
-						<div className="flex items-center gap-3">
+						<div className="flex min-w-0 items-center gap-3">
 							<button
 								type="button"
 								className="rounded-[var(--radius-control)] border border-line px-2.5 py-1.5 text-xs font-semibold"
@@ -88,7 +89,7 @@ export function AppShell() {
 							>
 								Menu
 							</button>
-							<p className="font-display text-base font-bold">{product.name}</p>
+							<BrandLogo variant="light" to="/app" imgClassName="h-8" />
 						</div>
 						<Button variant="ghost" size="sm" onClick={() => auth.logout()}>
 							Sign out
@@ -127,8 +128,8 @@ export function AppShell() {
 							transition={{ type: 'spring', stiffness: 380, damping: 36 }}
 							className="fixed inset-y-0 left-0 z-50 flex w-[17rem] flex-col border-r border-line bg-paper px-3 py-5 md:hidden"
 						>
-							<div className="mb-4 flex items-center justify-between px-2">
-								<p className="font-display text-lg font-extrabold">{product.name}</p>
+							<div className="mb-4 flex items-center justify-between gap-2 px-1">
+								<BrandLogo variant="light" to={null} imgClassName="h-9" />
 								<button type="button" className="text-sm text-muted" onClick={() => setMenuOpen(false)}>
 									Close
 								</button>
