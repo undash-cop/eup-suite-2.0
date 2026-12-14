@@ -1,7 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ApiError, v2, type AiBrief } from '@/lib/api';
+import { ApiError, v2, type AiBrief, type Reminder } from '@/lib/api';
 
 const fallback = {
 	open_tasks: 0,
@@ -22,6 +22,8 @@ const fallbackBrief: AiBrief = {
 };
 
 export function HomeDashboard() {
+	const qc = useQueryClient();
+
 	const query = useQuery({
 		queryKey: ['home'],
 		queryFn: async () => {
@@ -46,9 +48,30 @@ export function HomeDashboard() {
 		},
 	});
 
+	const reminders = useQuery({
+		queryKey: ['reminders'],
+		queryFn: async () => {
+			try {
+				const scan = await v2.scanReminders();
+				return scan.reminders ?? [];
+			} catch (err) {
+				if (err instanceof ApiError) return [] as Reminder[];
+				throw err;
+			}
+		},
+	});
+
+	const markSent = useMutation({
+		mutationFn: (id: string) => v2.sendReminder(id),
+		onSuccess: () => {
+			void qc.invalidateQueries({ queryKey: ['reminders'] });
+		},
+	});
+
 	const data = query.data ?? fallback;
 	const actions = brief.data?.actions?.length ? brief.data.actions : fallbackBrief.actions;
 	const blurb = brief.data?.summary || data.ai_blurb;
+	const pending = reminders.data ?? [];
 
 	const tiles = [
 		{ label: 'Open tasks', value: data.open_tasks, to: '/app/tasks' },
@@ -85,6 +108,61 @@ export function HomeDashboard() {
 					</motion.div>
 				))}
 			</div>
+
+			{pending.length ? (
+				<section className="data-panel overflow-hidden">
+					<div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+						<div>
+							<p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+								Reminders
+							</p>
+							<p className="text-sm text-ink-soft">
+								{pending.length} pending · overdue invoices, tasks, interviews
+							</p>
+						</div>
+					</div>
+					<ul className="divide-y divide-line">
+						{pending.map((r) => (
+							<li
+								key={r.id}
+								className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+							>
+								<div className="min-w-0">
+									<div className="flex flex-wrap items-center gap-2">
+										<span className="status-chip" data-tone="warn">
+											{r.title ?? r.entity}
+										</span>
+										<span className="text-xs text-muted">
+											{new Date(r.due_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+										</span>
+									</div>
+									<p className="mt-1 truncate text-sm text-ink">{r.message}</p>
+								</div>
+								<div className="flex shrink-0 flex-wrap gap-2">
+									{r.whatsapp_url ? (
+										<a
+											href={r.whatsapp_url}
+											target="_blank"
+											rel="noreferrer"
+											className="rounded-[var(--radius-control)] border border-line px-3 py-1.5 text-xs font-semibold text-teal-deep transition hover:bg-mist"
+										>
+											Open WhatsApp
+										</a>
+									) : null}
+									<button
+										type="button"
+										className="rounded-[var(--radius-control)] border border-line px-3 py-1.5 text-xs font-semibold transition hover:bg-mist disabled:opacity-50"
+										disabled={markSent.isPending}
+										onClick={() => void markSent.mutateAsync(r.id)}
+									>
+										Mark sent
+									</button>
+								</div>
+							</li>
+						))}
+					</ul>
+				</section>
+			) : null}
 
 			<motion.section
 				initial={{ opacity: 0, y: 10 }}

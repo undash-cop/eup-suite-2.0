@@ -23,8 +23,15 @@ export type NavItem = {
 	group?: string;
 };
 
+export type NavItemExtra = NavItem & {
+	/** Hide from primary nav once org has GSTIN */
+	hideWhenGstin?: boolean;
+	/** Render with quieter styling (secondary) */
+	secondary?: boolean;
+};
+
 /** Locked 2027 navigation — see PRODUCT_SCOPE.md */
-export const appNav: NavItem[] = [
+export const appNav: NavItemExtra[] = [
 	{ label: 'Home', to: '/app' },
 	{ label: 'Tasks', to: '/app/tasks', group: 'Work' },
 	{ label: 'Projects', to: '/app/projects', group: 'Work' },
@@ -35,7 +42,7 @@ export const appNav: NavItem[] = [
 	{ label: 'Clients', to: '/app/clients', group: 'Money' },
 	{ label: 'GST Invoices', to: '/app/invoices', group: 'Money' },
 	{ label: 'ATS', to: '/app/ats', group: 'People' },
-	{ label: 'Onboarding', to: '/app/onboarding' },
+	{ label: 'Onboarding', to: '/app/onboarding', hideWhenGstin: true, secondary: true },
 	{ label: 'Settings', to: '/app/settings' },
 ];
 

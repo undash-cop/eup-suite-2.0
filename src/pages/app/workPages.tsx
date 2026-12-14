@@ -1,10 +1,19 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
 import { ModulePage } from '@/components/ui/ModulePage';
-import { downloadAuthenticatedCsv, v2, type Project, type Task, type TimesheetEntry } from '@/lib/api';
+import {
+	downloadAuthenticatedCsv,
+	v2,
+	type Client,
+	type Project,
+	type ProjectRisk,
+	type Task,
+	type TimesheetEntry,
+	type TimesheetInvoiceSuggest,
+} from '@/lib/api';
 import { useApiMutation, useSafeQuery } from '@/lib/query';
 
 function RowActions({ onEdit, onDelete }: { onEdit?: () => void; onDelete?: () => void }) {
@@ -75,36 +84,46 @@ export function TasksPage() {
 				description="Create, track, and close founder to-dos."
 				actionLabel="New task"
 				onAction={startCreate}
+				isEmpty={!data.length}
+				emptyTitle="No tasks yet"
+				emptyBody="Add your first task to keep delivery moving."
 			>
-				{data.length ? (
-					<div className="data-panel">
-						<table className="data-table">
-							<thead>
-								<tr>
-									<th className="px-4 py-3">Title</th>
-									<th className="px-4 py-3">Status</th>
-									<th className="px-4 py-3">Due</th>
-									<th className="px-4 py-3" />
+				<div className="data-panel">
+					<table className="data-table">
+						<thead>
+							<tr>
+								<th className="px-4 py-3">Title</th>
+								<th className="px-4 py-3">Status</th>
+								<th className="px-4 py-3">Due</th>
+								<th className="px-4 py-3" />
+							</tr>
+						</thead>
+						<tbody>
+							{data.map((task) => (
+								<tr key={task.id} className="border-t border-line">
+									<td className="px-4 py-3 font-medium">{task.title}</td>
+									<td className="px-4 py-3">
+										<span
+											className="status-chip"
+											data-tone={task.status === 'done' ? 'ok' : task.status === 'open' ? 'warn' : 'neutral'}
+										>
+											{task.status}
+										</span>
+									</td>
+									<td className="px-4 py-3">
+										{task.due_at ? new Date(task.due_at).toLocaleString() : '—'}
+									</td>
+									<td className="px-4 py-3">
+										<RowActions
+											onEdit={() => startEdit(task)}
+											onDelete={() => void remove.mutateAsync(task.id)}
+										/>
+									</td>
 								</tr>
-							</thead>
-							<tbody>
-								{data.map((task) => (
-									<tr key={task.id} className="border-t border-line">
-										<td className="px-4 py-3 font-medium">{task.title}</td>
-										<td className="px-4 py-3">{task.status}</td>
-										<td className="px-4 py-3">{task.due_at ? new Date(task.due_at).toLocaleString() : '—'}</td>
-										<td className="px-4 py-3">
-											<RowActions
-												onEdit={() => startEdit(task)}
-												onDelete={() => void remove.mutateAsync(task.id)}
-											/>
-										</td>
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
-				) : null}
+							))}
+						</tbody>
+					</table>
+				</div>
 			</ModulePage>
 			{open ? (
 				<Modal
@@ -135,8 +154,39 @@ export function TasksPage() {
 	);
 }
 
+function ProjectRiskBlurb({ projectId }: { projectId: string }) {
+	const [risk, setRisk] = useState<ProjectRisk | null>(null);
+
+	useEffect(() => {
+		let cancelled = false;
+		void (async () => {
+			try {
+				const result = await v2.projectRisk(projectId);
+				if (!cancelled) setRisk(result);
+			} catch {
+				if (!cancelled) setRisk(null);
+			}
+		})();
+		return () => {
+			cancelled = true;
+		};
+	}, [projectId]);
+
+	if (!risk) return null;
+	const tone = risk.risk_level === 'high' ? 'bad' : risk.risk_level === 'medium' ? 'warn' : 'ok';
+	return (
+		<div className="mt-3 rounded-xl bg-mist/70 px-3 py-2 text-xs text-muted">
+			<span className="status-chip mr-2" data-tone={tone}>
+				{risk.risk_level} risk
+			</span>
+			{risk.summary}
+		</div>
+	);
+}
+
 export function ProjectsPage() {
 	const { data = [] } = useSafeQuery(['projects'], v2.projects, [] as Project[]);
+	const clients = useSafeQuery(['clients'], v2.clients, [] as Client[]);
 	const create = useApiMutation(v2.createProject, ['projects', 'home']);
 	const update = useApiMutation(
 		({ id, ...body }: { id: string } & Partial<Project>) => v2.updateProject(id, body),
@@ -149,6 +199,8 @@ export function ProjectsPage() {
 	const [shortName, setShortName] = useState('');
 	const [description, setDescription] = useState('');
 	const [status, setStatus] = useState('active');
+	const [clientId, setClientId] = useState('');
+	const [hourlyRate, setHourlyRate] = useState('');
 
 	const startCreate = () => {
 		setEditing(null);
@@ -156,6 +208,8 @@ export function ProjectsPage() {
 		setShortName('');
 		setDescription('');
 		setStatus('active');
+		setClientId('');
+		setHourlyRate('');
 		setOpen(true);
 	};
 	const startEdit = (project: Project) => {
@@ -164,19 +218,26 @@ export function ProjectsPage() {
 		setShortName(project.short_name ?? '');
 		setDescription(project.description ?? '');
 		setStatus(project.status);
+		setClientId(project.client_id ?? '');
+		setHourlyRate(project.default_hourly_rate != null ? String(project.default_hourly_rate) : '');
 		setOpen(true);
 	};
 	const save = async () => {
-		const payload = {
+		const payload: Partial<Project> & { name: string } = {
 			name,
 			short_name: shortName || undefined,
 			description: description || undefined,
 			status,
+			client_id: clientId || null,
+			default_hourly_rate: hourlyRate ? Number(hourlyRate) : null,
 		};
 		if (editing) await update.mutateAsync({ id: editing.id, ...payload });
 		else await create.mutateAsync(payload);
 		setOpen(false);
 	};
+
+	const clientName = (id?: string | null) =>
+		id ? (clients.data ?? []).find((c) => c.id === id)?.name ?? 'Client' : null;
 
 	return (
 		<>
@@ -186,33 +247,47 @@ export function ProjectsPage() {
 				description="Client and internal delivery containers — open a board to run work."
 				actionLabel="New project"
 				onAction={startCreate}
+				isEmpty={!data.length}
+				emptyTitle="No projects yet"
+				emptyBody="Create a project to track delivery and billable hours."
 			>
-				{data.length ? (
-					<div className="grid gap-3 md:grid-cols-2">
-						{data.map((project) => (
-							<div key={project.id} className="data-panel p-5">
+				<div className="grid gap-3 md:grid-cols-2">
+					{data.map((project) => (
+						<div key={project.id} className="data-panel p-5">
+							<div className="flex flex-wrap items-center gap-2">
 								<p className="font-display text-xl font-bold">{project.name}</p>
-								<p className="mt-1 text-sm text-muted">
-									{project.short_name ?? 'No code'} · {project.status}
-								</p>
-								{project.description ? (
-									<p className="mt-2 text-sm text-muted">{project.description}</p>
-								) : null}
-								<div className="mt-4 flex flex-wrap gap-2">
-									<Link to={`/app/projects/${project.id}/board`}>
-										<Button variant="dark">Open board</Button>
-									</Link>
-									<Button variant="ghost" onClick={() => startEdit(project)}>
-										Edit
-									</Button>
-									<Button variant="ghost" onClick={() => void remove.mutateAsync(project.id)}>
-										Delete
-									</Button>
-								</div>
+								<span
+									className="status-chip"
+									data-tone={project.status === 'active' ? 'ok' : 'neutral'}
+								>
+									{project.status}
+								</span>
 							</div>
-						))}
-					</div>
-				) : null}
+							<p className="mt-1 text-sm text-muted">
+								{project.short_name ?? 'No code'}
+								{clientName(project.client_id) ? ` · ${clientName(project.client_id)}` : ''}
+								{project.default_hourly_rate != null
+									? ` · ₹${Number(project.default_hourly_rate).toLocaleString('en-IN')}/h`
+									: ''}
+							</p>
+							{project.description ? (
+								<p className="mt-2 text-sm text-muted">{project.description}</p>
+							) : null}
+							<ProjectRiskBlurb projectId={project.id} />
+							<div className="mt-4 flex flex-wrap gap-2">
+								<Link to={`/app/projects/${project.id}/board`}>
+									<Button variant="dark">Open board</Button>
+								</Link>
+								<Button variant="ghost" onClick={() => startEdit(project)}>
+									Edit
+								</Button>
+								<Button variant="ghost" onClick={() => void remove.mutateAsync(project.id)}>
+									Delete
+								</Button>
+							</div>
+						</div>
+					))}
+				</div>
 			</ModulePage>
 			{open ? (
 				<Modal
@@ -226,6 +301,28 @@ export function ProjectsPage() {
 					</Field>
 					<Field label="Short code">
 						<Input value={shortName} onChange={(e) => setShortName(e.target.value)} placeholder="ACME" />
+					</Field>
+					{(clients.data?.length ?? 0) > 0 ? (
+						<Field label="Client">
+							<Select value={clientId} onChange={(e) => setClientId(e.target.value)}>
+								<option value="">No client</option>
+								{(clients.data ?? []).map((c) => (
+									<option key={c.id} value={c.id}>
+										{c.name}
+									</option>
+								))}
+							</Select>
+						</Field>
+					) : null}
+					<Field label="Default hourly rate (₹)">
+						<Input
+							type="number"
+							min="0"
+							step="1"
+							value={hourlyRate}
+							onChange={(e) => setHourlyRate(e.target.value)}
+							placeholder="1500"
+						/>
 					</Field>
 					<Field label="Status">
 						<Select value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -261,12 +358,20 @@ export function TimesheetsPage() {
 	const { data = [] } = useSafeQuery(['timesheets'], v2.timesheets, [] as TimesheetEntry[]);
 	const create = useApiMutation(v2.createTimesheet, ['timesheets', 'home']);
 	const remove = useApiMutation(v2.deleteTimesheet, ['timesheets', 'home']);
+	const bill = useApiMutation(v2.createInvoiceFromTimesheets, ['timesheets', 'invoices', 'home']);
 	const [open, setOpen] = useState(false);
+	const [billOpen, setBillOpen] = useState(false);
 	const [projectId, setProjectId] = useState('');
 	const [workDate, setWorkDate] = useState('');
 	const [hours, setHours] = useState('1');
 	const [billable, setBillable] = useState(true);
 	const [note, setNote] = useState('');
+	const [billProjectId, setBillProjectId] = useState('');
+	const [billRate, setBillRate] = useState('1500');
+	const [billFrom, setBillFrom] = useState('');
+	const [billTo, setBillTo] = useState('');
+	const [suggest, setSuggest] = useState<TimesheetInvoiceSuggest | null>(null);
+	const [suggestBusy, setSuggestBusy] = useState(false);
 	const [weekAnchor] = useState(() => startOfWeek(new Date()));
 	const [weekOffset, setWeekOffset] = useState(0);
 
@@ -276,11 +381,12 @@ export function TimesheetsPage() {
 		return base;
 	}, [weekAnchor, weekOffset]);
 	const weekDays = useMemo(
-		() => Array.from({ length: 7 }, (_, i) => {
-			const d = new Date(weekStart);
-			d.setDate(weekStart.getDate() + i);
-			return isoDate(d);
-		}),
+		() =>
+			Array.from({ length: 7 }, (_, i) => {
+				const d = new Date(weekStart);
+				d.setDate(weekStart.getDate() + i);
+				return isoDate(d);
+			}),
 		[weekStart],
 	);
 	const weekRows = useMemo(
@@ -312,6 +418,33 @@ export function TimesheetsPage() {
 
 	const projectName = (id: string) => projects.data?.find((p) => p.id === id)?.name ?? id.slice(0, 8);
 
+	const openBill = () => {
+		const first = projects.data?.[0];
+		setBillProjectId(first?.id ?? '');
+		setBillRate(first?.default_hourly_rate != null ? String(first.default_hourly_rate) : '1500');
+		setBillFrom(weekDays[0] ?? '');
+		setBillTo(weekDays[6] ?? '');
+		setSuggest(null);
+		setBillOpen(true);
+	};
+
+	const previewBill = async () => {
+		setSuggestBusy(true);
+		try {
+			const result = await v2.suggestTimesheetInvoice({
+				project_id: billProjectId,
+				hourly_rate: Number(billRate) || undefined,
+				work_date_from: billFrom || undefined,
+				work_date_to: billTo || undefined,
+			});
+			setSuggest(result);
+		} catch {
+			setSuggest(null);
+		} finally {
+			setSuggestBusy(false);
+		}
+	};
+
 	return (
 		<>
 			<ModulePage
@@ -327,9 +460,8 @@ export function TimesheetsPage() {
 					setNote('');
 					setOpen(true);
 				}}
-			>
-				<div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-					<div className="flex gap-2">
+				toolbar={
+					<>
 						<Button variant="ghost" onClick={() => setWeekOffset((w) => w - 1)}>
 							← Prev
 						</Button>
@@ -345,11 +477,18 @@ export function TimesheetsPage() {
 						>
 							Export CSV
 						</Button>
-					</div>
-					<p className="text-sm text-muted">
-						{weekDays[0]} → {weekDays[6]} · {weekTotal.toFixed(2)}h
-					</p>
-				</div>
+						<Button variant="dark" onClick={openBill}>
+							Bill to invoice
+						</Button>
+						<p className="ml-auto text-sm text-muted">
+							{weekDays[0]} → {weekDays[6]} · {weekTotal.toFixed(2)}h
+						</p>
+					</>
+				}
+				isEmpty={!weekRows.length}
+				emptyTitle="No hours this week"
+				emptyBody="Log time against a project — billable hours can become a GST invoice."
+			>
 				{projectTotals.length ? (
 					<div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 						{projectTotals.map(([id, totals]) => (
@@ -362,40 +501,38 @@ export function TimesheetsPage() {
 						))}
 					</div>
 				) : null}
-				{weekRows.length ? (
-					<div className="data-panel">
-						<table className="data-table">
-							<thead>
-								<tr>
-									<th className="px-4 py-3">Date</th>
-									<th className="px-4 py-3">Project</th>
-									<th className="px-4 py-3">Hours</th>
-									<th className="px-4 py-3">Billable</th>
-									<th className="px-4 py-3">Note</th>
-									<th className="px-4 py-3" />
+				<div className="data-panel">
+					<table className="data-table">
+						<thead>
+							<tr>
+								<th className="px-4 py-3">Date</th>
+								<th className="px-4 py-3">Project</th>
+								<th className="px-4 py-3">Hours</th>
+								<th className="px-4 py-3">Billable</th>
+								<th className="px-4 py-3">Note</th>
+								<th className="px-4 py-3" />
+							</tr>
+						</thead>
+						<tbody>
+							{weekRows.map((row) => (
+								<tr key={row.id} className="border-t border-line">
+									<td className="px-4 py-3">{row.work_date}</td>
+									<td className="px-4 py-3">{projectName(row.project_id)}</td>
+									<td className="px-4 py-3">{row.hours}</td>
+									<td className="px-4 py-3">
+										<span className="status-chip" data-tone={row.billable ? 'ok' : 'neutral'}>
+											{row.billable ? 'Billable' : 'Non-billable'}
+										</span>
+									</td>
+									<td className="px-4 py-3">{row.note ?? '—'}</td>
+									<td className="px-4 py-3">
+										<RowActions onDelete={() => void remove.mutateAsync(row.id)} />
+									</td>
 								</tr>
-							</thead>
-							<tbody>
-								{weekRows.map((row) => (
-									<tr key={row.id} className="border-t border-line">
-										<td className="px-4 py-3">{row.work_date}</td>
-										<td className="px-4 py-3">{projectName(row.project_id)}</td>
-										<td className="px-4 py-3">{row.hours}</td>
-										<td className="px-4 py-3">{row.billable ? 'Yes' : 'No'}</td>
-										<td className="px-4 py-3">{row.note ?? '—'}</td>
-										<td className="px-4 py-3">
-											<RowActions onDelete={() => void remove.mutateAsync(row.id)} />
-										</td>
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
-				) : (
-					<p className="data-panel px-4 py-8 text-center text-sm text-muted">
-						No hours logged this week.
-					</p>
-				)}
+							))}
+						</tbody>
+					</table>
+				</div>
 			</ModulePage>
 			{open ? (
 				<Modal title="Log time" onClose={() => setOpen(false)} onSubmit={() => void save()} busy={create.isPending}>
@@ -423,6 +560,61 @@ export function TimesheetsPage() {
 					<Field label="Note">
 						<Textarea value={note} onChange={(e) => setNote(e.target.value)} />
 					</Field>
+				</Modal>
+			) : null}
+			{billOpen ? (
+				<Modal
+					title="Bill timesheets to invoice"
+					onClose={() => setBillOpen(false)}
+					busy={bill.isPending || suggestBusy}
+					submitLabel="Create invoice"
+					onSubmit={async () => {
+						await bill.mutateAsync({
+							project_id: billProjectId,
+							hourly_rate: Number(billRate) || undefined,
+							work_date_from: billFrom || undefined,
+							work_date_to: billTo || undefined,
+						});
+						setBillOpen(false);
+					}}
+				>
+					<Field label="Project">
+						<Select
+							value={billProjectId}
+							onChange={(e) => {
+								const id = e.target.value;
+								setBillProjectId(id);
+								const p = projects.data?.find((x) => x.id === id);
+								if (p?.default_hourly_rate != null) setBillRate(String(p.default_hourly_rate));
+								setSuggest(null);
+							}}
+						>
+							{(projects.data ?? []).map((p) => (
+								<option key={p.id} value={p.id}>
+									{p.name}
+								</option>
+							))}
+						</Select>
+					</Field>
+					<Field label="Hourly rate (₹)">
+						<Input type="number" value={billRate} onChange={(e) => setBillRate(e.target.value)} />
+					</Field>
+					<Field label="From date">
+						<Input type="date" value={billFrom} onChange={(e) => setBillFrom(e.target.value)} />
+					</Field>
+					<Field label="To date">
+						<Input type="date" value={billTo} onChange={(e) => setBillTo(e.target.value)} />
+					</Field>
+					<button type="button" className="link-action text-sm" onClick={() => void previewBill()}>
+						{suggestBusy ? 'Previewing…' : 'Preview unbilled hours'}
+					</button>
+					{suggest ? (
+						<p className="rounded-xl bg-mist px-3 py-2 text-xs text-muted">
+							{suggest.hours}h @ ₹{Number(suggest.rate).toLocaleString('en-IN')}/h
+							{suggest.client_name ? ` · ${suggest.client_name}` : ' · link a client on the project'}
+							{' · '}taxable ₹{Number(suggest.taxable_value).toLocaleString('en-IN')}
+						</p>
+					) : null}
 				</Modal>
 			) : null}
 		</>

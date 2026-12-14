@@ -9,22 +9,28 @@ import {
 	v2,
 	type ActivityEvent,
 	type AiFollowUp,
+	type AiSummarize,
 	type Candidate,
 	type Client,
+	type ConsentRecord,
 	type FormDef,
 	type FormField,
 	type Invoice,
+	type InvoiceSeries,
 	type Job,
 	type Lead,
 	type MarketingList,
 	type Organization,
 	type OrgUser,
 	type PaymentLink,
+	type Subscription,
 } from '@/lib/api';
 import { useApiMutation, useSafeQuery } from '@/lib/query';
+import { cn } from '@/lib/cn';
 
 const LEAD_STAGES = ['new', 'contacted', 'qualified', 'won', 'lost'];
 const ATS_STAGES = ['applied', 'screening', 'interview', 'offer', 'hired', 'rejected'];
+const SETTINGS_TABS = ['Company', 'Users', 'Billing', 'Privacy', 'Invoice series'] as const;
 
 function today() {
 	return new Date().toISOString().slice(0, 10);
@@ -57,6 +63,8 @@ export function LeadsPage() {
 	const [activity, setActivity] = useState<ActivityEvent[]>([]);
 	const [activityLoading, setActivityLoading] = useState(false);
 	const [draft, setDraft] = useState<AiFollowUp | null>(null);
+	const [summary, setSummary] = useState<{ lead: Lead; result: AiSummarize } | null>(null);
+	const [summaryBusy, setSummaryBusy] = useState(false);
 
 	const openTimeline = async (lead: Lead) => {
 		setTimelineLead(lead);
@@ -80,6 +88,16 @@ export function LeadsPage() {
 		}
 	};
 
+	const summarizeLead = async (lead: Lead) => {
+		setSummaryBusy(true);
+		try {
+			const result = await v2.aiSummarize({ entity: 'lead', entity_id: lead.id });
+			setSummary({ lead, result });
+		} finally {
+			setSummaryBusy(false);
+		}
+	};
+
 	return (
 		<>
 			<ModulePage
@@ -91,76 +109,85 @@ export function LeadsPage() {
 					setForm({ name: '', email: '', phone: '', stage: 'new', source: '', company_name: '' });
 					setOpen(true);
 				}}
-			>
-				<div className="mb-4">
+				toolbar={
 					<Button
 						variant="ghost"
 						onClick={() => void downloadAuthenticatedCsv('/exports/leads.csv', 'leads.csv')}
 					>
 						Export CSV
 					</Button>
-				</div>
-				{data.length ? (
-					<div className="data-panel">
-						<table className="data-table">
-							<thead>
-								<tr>
-									<th className="px-4 py-3">Name</th>
-									<th className="px-4 py-3">Stage</th>
-									<th className="px-4 py-3">Email</th>
-									<th className="px-4 py-3">Source</th>
-									<th className="px-4 py-3" />
-								</tr>
-							</thead>
-							<tbody>
-								{data.map((lead) => (
-									<tr key={lead.id} className="border-t border-line">
-										<td className="px-4 py-3 font-medium">{lead.name}</td>
-										<td className="px-4 py-3">
-											<Select
-												value={lead.stage}
-												onChange={(e) => void update.mutateAsync({ id: lead.id, stage: e.target.value })}
+				}
+				isEmpty={!data.length}
+				emptyTitle="No leads yet"
+				emptyBody="Add a lead or publish a form — inbound interest shows up here."
+			>
+				<div className="data-panel">
+					<table className="data-table">
+						<thead>
+							<tr>
+								<th className="px-4 py-3">Name</th>
+								<th className="px-4 py-3">Stage</th>
+								<th className="px-4 py-3">Email</th>
+								<th className="px-4 py-3">Source</th>
+								<th className="px-4 py-3" />
+							</tr>
+						</thead>
+						<tbody>
+							{data.map((lead) => (
+								<tr key={lead.id} className="border-t border-line">
+									<td className="px-4 py-3 font-medium">{lead.name}</td>
+									<td className="px-4 py-3">
+										<Select
+											value={lead.stage}
+											onChange={(e) => void update.mutateAsync({ id: lead.id, stage: e.target.value })}
+										>
+											{LEAD_STAGES.map((s) => (
+												<option key={s} value={s}>
+													{s}
+												</option>
+											))}
+										</Select>
+									</td>
+									<td className="px-4 py-3">{lead.email ?? '—'}</td>
+									<td className="px-4 py-3">{lead.source ?? '—'}</td>
+									<td className="px-4 py-3">
+										<div className="flex flex-wrap gap-2">
+											<button
+												type="button"
+												className="link-action"
+												onClick={() => void openTimeline(lead)}
 											>
-												{LEAD_STAGES.map((s) => (
-													<option key={s} value={s}>
-														{s}
-													</option>
-												))}
-											</Select>
-										</td>
-										<td className="px-4 py-3">{lead.email ?? '—'}</td>
-										<td className="px-4 py-3">{lead.source ?? '—'}</td>
-										<td className="px-4 py-3">
-											<div className="flex flex-wrap gap-2">
-												<button
-													type="button"
-													className="link-action"
-													onClick={() => void openTimeline(lead)}
-												>
-													Timeline
-												</button>
-												<button
-													type="button"
-													className="link-action"
-													onClick={() => void draftWhatsApp(lead)}
-												>
-													WhatsApp
-												</button>
-												<button
-													type="button"
-													className="link-danger"
-													onClick={() => void remove.mutateAsync(lead.id)}
-												>
-													Delete
-												</button>
-											</div>
-										</td>
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
-				) : null}
+												Timeline
+											</button>
+											<button
+												type="button"
+												className="link-action"
+												disabled={summaryBusy}
+												onClick={() => void summarizeLead(lead)}
+											>
+												AI summarize
+											</button>
+											<button
+												type="button"
+												className="link-action"
+												onClick={() => void draftWhatsApp(lead)}
+											>
+												WhatsApp
+											</button>
+											<button
+												type="button"
+												className="link-danger"
+												onClick={() => void remove.mutateAsync(lead.id)}
+											>
+												Delete
+											</button>
+										</div>
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
 			</ModulePage>
 			{open ? (
 				<Modal
@@ -190,6 +217,23 @@ export function LeadsPage() {
 					<Field label="Source">
 						<Input value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} />
 					</Field>
+				</Modal>
+			) : null}
+			{summary ? (
+				<Modal
+					title={`AI summary · ${summary.lead.name}`}
+					onClose={() => setSummary(null)}
+					submitLabel="Close"
+					onSubmit={() => setSummary(null)}
+				>
+					<p className="text-sm leading-relaxed text-ink">{summary.result.summary}</p>
+					{summary.result.highlights?.length ? (
+						<ul className="mt-3 space-y-1 text-xs text-muted">
+							{summary.result.highlights.map((h) => (
+								<li key={h}>· {h}</li>
+							))}
+						</ul>
+					) : null}
 				</Modal>
 			) : null}
 			{timelineLead ? (
@@ -276,9 +320,7 @@ export function FormsPage() {
 	);
 	const [open, setOpen] = useState(false);
 	const [title, setTitle] = useState('');
-	const [fieldsText, setFieldsText] = useState(
-		DEFAULT_FIELDS.map((f) => f.key).join(', '),
-	);
+	const [fieldsText, setFieldsText] = useState(DEFAULT_FIELDS.map((f) => f.key).join(', '));
 	const [testId, setTestId] = useState<string | null>(null);
 	const [testValues, setTestValues] = useState({ name: '', email: '', phone: '' });
 
@@ -308,55 +350,58 @@ export function FormsPage() {
 					setFieldsText(DEFAULT_FIELDS.map((f) => f.key).join(', '));
 					setOpen(true);
 				}}
+				isEmpty={!data.length}
+				emptyTitle="No forms yet"
+				emptyBody="Create a capture form and publish it — submissions become leads."
 			>
-				{data.length ? (
-					<div className="space-y-3">
-						{data.map((form) => (
-							<div
-								key={form.id}
-								className="flex flex-wrap items-center justify-between gap-3 data-panel px-4 py-4"
-							>
-								<div>
-									<p className="font-semibold">{form.title}</p>
-									<p className="text-xs text-muted">
-										{form.is_published ? 'Published' : 'Draft'} · {(form.fields ?? []).length || 3}{' '}
-										fields · /f/{form.id.slice(0, 8)}…
-									</p>
-								</div>
-								<div className="flex flex-wrap gap-2">
-									<Button
-										variant="ghost"
-										onClick={() => {
-											void navigator.clipboard.writeText(`${window.location.origin}/f/${form.id}`);
-										}}
-									>
-										Copy link
-									</Button>
-									<Button
-										variant="ghost"
-										onClick={() => {
-											setTestId(form.id);
-											setTestValues({ name: '', email: '', phone: '' });
-										}}
-									>
-										Test submit
-									</Button>
-									<Button
-										variant="ghost"
-										onClick={() =>
-											void update.mutateAsync({ id: form.id, is_published: !form.is_published })
-										}
-									>
-										{form.is_published ? 'Unpublish' : 'Publish'}
-									</Button>
-									<Button variant="ghost" onClick={() => void remove.mutateAsync(form.id)}>
-										Delete
-									</Button>
-								</div>
+				<div className="space-y-3">
+					{data.map((form) => (
+						<div
+							key={form.id}
+							className="flex flex-wrap items-center justify-between gap-3 data-panel px-4 py-4"
+						>
+							<div>
+								<p className="font-semibold">{form.title}</p>
+								<p className="text-xs text-muted">
+									<span className="status-chip mr-2" data-tone={form.is_published ? 'ok' : 'neutral'}>
+										{form.is_published ? 'Published' : 'Draft'}
+									</span>
+									{(form.fields ?? []).length || 3} fields · /f/{form.id.slice(0, 8)}…
+								</p>
 							</div>
-						))}
-					</div>
-				) : null}
+							<div className="flex flex-wrap gap-2">
+								<Button
+									variant="ghost"
+									onClick={() => {
+										void navigator.clipboard.writeText(`${window.location.origin}/f/${form.id}`);
+									}}
+								>
+									Copy link
+								</Button>
+								<Button
+									variant="ghost"
+									onClick={() => {
+										setTestId(form.id);
+										setTestValues({ name: '', email: '', phone: '' });
+									}}
+								>
+									Test submit
+								</Button>
+								<Button
+									variant="ghost"
+									onClick={() =>
+										void update.mutateAsync({ id: form.id, is_published: !form.is_published })
+									}
+								>
+									{form.is_published ? 'Unpublish' : 'Publish'}
+								</Button>
+								<Button variant="ghost" onClick={() => void remove.mutateAsync(form.id)}>
+									Delete
+								</Button>
+							</div>
+						</div>
+					))}
+				</div>
 			</ModulePage>
 			{open ? (
 				<Modal
@@ -435,27 +480,28 @@ export function MarketingPage() {
 				description="Simple lists for nurture — add leads, not an ad platform."
 				actionLabel="New list"
 				onAction={() => setOpen(true)}
+				isEmpty={!data.length}
+				emptyTitle="No lists yet"
+				emptyBody="Create a list and add leads for light nurture follow-ups."
 			>
-				{data.length ? (
-					<div className="grid gap-3 sm:grid-cols-2">
-						{data.map((list) => (
-							<div key={list.id} className="data-panel p-4">
-								<p className="font-display text-lg font-bold">{list.name}</p>
-								<p className="mt-1 text-sm text-muted">{list.member_count} members</p>
-								<button
-									type="button"
-									className="link-action mt-3"
-									onClick={() => {
-										setMemberOpen(list.id);
-										setLeadId(leads.data?.[0]?.id ?? '');
-									}}
-								>
-									Add lead
-								</button>
-							</div>
-						))}
-					</div>
-				) : null}
+				<div className="grid gap-3 sm:grid-cols-2">
+					{data.map((list) => (
+						<div key={list.id} className="data-panel p-4">
+							<p className="font-display text-lg font-bold">{list.name}</p>
+							<p className="mt-1 text-sm text-muted">{list.member_count} members</p>
+							<button
+								type="button"
+								className="link-action mt-3"
+								onClick={() => {
+									setMemberOpen(list.id);
+									setLeadId(leads.data?.[0]?.id ?? '');
+								}}
+							>
+								Add lead
+							</button>
+						</div>
+					))}
+				</div>
 			</ModulePage>
 			{open ? (
 				<Modal
@@ -513,39 +559,40 @@ export function ClientsPage() {
 				description="Bill-to parties with GSTIN for invoices."
 				actionLabel="Add client"
 				onAction={() => setOpen(true)}
+				isEmpty={!data.length}
+				emptyTitle="No clients yet"
+				emptyBody="Add a bill-to party with GSTIN before creating invoices."
 			>
-				{data.length ? (
-					<div className="data-panel">
-						<table className="data-table">
-							<thead>
-								<tr>
-									<th className="px-4 py-3">Name</th>
-									<th className="px-4 py-3">GSTIN</th>
-									<th className="px-4 py-3">Email</th>
-									<th className="px-4 py-3" />
+				<div className="data-panel">
+					<table className="data-table">
+						<thead>
+							<tr>
+								<th className="px-4 py-3">Name</th>
+								<th className="px-4 py-3">GSTIN</th>
+								<th className="px-4 py-3">Email</th>
+								<th className="px-4 py-3" />
+							</tr>
+						</thead>
+						<tbody>
+							{data.map((client) => (
+								<tr key={client.id} className="border-t border-line">
+									<td className="px-4 py-3 font-medium">{client.name}</td>
+									<td className="px-4 py-3">{client.gstin ?? '—'}</td>
+									<td className="px-4 py-3">{client.email ?? '—'}</td>
+									<td className="px-4 py-3">
+										<button
+											type="button"
+											className="link-danger"
+											onClick={() => void remove.mutateAsync(client.id)}
+										>
+											Delete
+										</button>
+									</td>
 								</tr>
-							</thead>
-							<tbody>
-								{data.map((client) => (
-									<tr key={client.id} className="border-t border-line">
-										<td className="px-4 py-3 font-medium">{client.name}</td>
-										<td className="px-4 py-3">{client.gstin ?? '—'}</td>
-										<td className="px-4 py-3">{client.email ?? '—'}</td>
-										<td className="px-4 py-3">
-											<button
-												type="button"
-												className="link-danger"
-												onClick={() => void remove.mutateAsync(client.id)}
-											>
-												Delete
-											</button>
-										</td>
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
-				) : null}
+							))}
+						</tbody>
+					</table>
+				</div>
 			</ModulePage>
 			{open ? (
 				<Modal
@@ -584,8 +631,9 @@ export function ClientsPage() {
 
 export function InvoicesPage() {
 	const clients = useSafeQuery(['clients'], v2.clients, [] as Client[]);
+	const series = useSafeQuery(['invoice-series'], v2.invoiceSeries, [] as InvoiceSeries[]);
 	const { data = [] } = useSafeQuery(['invoices'], v2.invoices, [] as Invoice[]);
-	const create = useApiMutation(v2.createInvoice, ['invoices', 'home']);
+	const create = useApiMutation(v2.createInvoice, ['invoices', 'home', 'invoice-series']);
 	const pay = useApiMutation(
 		({ id, ...body }: { id: string; amount: number; paid_on: string; method?: string }) =>
 			v2.payInvoice(id, body),
@@ -599,6 +647,7 @@ export function InvoicesPage() {
 	const [open, setOpen] = useState(false);
 	const [clientId, setClientId] = useState('');
 	const [number, setNumber] = useState('');
+	const [nextHint, setNextHint] = useState('');
 	const [issueDate, setIssueDate] = useState('');
 	const [description, setDescription] = useState('Professional services');
 	const [hsn, setHsn] = useState('998314');
@@ -611,6 +660,11 @@ export function InvoicesPage() {
 	const [payLink, setPayLink] = useState<PaymentLink | null>(null);
 	const [invoiceDraft, setInvoiceDraft] = useState<AiFollowUp | null>(null);
 
+	const taxSeries = (series.data ?? []).find((s) => s.document_type === 'tax_invoice');
+	const seriesHint = taxSeries
+		? `Series ${taxSeries.prefix} · next #${taxSeries.next_seq}${taxSeries.fy_aware ? ' · FY-aware' : ''}`
+		: 'Series auto-assigned on create';
+
 	const linePreview = useMemo(() => {
 		const value = Number(taxable) || 0;
 		const half = sameState ? value * 0.09 : 0;
@@ -621,6 +675,28 @@ export function InvoicesPage() {
 	const dueAmount = (inv: Invoice) => Math.max(0, Number(inv.total) - Number(inv.amount_paid ?? 0));
 	const isCredit = (inv: Invoice) => (inv.document_type ?? 'tax_invoice') === 'credit_note';
 
+	const openCreate = async () => {
+		setClientId(clients.data?.[0]?.id ?? '');
+		setIssueDate(today());
+		setDescription('Professional services');
+		setHsn('998314');
+		setTaxable('10000');
+		setPlace('29');
+		setSameState(true);
+		setNumber('');
+		setNextHint('');
+		setOpen(true);
+		try {
+			const next = await v2.nextInvoiceNumber();
+			setNextHint(next.number);
+			setNumber(next.number);
+		} catch {
+			setNextHint('');
+		}
+	};
+
+	const razorpayHref = (link: PaymentLink) => link.razorpay_url || link.razorpay_stub_url || null;
+
 	return (
 		<>
 			<ModulePage
@@ -628,134 +704,128 @@ export function InvoicesPage() {
 				title="GST Invoices"
 				description="HSN/SAC lines with CGST/SGST/IGST breakup, UPI collect, credit notes, and print/PDF."
 				actionLabel="Create invoice"
-				onAction={() => {
-					setClientId(clients.data?.[0]?.id ?? '');
-					setNumber(`INV-${Date.now().toString().slice(-6)}`);
-					setIssueDate(today());
-					setDescription('Professional services');
-					setHsn('998314');
-					setTaxable('10000');
-					setPlace('29');
-					setSameState(true);
-					setOpen(true);
-				}}
+				onAction={() => void openCreate()}
+				toolbar={
+					<>
+						<Button
+							variant="ghost"
+							onClick={() => void downloadAuthenticatedCsv('/exports/invoices.csv', 'invoices.csv')}
+						>
+							Export CSV
+						</Button>
+						<p className="text-xs text-muted">{seriesHint}</p>
+					</>
+				}
+				isEmpty={!data.length}
+				emptyTitle="No invoices yet"
+				emptyBody="Create a GST tax invoice — leave number blank to auto-assign from series."
 			>
-				<div className="mb-4">
-					<Button
-						variant="ghost"
-						onClick={() => void downloadAuthenticatedCsv('/exports/invoices.csv', 'invoices.csv')}
-					>
-						Export CSV
-					</Button>
-				</div>
-				{data.length ? (
-					<div className="data-panel">
-						<table className="data-table">
-							<thead>
-								<tr>
-									<th className="px-4 py-3">Number</th>
-									<th className="px-4 py-3">Type</th>
-									<th className="px-4 py-3">Client</th>
-									<th className="px-4 py-3">Total</th>
-									<th className="px-4 py-3">Status</th>
-									<th className="px-4 py-3">Date</th>
-									<th className="px-4 py-3" />
-								</tr>
-							</thead>
-							<tbody>
-								{data.map((inv) => (
-									<tr key={inv.id} className="border-t border-line">
-										<td className="px-4 py-3 font-medium">{inv.number}</td>
-										<td className="px-4 py-3 text-xs uppercase tracking-wide text-muted">
-											{isCredit(inv) ? 'Credit' : 'Tax'}
-										</td>
-										<td className="px-4 py-3">{inv.client_name}</td>
-										<td className="px-4 py-3">₹{Number(inv.total).toLocaleString('en-IN')}</td>
-										<td className="px-4 py-3">
-											<span
-												className="status-chip"
-												data-tone={
-													inv.payment_status === 'paid'
-														? 'ok'
-														: inv.payment_status === 'credited'
-															? 'warn'
-															: 'bad'
-												}
+				<div className="data-panel">
+					<table className="data-table">
+						<thead>
+							<tr>
+								<th className="px-4 py-3">Number</th>
+								<th className="px-4 py-3">Type</th>
+								<th className="px-4 py-3">Client</th>
+								<th className="px-4 py-3">Total</th>
+								<th className="px-4 py-3">Status</th>
+								<th className="px-4 py-3">Date</th>
+								<th className="px-4 py-3" />
+							</tr>
+						</thead>
+						<tbody>
+							{data.map((inv) => (
+								<tr key={inv.id} className="border-t border-line">
+									<td className="px-4 py-3 font-medium">{inv.number}</td>
+									<td className="px-4 py-3 text-xs uppercase tracking-wide text-muted">
+										{isCredit(inv) ? 'Credit' : 'Tax'}
+									</td>
+									<td className="px-4 py-3">{inv.client_name}</td>
+									<td className="px-4 py-3">₹{Number(inv.total).toLocaleString('en-IN')}</td>
+									<td className="px-4 py-3">
+										<span
+											className="status-chip"
+											data-tone={
+												inv.payment_status === 'paid'
+													? 'ok'
+													: inv.payment_status === 'credited'
+														? 'warn'
+														: 'bad'
+											}
+										>
+											{inv.payment_status}
+										</span>
+									</td>
+									<td className="px-4 py-3">{inv.issue_date}</td>
+									<td className="px-4 py-3">
+										<div className="flex flex-wrap gap-2">
+											<button
+												type="button"
+												className="link-action"
+												onClick={() => void openAuthenticatedDocument(`/invoices/${inv.id}/pdf`)}
 											>
-												{inv.payment_status}
-											</span>
-										</td>
-										<td className="px-4 py-3">{inv.issue_date}</td>
-										<td className="px-4 py-3">
-											<div className="flex flex-wrap gap-2">
-												<button
-													type="button"
-													className="link-action"
-													onClick={() => void openAuthenticatedDocument(`/invoices/${inv.id}/pdf`)}
-												>
-													PDF
-												</button>
-												{!isCredit(inv) && inv.payment_status !== 'paid' ? (
-													<>
-														<button
-															type="button"
-															className="link-action"
-															onClick={() =>
-																void pay.mutateAsync({
-																	id: inv.id,
-																	amount: dueAmount(inv),
-																	paid_on: today(),
-																	method: 'upi',
-																})
-															}
-														>
-															Mark paid
-														</button>
-														<button
-															type="button"
-															className="link-action"
-															onClick={async () => {
-																setInvoiceDraft(null);
-																setPayLink(await v2.paymentLink(inv.id));
-															}}
-														>
-															Pay link
-														</button>
-														<button
-															type="button"
-															className="link-action"
-															onClick={async () => {
-																setPayLink(null);
-																setInvoiceDraft(
-																	await v2.aiFollowUp({ entity: 'invoice', entity_id: inv.id }),
-																);
-															}}
-														>
-															WhatsApp
-														</button>
-													</>
-												) : null}
-												{!isCredit(inv) ? (
+												PDF
+											</button>
+											{!isCredit(inv) && inv.payment_status !== 'paid' ? (
+												<>
 													<button
 														type="button"
 														className="link-action"
-														onClick={() => {
-															setCreditFor(inv);
-															setCreditAmount(String(dueAmount(inv) || inv.total));
-															setCreditReason(`Credit against ${inv.number}`);
+														onClick={() =>
+															void pay.mutateAsync({
+																id: inv.id,
+																amount: dueAmount(inv),
+																paid_on: today(),
+																method: 'upi',
+															})
+														}
+													>
+														Mark paid
+													</button>
+													<button
+														type="button"
+														className="link-action"
+														onClick={async () => {
+															setInvoiceDraft(null);
+															setPayLink(await v2.paymentLink(inv.id));
 														}}
 													>
-														Credit note
+														Pay link
 													</button>
-												) : null}
-											</div>
-										</td>
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
-				) : null}
+													<button
+														type="button"
+														className="link-action"
+														onClick={async () => {
+															setPayLink(null);
+															setInvoiceDraft(
+																await v2.aiFollowUp({ entity: 'invoice', entity_id: inv.id }),
+															);
+														}}
+													>
+														WhatsApp
+													</button>
+												</>
+											) : null}
+											{!isCredit(inv) ? (
+												<button
+													type="button"
+													className="link-action"
+													onClick={() => {
+														setCreditFor(inv);
+														setCreditAmount(String(dueAmount(inv) || inv.total));
+														setCreditReason(`Credit against ${inv.number}`);
+													}}
+												>
+													Credit note
+												</button>
+											) : null}
+										</div>
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
 			</ModulePage>
 			{open ? (
 				<Modal
@@ -763,9 +833,10 @@ export function InvoicesPage() {
 					onClose={() => setOpen(false)}
 					busy={create.isPending}
 					onSubmit={async () => {
+						const trimmed = number.trim();
 						await create.mutateAsync({
 							client_id: clientId,
-							number,
+							...(trimmed ? { number: trimmed } : {}),
 							issue_date: issueDate,
 							place_of_supply: place,
 							lines: [
@@ -797,8 +868,17 @@ export function InvoicesPage() {
 						</Select>
 					</Field>
 					<Field label="Invoice number">
-						<Input value={number} onChange={(e) => setNumber(e.target.value)} />
+						<Input
+							value={number}
+							onChange={(e) => setNumber(e.target.value)}
+							placeholder={nextHint || 'Leave blank for auto'}
+						/>
 					</Field>
+					<p className="text-xs text-muted">
+						{nextHint
+							? `Suggested next: ${nextHint}. Clear the field to auto-assign on save.`
+							: seriesHint}
+					</p>
 					<Field label="Issue date">
 						<Input type="date" value={issueDate} onChange={(e) => setIssueDate(e.target.value)} />
 					</Field>
@@ -864,6 +944,12 @@ export function InvoicesPage() {
 					<p className="font-display text-2xl font-bold">
 						₹{Number(payLink.amount).toLocaleString('en-IN')}
 					</p>
+					{payLink.provider ? (
+						<p className="text-xs text-muted">
+							Provider: {payLink.provider}
+							{payLink.payment_link_id ? ` · ${payLink.payment_link_id.slice(0, 8)}…` : ''}
+						</p>
+					) : null}
 					<div className="flex flex-wrap gap-3 text-sm">
 						{payLink.upi_intent ? (
 							<a href={payLink.upi_intent} className="font-semibold text-teal-deep underline">
@@ -880,14 +966,14 @@ export function InvoicesPage() {
 								WhatsApp nudge
 							</a>
 						) : null}
-						{payLink.razorpay_stub_url ? (
+						{razorpayHref(payLink) ? (
 							<a
-								href={payLink.razorpay_stub_url}
+								href={razorpayHref(payLink)!}
 								target="_blank"
 								rel="noreferrer"
 								className="font-semibold text-teal-deep underline"
 							>
-								Razorpay stub
+								Open Razorpay
 							</a>
 						) : null}
 					</div>
@@ -932,12 +1018,22 @@ export function AtsPage() {
 	const createCandidate = useApiMutation(v2.createCandidate, ['candidates', 'home']);
 	const updateCandidate = useApiMutation(
 		({ id, ...body }: { id: string } & Partial<Candidate>) => v2.updateCandidate(id, body),
-		['candidates', 'home'],
+		['candidates', 'home', 'users'],
+	);
+	const hire = useApiMutation(
+		({ id, ...body }: { id: string; role?: string; email?: string; name?: string }) =>
+			v2.hireCandidate(id, body),
+		['candidates', 'users', 'home'],
 	);
 	const [jobOpen, setJobOpen] = useState(false);
 	const [candOpen, setCandOpen] = useState(false);
 	const [notesOpen, setNotesOpen] = useState<Candidate | null>(null);
+	const [hireOpen, setHireOpen] = useState<Candidate | null>(null);
+	const [hireEmail, setHireEmail] = useState('');
+	const [hireRole, setHireRole] = useState('member');
 	const [candDraft, setCandDraft] = useState<AiFollowUp | null>(null);
+	const [summary, setSummary] = useState<{ candidate: Candidate; result: AiSummarize } | null>(null);
+	const [summaryBusy, setSummaryBusy] = useState(false);
 	const [jobTitle, setJobTitle] = useState('');
 	const [jobDescription, setJobDescription] = useState('');
 	const [cand, setCand] = useState({
@@ -949,6 +1045,28 @@ export function AtsPage() {
 		notes: '',
 	});
 	const [notes, setNotes] = useState('');
+
+	const changeStage = async (c: Candidate, stage: string) => {
+		if (stage === 'hired') {
+			setHireOpen(c);
+			setHireEmail(c.email ?? '');
+			setHireRole('member');
+			return;
+		}
+		await updateCandidate.mutateAsync({ id: c.id, stage });
+	};
+
+	const summarizeCandidate = async (c: Candidate) => {
+		setSummaryBusy(true);
+		try {
+			const result = await v2.aiSummarize({ entity: 'candidate', entity_id: c.id });
+			setSummary({ candidate: c, result });
+		} finally {
+			setSummaryBusy(false);
+		}
+	};
+
+	const hasContent = (jobs.data?.length ?? 0) > 0 || (candidates.data?.length ?? 0) > 0;
 
 	return (
 		<>
@@ -962,32 +1080,40 @@ export function AtsPage() {
 					setJobDescription('');
 					setJobOpen(true);
 				}}
+				toolbar={
+					<Button
+						variant="ghost"
+						onClick={() => {
+							setCand({
+								name: '',
+								email: '',
+								phone: '',
+								job_id: jobs.data?.[0]?.id ?? '',
+								stage: 'applied',
+								notes: '',
+							});
+							setCandOpen(true);
+						}}
+					>
+						Add candidate
+					</Button>
+				}
+				isEmpty={!hasContent}
+				emptyTitle="No openings yet"
+				emptyBody="Post a role and add candidates — hire converts them into team seats."
 			>
 				<div className="space-y-6">
-					<div className="flex justify-end">
-						<Button
-							variant="ghost"
-							onClick={() => {
-								setCand({
-									name: '',
-									email: '',
-									phone: '',
-									job_id: jobs.data?.[0]?.id ?? '',
-									stage: 'applied',
-									notes: '',
-								});
-								setCandOpen(true);
-							}}
-						>
-							Add candidate
-						</Button>
-					</div>
 					{(jobs.data?.length ?? 0) > 0 ? (
 						<div className="grid gap-3 md:grid-cols-2">
 							{(jobs.data ?? []).map((job) => (
 								<div key={job.id} className="data-panel p-4">
 									<p className="font-display text-lg font-bold">{job.title}</p>
-									<p className="text-xs text-muted">{job.status}</p>
+									<span
+										className="status-chip mt-1"
+										data-tone={job.status === 'open' ? 'ok' : 'neutral'}
+									>
+										{job.status}
+									</span>
 									{job.description ? <p className="mt-2 text-sm text-muted">{job.description}</p> : null}
 									{job.status === 'open' ? (
 										<button
@@ -1016,13 +1142,18 @@ export function AtsPage() {
 								<tbody>
 									{(candidates.data ?? []).map((c) => (
 										<tr key={c.id} className="border-t border-line">
-											<td className="px-4 py-3 font-medium">{c.name}</td>
+											<td className="px-4 py-3 font-medium">
+												{c.name}
+												{c.linked_user_id ? (
+													<span className="status-chip ml-2" data-tone="ok">
+														on team
+													</span>
+												) : null}
+											</td>
 											<td className="px-4 py-3">
 												<Select
 													value={c.stage}
-													onChange={(e) =>
-														void updateCandidate.mutateAsync({ id: c.id, stage: e.target.value })
-													}
+													onChange={(e) => void changeStage(c, e.target.value)}
 												>
 													{ATS_STAGES.map((s) => (
 														<option key={s} value={s}>
@@ -1047,6 +1178,27 @@ export function AtsPage() {
 													<button
 														type="button"
 														className="link-action"
+														disabled={summaryBusy}
+														onClick={() => void summarizeCandidate(c)}
+													>
+														AI summarize
+													</button>
+													{!c.linked_user_id && c.stage !== 'rejected' ? (
+														<button
+															type="button"
+															className="link-action"
+															onClick={() => {
+																setHireOpen(c);
+																setHireEmail(c.email ?? '');
+																setHireRole('member');
+															}}
+														>
+															Hire to team
+														</button>
+													) : null}
+													<button
+														type="button"
+														className="link-action"
 														onClick={async () => {
 															setCandDraft(
 																await v2.aiFollowUp({ entity: 'candidate', entity_id: c.id }),
@@ -1065,6 +1217,23 @@ export function AtsPage() {
 					) : null}
 				</div>
 			</ModulePage>
+			{summary ? (
+				<Modal
+					title={`AI summary · ${summary.candidate.name}`}
+					onClose={() => setSummary(null)}
+					submitLabel="Close"
+					onSubmit={() => setSummary(null)}
+				>
+					<p className="text-sm leading-relaxed text-ink">{summary.result.summary}</p>
+					{summary.result.highlights?.length ? (
+						<ul className="mt-3 space-y-1 text-xs text-muted">
+							{summary.result.highlights.map((h) => (
+								<li key={h}>· {h}</li>
+							))}
+						</ul>
+					) : null}
+				</Modal>
+			) : null}
 			{candDraft ? (
 				<Modal
 					title="WhatsApp draft"
@@ -1159,6 +1328,34 @@ export function AtsPage() {
 					</Field>
 				</Modal>
 			) : null}
+			{hireOpen ? (
+				<Modal
+					title={`Hire to team · ${hireOpen.name}`}
+					onClose={() => setHireOpen(null)}
+					busy={hire.isPending}
+					submitLabel="Hire"
+					onSubmit={async () => {
+						await hire.mutateAsync({
+							id: hireOpen.id,
+							email: hireEmail || undefined,
+							name: hireOpen.name,
+							role: hireRole,
+						});
+						setHireOpen(null);
+					}}
+				>
+					<p className="text-sm text-muted">Creates (or links) a team user seat and marks the candidate hired.</p>
+					<Field label="Work email">
+						<Input value={hireEmail} onChange={(e) => setHireEmail(e.target.value)} required />
+					</Field>
+					<Field label="Role">
+						<Select value={hireRole} onChange={(e) => setHireRole(e.target.value)}>
+							<option value="member">member</option>
+							<option value="owner">owner</option>
+						</Select>
+					</Field>
+				</Modal>
+			) : null}
 		</>
 	);
 }
@@ -1176,6 +1373,7 @@ export function SettingsPage() {
 	const { data } = useSafeQuery(['organization'], v2.organization, empty);
 	const update = useApiMutation(v2.updateOrganization, ['organization']);
 	const [form, setForm] = useState<Organization | null>(null);
+	const [tab, setTab] = useState<(typeof SETTINGS_TABS)[number]>('Company');
 	const current = form ?? data ?? empty;
 	const bank = current.bank_upi ?? {};
 	const address = current.address ?? {};
@@ -1183,89 +1381,110 @@ export function SettingsPage() {
 	return (
 		<ModulePage
 			eyebrow="Settings"
-			title="Company master"
-			description="GSTIN, address, UPI, and WhatsApp for invoices and nudges."
+			title="Company settings"
+			description="Profile, seats, EUP billing, DPDP privacy, and invoice series."
 		>
-			<div className="max-w-xl space-y-3 data-panel p-5">
-				<Field label="Legal name">
-					<Input
-						value={current.legal_name ?? ''}
-						onChange={(e) => setForm({ ...current, legal_name: e.target.value })}
-					/>
-				</Field>
-				<Field label="Trade name">
-					<Input
-						value={current.trade_name ?? ''}
-						onChange={(e) => setForm({ ...current, trade_name: e.target.value })}
-					/>
-				</Field>
-				<Field label="GSTIN">
-					<Input
-						value={current.gstin ?? ''}
-						onChange={(e) => setForm({ ...current, gstin: e.target.value })}
-					/>
-				</Field>
-				<Field label="CIN">
-					<Input value={current.cin ?? ''} onChange={(e) => setForm({ ...current, cin: e.target.value })} />
-				</Field>
-				<Field label="State code">
-					<Input
-						value={current.state_code ?? ''}
-						onChange={(e) => setForm({ ...current, state_code: e.target.value })}
-					/>
-				</Field>
-				<Field label="Address line">
-					<Input
-						value={address.line1 ?? ''}
-						onChange={(e) =>
-							setForm({ ...current, address: { ...address, line1: e.target.value } })
-						}
-					/>
-				</Field>
-				<Field label="UPI VPA">
-					<Input
-						value={bank.upi ?? ''}
-						onChange={(e) =>
-							setForm({ ...current, bank_upi: { ...bank, upi: e.target.value } })
-						}
-						placeholder="company@upi"
-					/>
-				</Field>
-				<Field label="Bank account">
-					<Input
-						value={bank.bank_account ?? ''}
-						onChange={(e) =>
-							setForm({ ...current, bank_upi: { ...bank, bank_account: e.target.value } })
-						}
-					/>
-				</Field>
-				<Field label="IFSC">
-					<Input
-						value={bank.ifsc ?? ''}
-						onChange={(e) =>
-							setForm({ ...current, bank_upi: { ...bank, ifsc: e.target.value } })
-						}
-					/>
-				</Field>
-				<Field label="WhatsApp business number">
-					<Input
-						value={bank.whatsapp ?? ''}
-						onChange={(e) =>
-							setForm({ ...current, bank_upi: { ...bank, whatsapp: e.target.value } })
-						}
-						placeholder="+91…"
-					/>
-				</Field>
-				<Button
-					variant="dark"
-					disabled={update.isPending}
-					onClick={() => void update.mutateAsync(current)}
-				>
-					{update.isPending ? 'Saving…' : 'Save company profile'}
-				</Button>
+			<div className="flex flex-wrap gap-1 border-b border-line pb-3">
+				{SETTINGS_TABS.map((item) => (
+					<button
+						key={item}
+						type="button"
+						onClick={() => setTab(item)}
+						className={cn(
+							'rounded-[var(--radius-control)] px-3 py-2 text-sm font-semibold transition',
+							tab === item ? 'bg-ink text-paper' : 'text-ink-soft hover:bg-mist',
+						)}
+					>
+						{item}
+					</button>
+				))}
 			</div>
 
-			<UsersSection />
+			{tab === 'Company' ? (
+				<div className="max-w-xl space-y-3 data-panel p-5">
+					<Field label="Legal name">
+						<Input
+							value={current.legal_name ?? ''}
+							onChange={(e) => setForm({ ...current, legal_name: e.target.value })}
+						/>
+					</Field>
+					<Field label="Trade name">
+						<Input
+							value={current.trade_name ?? ''}
+							onChange={(e) => setForm({ ...current, trade_name: e.target.value })}
+						/>
+					</Field>
+					<Field label="GSTIN">
+						<Input
+							value={current.gstin ?? ''}
+							onChange={(e) => setForm({ ...current, gstin: e.target.value })}
+						/>
+					</Field>
+					<Field label="CIN">
+						<Input value={current.cin ?? ''} onChange={(e) => setForm({ ...current, cin: e.target.value })} />
+					</Field>
+					<Field label="State code">
+						<Input
+							value={current.state_code ?? ''}
+							onChange={(e) => setForm({ ...current, state_code: e.target.value })}
+						/>
+					</Field>
+					<Field label="Address line">
+						<Input
+							value={address.line1 ?? ''}
+							onChange={(e) =>
+								setForm({ ...current, address: { ...address, line1: e.target.value } })
+							}
+						/>
+					</Field>
+					<Field label="UPI VPA">
+						<Input
+							value={bank.upi ?? ''}
+							onChange={(e) =>
+								setForm({ ...current, bank_upi: { ...bank, upi: e.target.value } })
+							}
+							placeholder="company@upi"
+						/>
+					</Field>
+					<Field label="Bank account">
+						<Input
+							value={bank.bank_account ?? ''}
+							onChange={(e) =>
+								setForm({ ...current, bank_upi: { ...bank, bank_account: e.target.value } })
+							}
+						/>
+					</Field>
+					<Field label="IFSC">
+						<Input
+							value={bank.ifsc ?? ''}
+							onChange={(e) =>
+								setForm({ ...current, bank_upi: { ...bank, ifsc: e.target.value } })
+							}
+						/>
+					</Field>
+					<Field label="WhatsApp business number">
+						<Input
+							value={bank.whatsapp ?? ''}
+							onChange={(e) =>
+								setForm({ ...current, bank_upi: { ...bank, whatsapp: e.target.value } })
+							}
+							placeholder="+91…"
+						/>
+					</Field>
+					<Button
+						variant="dark"
+						disabled={update.isPending}
+						onClick={() => void update.mutateAsync(current)}
+					>
+						{update.isPending ? 'Saving…' : 'Save company profile'}
+					</Button>
+				</div>
+			) : null}
+
+			{tab === 'Users' ? <UsersSection /> : null}
+			{tab === 'Billing' ? <BillingSection /> : null}
+			{tab === 'Privacy' ? <PrivacySection /> : null}
+			{tab === 'Invoice series' ? <SeriesSection /> : null}
 		</ModulePage>
 	);
 }
@@ -1282,7 +1501,7 @@ function UsersSection() {
 	const [form, setForm] = useState({ name: '', email: '', role: 'member' });
 
 	return (
-		<div className="mt-8 max-w-xl space-y-3">
+		<div className="max-w-xl space-y-3">
 			<div className="flex items-end justify-between gap-3">
 				<div>
 					<p className="text-xs font-semibold uppercase tracking-wide text-muted">Users</p>
@@ -1361,6 +1580,269 @@ function UsersSection() {
 					</Field>
 				</Modal>
 			) : null}
+		</div>
+	);
+}
+
+function BillingSection() {
+	const empty: Subscription = {
+		plan: 'starter',
+		status: 'trialing',
+		seats: 3,
+		amount_inr: 4999,
+		gst_rate: 18,
+		gst_amount: 899.82,
+		total_inr: 5898.82,
+		plans: [],
+	};
+	const { data } = useSafeQuery(['billing'], v2.billingSubscription, empty);
+	const update = useApiMutation(v2.updateBillingSubscription, ['billing']);
+	const checkout = useApiMutation(() => v2.billingCheckout(), ['billing']);
+	const sub = data ?? empty;
+	const [email, setEmail] = useState('');
+
+	return (
+		<div className="max-w-xl space-y-4 data-panel p-5">
+			<div className="flex flex-wrap items-center gap-2">
+				<span className="status-chip" data-tone={sub.status === 'active' ? 'ok' : 'warn'}>
+					{sub.status}
+				</span>
+				<p className="font-display text-xl font-bold capitalize">{sub.plan} plan</p>
+			</div>
+			<p className="text-sm text-muted">
+				₹{Number(sub.amount_inr).toLocaleString('en-IN')} + GST {Number(sub.gst_rate)}% ={' '}
+				<span className="font-semibold text-ink">
+					₹{Number(sub.total_inr).toLocaleString('en-IN')}
+				</span>
+				{' · '}
+				{sub.seats} seats
+				{sub.current_period_end ? ` · period ends ${sub.current_period_end}` : ''}
+			</p>
+			{(sub.plans?.length ?? 0) > 0 ? (
+				<Field label="Plan">
+					<Select
+						value={sub.plan}
+						onChange={(e) => void update.mutateAsync({ plan: e.target.value })}
+					>
+						{(sub.plans ?? []).map((p) => (
+							<option key={p.id} value={p.id}>
+								{p.label} · ₹{Number(p.amount_inr).toLocaleString('en-IN')} · {p.seats} seats
+							</option>
+						))}
+					</Select>
+				</Field>
+			) : null}
+			<Field label="Billing email">
+				<Input
+					value={email || sub.billing_email || ''}
+					onChange={(e) => setEmail(e.target.value)}
+					placeholder="accounts@company.in"
+				/>
+			</Field>
+			<div className="flex flex-wrap gap-2">
+				<Button
+					variant="ghost"
+					disabled={update.isPending}
+					onClick={() =>
+						void update.mutateAsync({
+							billing_email: email || sub.billing_email || undefined,
+						})
+					}
+				>
+					Save email
+				</Button>
+				<Button
+					variant="dark"
+					disabled={checkout.isPending}
+					onClick={async () => {
+						const result = await checkout.mutateAsync(undefined);
+						if (result.checkout_url) {
+							window.open(result.checkout_url, '_blank', 'noopener,noreferrer');
+						}
+					}}
+				>
+					{checkout.isPending ? 'Starting…' : 'Checkout'}
+				</Button>
+			</div>
+		</div>
+	);
+}
+
+function PrivacySection() {
+	const { data = [] } = useSafeQuery(['consents'], v2.privacyConsents, [] as ConsentRecord[]);
+	const [subjectType, setSubjectType] = useState('lead');
+	const [subjectId, setSubjectId] = useState('');
+	const [exportResult, setExportResult] = useState<Record<string, unknown> | null>(null);
+	const [busy, setBusy] = useState(false);
+
+	const runExport = async () => {
+		setBusy(true);
+		try {
+			const result = await v2.privacyExport({ subject_type: subjectType, subject_id: subjectId });
+			setExportResult(result.data);
+		} finally {
+			setBusy(false);
+		}
+	};
+
+	const runDelete = async () => {
+		if (!window.confirm('Anonymize this subject? This cannot be undone.')) return;
+		setBusy(true);
+		try {
+			await v2.privacyDelete({ subject_type: subjectType, subject_id: subjectId });
+			setExportResult(null);
+		} finally {
+			setBusy(false);
+		}
+	};
+
+	return (
+		<div className="space-y-6">
+			<div className="max-w-xl space-y-3 data-panel p-5">
+				<p className="text-xs font-semibold uppercase tracking-wide text-muted">Data subject request</p>
+				<Field label="Subject type">
+					<Select value={subjectType} onChange={(e) => setSubjectType(e.target.value)}>
+						<option value="lead">lead</option>
+						<option value="candidate">candidate</option>
+					</Select>
+				</Field>
+				<Field label="Subject id">
+					<Input value={subjectId} onChange={(e) => setSubjectId(e.target.value)} placeholder="UUID" />
+				</Field>
+				<div className="flex flex-wrap gap-2">
+					<Button variant="ghost" disabled={busy || !subjectId} onClick={() => void runExport()}>
+						Export
+					</Button>
+					<Button variant="dark" disabled={busy || !subjectId} onClick={() => void runDelete()}>
+						Delete / anonymize
+					</Button>
+				</div>
+				{exportResult ? (
+					<pre className="overflow-auto rounded-xl bg-mist px-3 py-2 text-xs text-ink">
+						{JSON.stringify(exportResult, null, 2)}
+					</pre>
+				) : null}
+			</div>
+			<div className="max-w-2xl space-y-3">
+				<p className="text-xs font-semibold uppercase tracking-wide text-muted">Consents</p>
+				{data.length ? (
+					<div className="data-panel">
+						<table className="data-table">
+							<thead>
+								<tr>
+									<th className="px-4 py-3">Subject</th>
+									<th className="px-4 py-3">Purpose</th>
+									<th className="px-4 py-3">Granted</th>
+									<th className="px-4 py-3">When</th>
+								</tr>
+							</thead>
+							<tbody>
+								{data.map((c) => (
+									<tr key={c.id} className="border-t border-line">
+										<td className="px-4 py-3 text-sm">
+											{c.subject_type} · {c.subject_id.slice(0, 8)}…
+										</td>
+										<td className="px-4 py-3 text-sm">{c.purpose}</td>
+										<td className="px-4 py-3">
+											<span className="status-chip" data-tone={c.granted ? 'ok' : 'bad'}>
+												{c.granted ? 'yes' : 'no'}
+											</span>
+										</td>
+										<td className="px-4 py-3 text-xs text-muted">
+											{new Date(c.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+										</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				) : (
+					<p className="data-panel px-4 py-6 text-sm text-muted">No consent records yet.</p>
+				)}
+			</div>
+		</div>
+	);
+}
+
+function SeriesSection() {
+	const { data = [] } = useSafeQuery(['invoice-series'], v2.invoiceSeries, [] as InvoiceSeries[]);
+	const update = useApiMutation(
+		({ id, ...body }: { id: string } & Partial<InvoiceSeries>) => v2.updateInvoiceSeries(id, body),
+		['invoice-series'],
+	);
+	const [drafts, setDrafts] = useState<Record<string, Partial<InvoiceSeries>>>({});
+
+	return (
+		<div className="max-w-xl space-y-3">
+			<p className="text-sm text-muted">Edit invoice number prefixes and padding for tax invoices and credit notes.</p>
+			{data.length ? (
+				data.map((row) => {
+					const draft = drafts[row.id] ?? {};
+					const prefix = draft.prefix ?? row.prefix;
+					const pad = draft.pad_width ?? row.pad_width;
+					const next = draft.next_seq ?? row.next_seq;
+					return (
+						<div key={row.id} className="space-y-3 data-panel p-4">
+							<p className="text-xs font-semibold uppercase tracking-wide text-muted">
+								{row.document_type.replace('_', ' ')}
+								{row.fy_aware ? ' · FY-aware' : ''}
+							</p>
+							<Field label="Prefix">
+								<Input
+									value={prefix}
+									onChange={(e) =>
+										setDrafts({ ...drafts, [row.id]: { ...draft, prefix: e.target.value } })
+									}
+								/>
+							</Field>
+							<div className="grid grid-cols-2 gap-3">
+								<Field label="Next sequence">
+									<Input
+										type="number"
+										value={String(next)}
+										onChange={(e) =>
+											setDrafts({
+												...drafts,
+												[row.id]: { ...draft, next_seq: Number(e.target.value) },
+											})
+										}
+									/>
+								</Field>
+								<Field label="Pad width">
+									<Input
+										type="number"
+										value={String(pad)}
+										onChange={(e) =>
+											setDrafts({
+												...drafts,
+												[row.id]: { ...draft, pad_width: Number(e.target.value) },
+											})
+										}
+									/>
+								</Field>
+							</div>
+							<Button
+								variant="dark"
+								disabled={update.isPending}
+								onClick={() =>
+									void update.mutateAsync({
+										id: row.id,
+										prefix,
+										next_seq: Number(next),
+										pad_width: Number(pad),
+									})
+								}
+							>
+								Save series
+							</Button>
+						</div>
+					);
+				})
+			) : (
+				<p className="data-panel px-4 py-6 text-sm text-muted">
+					Series will appear after the first invoice number preview.
+				</p>
+			)}
 		</div>
 	);
 }
