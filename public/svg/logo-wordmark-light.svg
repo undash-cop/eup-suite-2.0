@@ -1,21 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" fill="none" role="img" aria-label="EUP Suite 3.0">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" fill="none" role="img" aria-label="EUP Suite 3.0">
   <defs>
-    <linearGradient id="petalBlueL" x1="40" y1="18" x2="90" y2="120" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#6BB6FF"/>
-      <stop offset="1" stop-color="#3B78F0"/>
+    <linearGradient id="petalBlueL" x1="32" y1="14" x2="72" y2="96" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4DA3FF"/>
+      <stop offset="1" stop-color="#1B57D6"/>
     </linearGradient>
-    <linearGradient id="petalGreenL" x1="95" y1="10" x2="130" y2="120" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#A6F05A"/>
-      <stop offset="1" stop-color="#3CB84A"/>
+    <linearGradient id="petalGreenL" x1="76" y1="8" x2="104" y2="96" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8BE34A"/>
+      <stop offset="1" stop-color="#2F9B3A"/>
     </linearGradient>
-    <linearGradient id="petalOrangeL" x1="20" y1="95" x2="110" y2="130" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#FFB15A"/>
-      <stop offset="1" stop-color="#F05535"/>
+    <linearGradient id="petalOrangeL" x1="16" y1="76" x2="88" y2="104" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF9A3C"/>
+      <stop offset="1" stop-color="#E0452B"/>
     </linearGradient>
   </defs>
-  <path d="M78 118C56 92 34 68 42 40C62 34 84 58 96 86C100 96 94 110 78 118Z" fill="url(#petalBlueL)"/>
-  <path d="M96 86C104 48 118 18 146 22C152 52 136 86 116 112C108 122 100 112 96 86Z" fill="url(#petalGreenL)"/>
-  <path d="M78 118C48 120 24 112 22 94C42 88 66 96 88 108C96 112 90 118 78 118Z" fill="url(#petalOrangeL)"/>
-  <text x="180" y="74" fill="#F8FBFC" font-family="Syne, Outfit, Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="0.04em">EUP SUITE 3.0</text>
-  <text x="180" y="112" fill="#A8D9D1" font-family="Outfit, Arial, sans-serif" font-size="22" font-weight="500">2027 ready AI platform</text>
+  <path d="M62 94C45 73 27 54 34 32C50 27 67 46 77 69C80 77 75 88 62 94Z" fill="url(#petalBlueL)"/>
+  <path d="M77 69C83 38 95 14 117 18C122 42 109 69 93 90C86 98 80 90 77 69Z" fill="url(#petalGreenL)"/>
+  <path d="M62 94C38 96 19 89 18 75C34 70 53 77 70 86C77 90 72 94 62 94Z" fill="url(#petalOrangeL)"/>
+  <text x="144" y="78" fill="#F7FAFB" font-family="Bricolage Grotesque, Syne, Arial, sans-serif" font-size="42" font-weight="800" letter-spacing="0.02em">EUP Suite 3.0</text>
 </svg>
