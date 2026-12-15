@@ -16,9 +16,14 @@ import {
 	SettingsPage,
 } from '@/pages/app/growMoneyPeoplePages';
 import { ProjectsPage, TasksPage, TimesheetsPage } from '@/pages/app/workPages';
+import { AboutPage } from '@/pages/marketing/AboutPage';
+import { ContactPage } from '@/pages/marketing/ContactPage';
 import { FeaturesPage } from '@/pages/marketing/FeaturesPage';
 import { HomePage } from '@/pages/marketing/HomePage';
 import { PricingPage } from '@/pages/marketing/PricingPage';
+import { PrivacyPage } from '@/pages/marketing/PrivacyPage';
+import { SecurityPage } from '@/pages/marketing/SecurityPage';
+import { SolutionsPage } from '@/pages/marketing/SolutionsPage';
 import { PublicFormPage } from '@/pages/public/PublicFormPage';
 
 const queryClient = new QueryClient({
@@ -39,7 +44,12 @@ export default function App() {
 					<Route element={<MarketingShell />}>
 						<Route index element={<HomePage />} />
 						<Route path="features" element={<FeaturesPage />} />
+						<Route path="solutions" element={<SolutionsPage />} />
 						<Route path="pricing" element={<PricingPage />} />
+						<Route path="security" element={<SecurityPage />} />
+						<Route path="about" element={<AboutPage />} />
+						<Route path="contact" element={<ContactPage />} />
+						<Route path="privacy" element={<PrivacyPage />} />
 					</Route>
 
 					<Route

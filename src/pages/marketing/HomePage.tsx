@@ -261,13 +261,13 @@ export function HomePage() {
 								Get started
 							</Button>
 						</Link>
-						<Link to="/pricing">
+						<Link to="/solutions">
 							<Button
 								variant="ghost"
 								size="lg"
 								className="border-paper/20 bg-transparent text-paper hover:bg-paper/10"
 							>
-								View pricing
+								See solutions
 							</Button>
 						</Link>
 					</div>

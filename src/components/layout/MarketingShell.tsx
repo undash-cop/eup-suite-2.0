@@ -5,9 +5,36 @@ import { product } from '@/config/product';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 
-const links = [
+const primaryLinks = [
 	{ to: '/features', label: 'Product' },
+	{ to: '/solutions', label: 'Solutions' },
 	{ to: '/pricing', label: 'Pricing' },
+	{ to: '/security', label: 'Security' },
+];
+
+const footerColumns = [
+	{
+		title: 'Product',
+		links: [
+			{ to: '/features', label: 'Features' },
+			{ to: '/solutions', label: 'Solutions' },
+			{ to: '/pricing', label: 'Pricing' },
+			{ to: '/security', label: 'Security' },
+		],
+	},
+	{
+		title: 'Company',
+		links: [
+			{ to: '/about', label: 'About' },
+			{ to: '/contact', label: 'Contact' },
+			{ to: '/privacy', label: 'Privacy' },
+		],
+	},
+	{
+		title: 'Workspace',
+		links: [{ to: '/app', label: 'Open app' }],
+		external: [{ href: `mailto:${product.salesEmail}`, label: 'Email sales' }],
+	},
 ];
 
 const FOOTER_YEAR = 2026;
@@ -20,8 +47,8 @@ export function MarketingShell() {
 			<header className="sticky top-0 z-30 border-b border-line/70 bg-paper/75 backdrop-blur-xl">
 				<div className="mx-auto flex h-[4.25rem] max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
 					<BrandLogo variant="light" imgClassName="h-8 sm:h-9" showTagline={false} />
-					<nav className="hidden items-center gap-1 sm:flex">
-						{links.map((link) => (
+					<nav className="hidden items-center gap-1 lg:flex">
+						{primaryLinks.map((link) => (
 							<NavLink
 								key={link.to}
 								to={link.to}
@@ -43,7 +70,7 @@ export function MarketingShell() {
 					</nav>
 					<button
 						type="button"
-						className="rounded-full border border-line px-3.5 py-1.5 text-sm font-semibold sm:hidden"
+						className="rounded-full border border-line px-3.5 py-1.5 text-sm font-semibold lg:hidden"
 						aria-expanded={open}
 						aria-label="Menu"
 						onClick={() => setOpen((v) => !v)}
@@ -52,9 +79,9 @@ export function MarketingShell() {
 					</button>
 				</div>
 				{open ? (
-					<div className="border-t border-line bg-paper px-4 py-3 sm:hidden">
+					<div className="border-t border-line bg-paper px-4 py-3 lg:hidden">
 						<div className="flex flex-col gap-1">
-							{links.map((link) => (
+							{primaryLinks.map((link) => (
 								<Link
 									key={link.to}
 									to={link.to}
@@ -64,6 +91,20 @@ export function MarketingShell() {
 									{link.label}
 								</Link>
 							))}
+							<Link
+								to="/about"
+								className="rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-mist"
+								onClick={() => setOpen(false)}
+							>
+								About
+							</Link>
+							<Link
+								to="/contact"
+								className="rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-mist"
+								onClick={() => setOpen(false)}
+							>
+								Contact
+							</Link>
 							<Link to="/app" onClick={() => setOpen(false)} className="mt-1">
 								<Button variant="primary" className="w-full">
 									Get started
@@ -89,30 +130,50 @@ export function MarketingShell() {
 						</p>
 					</div>
 					<div className="grid grid-cols-2 gap-10 text-sm sm:grid-cols-3">
-						<div className="space-y-2.5">
-							<p className="font-semibold text-ink">Product</p>
-							<Link to="/features" className="block text-muted transition hover:text-ink">
-								Features
-							</Link>
-							<Link to="/pricing" className="block text-muted transition hover:text-ink">
-								Pricing
-							</Link>
-						</div>
-						<div className="space-y-2.5">
-							<p className="font-semibold text-ink">Workspace</p>
-							<Link to="/app" className="block text-muted transition hover:text-ink">
-								Open app
-							</Link>
-							<a href={`mailto:${product.salesEmail}`} className="block text-muted transition hover:text-ink">
-								Contact sales
-							</a>
-						</div>
+						{footerColumns.map((column) => (
+							<div key={column.title} className="space-y-2.5">
+								<p className="font-semibold text-ink">{column.title}</p>
+								{column.links.map((link) => (
+									<Link
+										key={link.to}
+										to={link.to}
+										className="block text-muted transition hover:text-ink"
+									>
+										{link.label}
+									</Link>
+								))}
+								{'external' in column && column.external
+									? column.external.map((link) => (
+											<a
+												key={link.href}
+												href={link.href}
+												className="block text-muted transition hover:text-ink"
+											>
+												{link.label}
+											</a>
+										))
+									: null}
+							</div>
+						))}
 					</div>
 				</div>
 				<div className="border-t border-line">
-					<p className="mx-auto max-w-6xl px-4 py-4 text-xs text-muted md:px-6">
-						© {FOOTER_YEAR} {product.builderName}. {product.tagline}.
-					</p>
+					<div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4 text-xs text-muted sm:flex-row sm:items-center sm:justify-between md:px-6">
+						<p>
+							© {FOOTER_YEAR} {product.builderName}. {product.tagline}.
+						</p>
+						<div className="flex flex-wrap gap-4">
+							<Link to="/privacy" className="hover:text-ink">
+								Privacy
+							</Link>
+							<Link to="/security" className="hover:text-ink">
+								Security
+							</Link>
+							<Link to="/contact" className="hover:text-ink">
+								Contact
+							</Link>
+						</div>
+					</div>
 				</div>
 			</footer>
 		</div>
