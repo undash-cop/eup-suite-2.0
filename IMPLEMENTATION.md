@@ -67,7 +67,7 @@ Set on `window` in `public/custom/main.js` (see `src/config/runtime.ts`):
 
 ## Backend env vars (reference)
 
-There is no checked-in `.env.example` in the API repo snapshot used with this suite; source of truth is Fast EUP Server `app/core/settings.py` and `V2_API.md`. Typical variables:
+Copy Fast EUP Server `.env.example` → `.env`. Source of truth: `app/core/settings.py`, `V2_API.md`, and `.env.example`. Typical variables:
 
 | Variable | Purpose |
 |----------|---------|
