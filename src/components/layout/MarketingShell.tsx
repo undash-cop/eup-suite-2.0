@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn';
 
 const primaryLinks = [
 	{ to: '/features', label: 'Product' },
-	{ to: '/solutions', label: 'Solutions' },
+	{ to: '/demo', label: 'Demo' },
 	{ to: '/gst', label: 'GST' },
 	{ to: '/pricing', label: 'Pricing' },
 ];
@@ -18,7 +18,9 @@ const footerColumns = [
 		links: [
 			{ to: '/features', label: 'Features' },
 			{ to: '/solutions', label: 'Solutions' },
-			{ to: '/customers', label: 'Customers' },
+			{ to: '/demo', label: 'Demo' },
+			{ to: '/ai', label: 'AI layer' },
+			{ to: '/compare', label: 'Compare' },
 			{ to: '/gst', label: 'GST for India' },
 			{ to: '/pricing', label: 'Pricing' },
 		],
@@ -26,10 +28,10 @@ const footerColumns = [
 	{
 		title: 'Resources',
 		links: [
+			{ to: '/customers', label: 'Customers' },
 			{ to: '/faq', label: 'FAQ' },
 			{ to: '/security', label: 'Security' },
 			{ to: '/changelog', label: 'Changelog' },
-			{ to: '/privacy', label: 'Privacy' },
 		],
 	},
 	{
@@ -37,6 +39,8 @@ const footerColumns = [
 		links: [
 			{ to: '/about', label: 'About' },
 			{ to: '/contact', label: 'Contact' },
+			{ to: '/privacy', label: 'Privacy' },
+			{ to: '/terms', label: 'Terms' },
 			{ to: '/app', label: 'Open app' },
 		],
 		external: [{ href: `mailto:${product.salesEmail}`, label: 'Email sales' }],
@@ -98,9 +102,10 @@ export function MarketingShell() {
 								</Link>
 							))}
 							{[
-								{ to: '/customers', label: 'Customers' },
+								{ to: '/solutions', label: 'Solutions' },
+								{ to: '/ai', label: 'AI' },
+								{ to: '/compare', label: 'Compare' },
 								{ to: '/faq', label: 'FAQ' },
-								{ to: '/security', label: 'Security' },
 								{ to: '/about', label: 'About' },
 								{ to: '/contact', label: 'Contact' },
 							].map((link) => (
@@ -171,14 +176,14 @@ export function MarketingShell() {
 							© {FOOTER_YEAR} {product.builderName}. {product.tagline}.
 						</p>
 						<div className="flex flex-wrap gap-4">
-							<Link to="/faq" className="hover:text-ink">
-								FAQ
-							</Link>
 							<Link to="/privacy" className="hover:text-ink">
 								Privacy
 							</Link>
-							<Link to="/changelog" className="hover:text-ink">
-								Changelog
+							<Link to="/terms" className="hover:text-ink">
+								Terms
+							</Link>
+							<Link to="/security" className="hover:text-ink">
+								Security
 							</Link>
 							<Link to="/contact" className="hover:text-ink">
 								Contact

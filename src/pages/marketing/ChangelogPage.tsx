@@ -9,7 +9,7 @@ const entries = [
 		date: 'Dec 2026',
 		tag: 'Marketing',
 		title: 'Public site expands',
-		body: 'Solutions, Security, About, Contact, Privacy, FAQ, GST, Customers, and Changelog landings — single production look.',
+		body: 'Solutions, Demo, AI, Compare, GST, FAQ, Customers, Changelog, Security, About, Contact, Privacy, and Terms — single production look.',
 	},
 	{
 		date: 'Dec 2026',

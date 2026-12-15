@@ -67,9 +67,9 @@ export function HomePage() {
 									Get started
 								</Button>
 							</Link>
-							<Link to="/features">
+							<Link to="/demo">
 								<Button variant="ghost" size="lg">
-									See product
+									Interactive demo
 								</Button>
 							</Link>
 						</motion.div>
@@ -110,15 +110,15 @@ export function HomePage() {
 					<div>
 						<p className="eyebrow text-teal-deep">Explore</p>
 						<p className="mt-1 font-display text-xl font-bold tracking-tight md:text-2xl">
-							GST, FAQ, customer journeys, and what’s new
+							Demo, AI, compare, and GST for India
 						</p>
 					</div>
 					<div className="flex flex-wrap gap-2">
 						{[
+							{ to: '/demo', label: 'Interactive demo' },
+							{ to: '/ai', label: 'AI layer' },
+							{ to: '/compare', label: 'Compare' },
 							{ to: '/gst', label: 'GST for India' },
-							{ to: '/faq', label: 'FAQ' },
-							{ to: '/customers', label: 'Customers' },
-							{ to: '/changelog', label: 'Changelog' },
 						].map((link) => (
 							<Link
 								key={link.to}
