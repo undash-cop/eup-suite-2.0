@@ -41,6 +41,7 @@ export const appNav: NavItemExtra[] = [
 	{ label: 'Schedule', to: '/app/schedule', group: 'Grow' },
 	{ label: 'Marketing', to: '/app/marketing', group: 'Grow' },
 	{ label: 'Clients', to: '/app/clients', group: 'Money' },
+	{ label: 'Estimates', to: '/app/estimates', group: 'Money' },
 	{ label: 'GST Invoices', to: '/app/invoices', group: 'Money' },
 	{ label: 'ATS', to: '/app/ats', group: 'People' },
 	{ label: 'Onboarding', to: '/app/onboarding', hideWhenGstin: true, secondary: true },

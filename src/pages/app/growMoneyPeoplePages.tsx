@@ -1500,6 +1500,9 @@ export function InvoicesPage() {
 				onAction={() => void openCreate()}
 				toolbar={
 					<>
+						<Link className="link-action text-sm" to="/app/estimates">
+							Estimates →
+						</Link>
 						<Button
 							variant="ghost"
 							onClick={() => void downloadAuthenticatedCsv('/exports/invoices.csv', 'invoices.csv')}

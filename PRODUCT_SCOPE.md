@@ -54,6 +54,7 @@ These are the product surfaces that ship in the nav.
 | Module | Includes | Notes |
 |--------|----------|-------|
 | **Clients** | Bill-to parties, GSTIN, address | Shared with delivery context |
+| **Estimates** | Multi-line GST quotations → convert to tax invoice | Zoho Books–lite |
 | **GST Invoices** | Invoice series, HSN/SAC, CGST/SGST/IGST, PDF, payment status, credit notes (basic) | India-first |
 
 ### People
@@ -148,9 +149,15 @@ Phased depth inside the locked modules above — not new nav products. MailBox, 
 |------|-----------|
 | **Schedule (Calendly-lite)** | Booking pages with weekly availability + duration/buffer; public `/b/{id}` slot picker; book → lead (`contacted`) or ATS candidate (`interview`) + Task; cancel frees slot |
 
-### Phase 2 (next depth)
+### Phase 2a (shipping — Estimates)
 
-- Estimates → convert to GST invoice; recurring invoices
+| Area | Expansion |
+|------|-----------|
+| **Estimates** | Multi-line GST estimate (EST series); status draft/sent/accepted/declined; convert → tax invoice |
+
+### Phase 2 (remaining)
+
+- Recurring invoices
 - Email logging / lite sync on leads (not a MailBox product)
 - Google Calendar sync for tasks & events (two-way with Schedule bookings)
 - Outbound webhooks for form submit / invoice paid / lead stage / booking confirmed
@@ -181,6 +188,7 @@ Grow
   Marketing lite
 Money
   Clients
+  Estimates
   GST Invoices
 People
   ATS
@@ -200,7 +208,7 @@ Settings
 | Forms & Capture | Phase 1: field builder, responses, textarea/select public |
 | Schedule | Phase 1b: Calendly-lite booking → CRM/ATS pipeline |
 | Marketing lite | Implemented (lists + members) |
-| Clients + GST Invoices | Phase 1: multi-line GST builder; clients CSV + address |
+| Clients + Estimates + GST Invoices | Phase 1 multi-line invoices; Phase 2a estimates → convert; clients CSV |
 | ATS | Implemented (pipeline + hire → team user) |
 | AI layer | Implemented (home brief, follow-ups, summarize, project risk, reminders) |
 | Platform must-haves (WhatsApp, Razorpay, DPDP, onboarding, INR billing) | Implemented in Settings + invoice flows |
