@@ -286,6 +286,7 @@ export type Task = {
 	status: string;
 	due_at?: string | null;
 	description?: string | null;
+	tags?: string[];
 };
 
 export type Project = {
@@ -387,7 +388,7 @@ export type PaymentLink = {
 	message: string;
 };
 
-export type PaymentProviderName = 'razorpay' | 'payu' | 'phonepe' | 'paypal';
+export type PaymentProviderName = 'razorpay' | 'payu' | 'phonepe' | 'paypal' | 'cashfree';
 export type PaymentProviderPublic = {
 	enabled: boolean;
 	connected: boolean;
@@ -395,6 +396,7 @@ export type PaymentProviderPublic = {
 	label: string;
 	key_id?: string;
 	key_secret_masked?: string | null;
+	webhook_secret_masked?: string | null;
 	merchant_key?: string;
 	merchant_salt_masked?: string | null;
 	merchant_id?: string;
@@ -402,6 +404,8 @@ export type PaymentProviderPublic = {
 	salt_key_masked?: string | null;
 	client_id?: string;
 	client_secret_masked?: string | null;
+	app_id?: string;
+	secret_key_masked?: string | null;
 };
 export type PaymentIntegrations = {
 	default: string;
@@ -413,6 +417,7 @@ export type PaymentIntegrationUpsert = {
 	set_default?: boolean;
 	key_id?: string;
 	key_secret?: string;
+	webhook_secret?: string;
 	merchant_key?: string;
 	merchant_salt?: string;
 	merchant_id?: string;
@@ -420,6 +425,8 @@ export type PaymentIntegrationUpsert = {
 	salt_index?: string;
 	client_id?: string;
 	client_secret?: string;
+	app_id?: string;
+	secret_key?: string;
 };
 export type ActivityEvent = {
 	id: string;

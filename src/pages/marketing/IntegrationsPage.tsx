@@ -7,12 +7,17 @@ const connectors = [
 	{
 		name: 'Your merchants',
 		where: 'Settings → Payments',
-		body: 'Connect Razorpay, PayU, PhonePe, or PayPal with your own keys. Invoice checkouts settle to your Pvt Ltd.',
+		body: 'Connect Razorpay, PayU, PhonePe, PayPal, or Cashfree with your own keys. Invoice checkouts settle to your Pvt Ltd.',
 	},
 	{
 		name: 'Company UPI',
 		where: 'Settings → Payments',
 		body: 'Set your VPA next to gateways. Fallback when no merchant is connected.',
+	},
+	{
+		name: 'Cashfree',
+		where: 'Settings → Payments',
+		body: 'Cashfree app id + secret for UPI, cards, and netbanking collect on GST invoices.',
 	},
 	{
 		name: 'WhatsApp',
@@ -49,7 +54,7 @@ export function IntegrationsPage() {
 			<MarketingHero
 				eyebrow="Integrations"
 				title="Named lite connectors — not a marketplace"
-				body="Bring your own Razorpay, PayU, PhonePe, or PayPal for GST collections. WhatsApp, exports, and AI stay lite — no marketplace."
+				body="Bring your own Razorpay, PayU, PhonePe, PayPal, or Cashfree for GST collections. WhatsApp, exports, and AI stay lite — no marketplace."
 			>
 				<div className="flex flex-wrap gap-3">
 					<Link to="/whatsapp">
