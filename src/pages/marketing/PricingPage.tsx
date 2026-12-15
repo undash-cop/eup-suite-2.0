@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn';
 const tiers = [
 	{
 		name: 'Solo',
-		price: '₹999',
+		price: '₹49',
 		period: '/mo',
 		blurb: 'One founder running the whole loop alone.',
 		points: [
@@ -22,7 +22,7 @@ const tiers = [
 	},
 	{
 		name: 'Team',
-		price: '₹1,999',
+		price: '₹99',
 		period: '/mo',
 		blurb: 'The fair default for 2–3 person Indian Pvt Ltds.',
 		points: [
@@ -41,7 +41,7 @@ const included = [
 	{ title: 'No module paywalls', body: 'Tasks, CRM lite, GST invoices, ATS, and AI assists ship on every plan — per product scope.' },
 	{ title: 'GST on the bill', body: 'Prices above are pre-GST. Your company gets an 18% GST invoice for the subscription.' },
 	{ title: '14-day trial', body: 'Self-serve onboarding with live workspace access. Card only when you choose a paid plan.' },
-	{ title: 'Annual option', body: 'Pay yearly and keep ~2 months — Solo ₹9,990/yr · Team ₹19,990/yr (pre-GST).' },
+	{ title: 'Annual option', body: 'Pay yearly and keep ~2 months — Solo ₹490/yr · Team ₹990/yr (pre-GST).' },
 ];
 
 export function PricingPage() {
@@ -57,10 +57,10 @@ export function PricingPage() {
 						animate={{ opacity: 1, y: 0 }}
 						className="display-lg mx-auto mt-4 max-w-3xl text-ink"
 					>
-						Fair INR pricing for micro Pvt Ltds
+						Two-digit INR pricing for micro Pvt Ltds
 					</motion.h1>
 					<p className="mx-auto mt-5 max-w-xl text-base text-muted md:text-lg">
-						One company OS — not a feature ladder. Full founder loop on every plan. GST invoiced. Self-serve.
+						₹49 Solo · ₹99 Team. Full founder loop on every plan — no feature ladder. GST invoiced. Self-serve.
 					</p>
 				</div>
 			</section>
