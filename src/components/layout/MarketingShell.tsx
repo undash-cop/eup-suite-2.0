@@ -8,8 +8,8 @@ import { cn } from '@/lib/cn';
 const primaryLinks = [
 	{ to: '/features', label: 'Product' },
 	{ to: '/solutions', label: 'Solutions' },
+	{ to: '/gst', label: 'GST' },
 	{ to: '/pricing', label: 'Pricing' },
-	{ to: '/security', label: 'Security' },
 ];
 
 const footerColumns = [
@@ -18,8 +18,18 @@ const footerColumns = [
 		links: [
 			{ to: '/features', label: 'Features' },
 			{ to: '/solutions', label: 'Solutions' },
+			{ to: '/customers', label: 'Customers' },
+			{ to: '/gst', label: 'GST for India' },
 			{ to: '/pricing', label: 'Pricing' },
+		],
+	},
+	{
+		title: 'Resources',
+		links: [
+			{ to: '/faq', label: 'FAQ' },
 			{ to: '/security', label: 'Security' },
+			{ to: '/changelog', label: 'Changelog' },
+			{ to: '/privacy', label: 'Privacy' },
 		],
 	},
 	{
@@ -27,12 +37,8 @@ const footerColumns = [
 		links: [
 			{ to: '/about', label: 'About' },
 			{ to: '/contact', label: 'Contact' },
-			{ to: '/privacy', label: 'Privacy' },
+			{ to: '/app', label: 'Open app' },
 		],
-	},
-	{
-		title: 'Workspace',
-		links: [{ to: '/app', label: 'Open app' }],
 		external: [{ href: `mailto:${product.salesEmail}`, label: 'Email sales' }],
 	},
 ];
@@ -91,20 +97,22 @@ export function MarketingShell() {
 									{link.label}
 								</Link>
 							))}
-							<Link
-								to="/about"
-								className="rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-mist"
-								onClick={() => setOpen(false)}
-							>
-								About
-							</Link>
-							<Link
-								to="/contact"
-								className="rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-mist"
-								onClick={() => setOpen(false)}
-							>
-								Contact
-							</Link>
+							{[
+								{ to: '/customers', label: 'Customers' },
+								{ to: '/faq', label: 'FAQ' },
+								{ to: '/security', label: 'Security' },
+								{ to: '/about', label: 'About' },
+								{ to: '/contact', label: 'Contact' },
+							].map((link) => (
+								<Link
+									key={link.to}
+									to={link.to}
+									className="rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-mist"
+									onClick={() => setOpen(false)}
+								>
+									{link.label}
+								</Link>
+							))}
 							<Link to="/app" onClick={() => setOpen(false)} className="mt-1">
 								<Button variant="primary" className="w-full">
 									Get started
@@ -163,11 +171,14 @@ export function MarketingShell() {
 							© {FOOTER_YEAR} {product.builderName}. {product.tagline}.
 						</p>
 						<div className="flex flex-wrap gap-4">
+							<Link to="/faq" className="hover:text-ink">
+								FAQ
+							</Link>
 							<Link to="/privacy" className="hover:text-ink">
 								Privacy
 							</Link>
-							<Link to="/security" className="hover:text-ink">
-								Security
+							<Link to="/changelog" className="hover:text-ink">
+								Changelog
 							</Link>
 							<Link to="/contact" className="hover:text-ink">
 								Contact

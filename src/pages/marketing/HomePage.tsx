@@ -105,6 +105,33 @@ export function HomePage() {
 				</div>
 			</section>
 
+			<section className="border-b border-line bg-canvas">
+				<div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 sm:flex-row sm:items-center sm:justify-between md:px-6">
+					<div>
+						<p className="eyebrow text-teal-deep">Explore</p>
+						<p className="mt-1 font-display text-xl font-bold tracking-tight md:text-2xl">
+							GST, FAQ, customer journeys, and what’s new
+						</p>
+					</div>
+					<div className="flex flex-wrap gap-2">
+						{[
+							{ to: '/gst', label: 'GST for India' },
+							{ to: '/faq', label: 'FAQ' },
+							{ to: '/customers', label: 'Customers' },
+							{ to: '/changelog', label: 'Changelog' },
+						].map((link) => (
+							<Link
+								key={link.to}
+								to={link.to}
+								className="rounded-full border border-line bg-paper px-4 py-2 text-sm font-semibold transition hover:bg-mist"
+							>
+								{link.label}
+							</Link>
+						))}
+					</div>
+				</div>
+			</section>
+
 			<InteractiveProductFlow />
 
 			{/* Three pillars */}
