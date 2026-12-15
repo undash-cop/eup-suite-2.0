@@ -5,9 +5,14 @@ import { Button } from '@/components/ui/Button';
 
 const connectors = [
 	{
+		name: 'Your merchants',
+		where: 'Settings → Payments',
+		body: 'Connect Razorpay, PayU, PhonePe, or PayPal with your own keys. Invoice checkouts settle to your Pvt Ltd.',
+	},
+	{
 		name: 'Company UPI',
 		where: 'Money → Invoices',
-		body: 'Pay links settle to your VPA. Mark paid when UPI clears — never Undash Razorpay.',
+		body: 'Fallback VPA when no merchant is connected. Mark paid when UPI clears — never Undash Razorpay.',
 	},
 	{
 		name: 'Undash Razorpay',
@@ -49,7 +54,7 @@ export function IntegrationsPage() {
 			<MarketingHero
 				eyebrow="Integrations"
 				title="Named lite connectors — not a marketplace"
-				body="Tenant UPI for GST collections. Undash Razorpay only for EUP subscription. WhatsApp, exports, and AI stay lite — no marketplace."
+				body="Bring your own Razorpay, PayU, PhonePe, or PayPal for GST collections. Undash Razorpay only for EUP subscription. WhatsApp, exports, and AI stay lite."
 			>
 				<div className="flex flex-wrap gap-3">
 					<Link to="/whatsapp">
@@ -59,7 +64,7 @@ export function IntegrationsPage() {
 					</Link>
 					<Link to="/gst">
 						<Button variant="ghost" size="lg">
-							GST + UPI collect
+							GST + collect
 						</Button>
 					</Link>
 				</div>
@@ -67,7 +72,7 @@ export function IntegrationsPage() {
 
 			<MarketingSection
 				eyebrow="In scope"
-				title="Six connectors that earn their place"
+				title="Connectors that earn their place"
 				body="Platform must-haves from the locked 2027 scope — wired under modules, not a top-level Integrations app."
 			>
 				<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -115,7 +120,7 @@ export function IntegrationsPage() {
 
 			<MarketingCta
 				title="Connect what India founders already use"
-				body="UPI, WhatsApp, GST exports, and a light AI layer — enough to run the company without five SaaS tabs."
+				body="Your merchants, UPI, WhatsApp, GST exports, and a light AI layer — enough to run the company without five SaaS tabs."
 			/>
 		</>
 	);

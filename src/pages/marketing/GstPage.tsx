@@ -23,7 +23,7 @@ const steps = [
 ];
 
 const inclusions = [
-	{ label: 'In', items: ['HSN/SAC lines', 'CGST / SGST / IGST', 'Invoice series', 'Company UPI collect', 'Credit notes (basic)'] },
+	{ label: 'In', items: ['HSN/SAC lines', 'CGST / SGST / IGST', 'Invoice series', 'BYO merchants + UPI collect', 'Credit notes (basic)'] },
 	{ label: 'Next', items: ['E-invoice / IRP path', 'Bank QR on PDF', 'Richer GSTR packs'] },
 	{ label: 'Out', items: ['Full payroll / PF / ESI', 'Inventory / e-com sellers', 'Multi-entity ERP tax engines'] },
 ];
