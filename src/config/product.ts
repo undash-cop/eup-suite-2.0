@@ -38,6 +38,7 @@ export const appNav: NavItemExtra[] = [
 	{ label: 'Timesheets', to: '/app/timesheets', group: 'Work' },
 	{ label: 'Leads', to: '/app/leads', group: 'Grow' },
 	{ label: 'Forms', to: '/app/forms', group: 'Grow' },
+	{ label: 'Schedule', to: '/app/schedule', group: 'Grow' },
 	{ label: 'Marketing', to: '/app/marketing', group: 'Grow' },
 	{ label: 'Clients', to: '/app/clients', group: 'Money' },
 	{ label: 'GST Invoices', to: '/app/invoices', group: 'Money' },
@@ -55,7 +56,7 @@ export const marketingFeatures = [
 	{
 		key: 'grow',
 		title: 'Grow',
-		body: 'Forms → leads, light CRM, and simple marketing lists.',
+		body: 'Forms → leads, Calendly-lite schedule links, light CRM, and marketing lists.',
 	},
 	{
 		key: 'money',

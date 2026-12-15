@@ -43,6 +43,7 @@ These are the product surfaces that ship in the nav.
 |--------|----------|-------|
 | **Leads & Contacts** | Lead/contact basics, tags, activity timeline | Not full HubSpot CRM |
 | **Forms & Capture** | Public forms → lead/candidate | Inbound capture |
+| **Schedule** | Calendly-lite booking pages → CRM / ATS pipeline + meeting task | Named connectors only; no Google Calendar sync yet |
 | **Marketing lite** | Lists/tags, simple nurture notes, follow-up prompts | No ad manager / full email blast suite |
 
 **CRM lite boundary — in:** form → lead, contact/company basics, tags/lists, light follow-up  
@@ -141,12 +142,18 @@ Phased depth inside the locked modules above — not new nav products. MailBox, 
 | **Clients** | CSV import; optional address line1 on edit |
 | **Forms & Capture** | Visual field builder (text/email/tel/textarea/select, required, select options); edit fields; responses table (payload, lead link, created time); public form honors textarea/select/required |
 
+### Phase 1b (shipping with Schedule)
+
+| Area | Expansion |
+|------|-----------|
+| **Schedule (Calendly-lite)** | Booking pages with weekly availability + duration/buffer; public `/b/{id}` slot picker; book → lead (`contacted`) or ATS candidate (`interview`) + Task; cancel frees slot |
+
 ### Phase 2 (next depth)
 
 - Estimates → convert to GST invoice; recurring invoices
 - Email logging / lite sync on leads (not a MailBox product)
-- Google Calendar sync for tasks & events
-- Outbound webhooks for form submit / invoice paid / lead stage
+- Google Calendar sync for tasks & events (two-way with Schedule bookings)
+- Outbound webhooks for form submit / invoice paid / lead stage / booking confirmed
 
 ### Phase 3 (parity stretch)
 
@@ -170,6 +177,7 @@ Work
 Grow
   Leads & Contacts
   Forms & Capture
+  Schedule
   Marketing lite
 Money
   Clients
@@ -190,6 +198,7 @@ Settings
 | Timesheets | Implemented (weekly view + bill → invoice) |
 | Leads & Contacts (CRM lite) | Phase 1: kind/tags/company, notes, CSV import, filters |
 | Forms & Capture | Phase 1: field builder, responses, textarea/select public |
+| Schedule | Phase 1b: Calendly-lite booking → CRM/ATS pipeline |
 | Marketing lite | Implemented (lists + members) |
 | Clients + GST Invoices | Phase 1: multi-line GST builder; clients CSV + address |
 | ATS | Implemented (pipeline + hire → team user) |

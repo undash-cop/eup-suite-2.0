@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
@@ -11,6 +12,7 @@ import {
 	type ActivityEvent,
 	type AiFollowUp,
 	type AiSummarize,
+	type BookingPage,
 	type Candidate,
 	type Client,
 	type ConsentRecord,
@@ -184,6 +186,46 @@ function formatActivity(event: ActivityEvent) {
 		return String(event.payload.note ?? event.payload.body ?? 'Note added');
 	}
 	return event.action.split('_').join(' ');
+}
+
+function PipelineBookingBanner({ target }: { target: 'lead' | 'candidate' }) {
+	const pages = useSafeQuery(['booking-pages'], v2.bookingPages, [] as BookingPage[]);
+	const published = (pages.data ?? []).filter(
+		(p) => p.is_published && p.pipeline_target === target,
+	);
+	if (!published.length) {
+		return (
+			<div className="mb-4 rounded-[var(--radius-control)] border border-line bg-mist/60 px-4 py-3 text-sm">
+				<span className="text-muted">
+					Share a Calendly-style link so guests book into this pipeline —{' '}
+				</span>
+				<Link className="link-action" to="/app/schedule">
+					Open Schedule
+				</Link>
+			</div>
+		);
+	}
+	return (
+		<div className="mb-4 rounded-[var(--radius-control)] border border-line bg-mist/60 px-4 py-3 text-sm">
+			<p className="font-semibold">Booking links for this pipeline</p>
+			<ul className="mt-2 space-y-1">
+				{published.map((p) => (
+					<li key={p.id} className="flex flex-wrap items-center gap-3">
+						<span>{p.title}</span>
+						<button
+							type="button"
+							className="link-action"
+							onClick={() =>
+								void navigator.clipboard.writeText(`${window.location.origin}/b/${p.id}`)
+							}
+						>
+							Copy /b/{p.id.slice(0, 8)}…
+						</button>
+					</li>
+				))}
+			</ul>
+		</div>
+	);
 }
 
 export function LeadsPage() {
@@ -376,6 +418,7 @@ export function LeadsPage() {
 				emptyTitle="No leads yet"
 				emptyBody="Add a lead or publish a form — inbound interest shows up here."
 			>
+				<PipelineBookingBanner target="lead" />
 				<div className="mb-3 flex flex-wrap gap-2">
 					{LEAD_KIND_FILTERS.map((filter) => (
 						<button
@@ -2033,6 +2076,7 @@ export function AtsPage() {
 				emptyTitle="No openings yet"
 				emptyBody="Post a role and add candidates — hire converts them into team seats."
 			>
+				<PipelineBookingBanner target="candidate" />
 				<div className="space-y-6">
 					{(jobs.data?.length ?? 0) > 0 ? (
 						<div className="grid gap-3 md:grid-cols-2">
