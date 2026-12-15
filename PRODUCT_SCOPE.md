@@ -128,6 +128,29 @@ Required to compete and operate in the **2027 India** market. Ship as platform c
 
 ---
 
+## Expansion roadmap (approved)
+
+Phased depth inside the locked modules above — not new nav products. MailBox, helpdesk, and payroll stay out.
+
+### Phase 1 (shipping now)
+
+| Area | Expansion |
+|------|-----------|
+| **GST Invoices** | Zoho Books–style lite multi-line builder: description, HSN/SAC, qty, rate; due date + notes; intra/inter tax per line; live taxable / CGST·SGST·IGST / grand total |
+| **CRM (Leads & Contacts)** | `kind` (lead\|contact), company name, tags, timeline notes, filter chips, CSV import (+ existing export) |
+| **Clients** | CSV import; optional address line1 on edit |
+| **Forms & Capture** | Visual field builder (text/email/tel/textarea/select, required, select options); edit fields; responses table (payload, lead link, created time); public form honors textarea/select/required |
+
+### Phase 2 (later)
+
+- Estimates / recurring invoices
+- Email sync (lite — not a MailBox product)
+- Google Calendar sync for tasks
+
+Still deferred: MailBox UI, helpdesk suite, payroll / PF / ESI.
+
+---
+
 ## Target navigation
 
 ```text
@@ -158,10 +181,10 @@ Settings
 | Tasks & Events | Implemented |
 | Projects + Board | Implemented (project risk blurb) |
 | Timesheets | Implemented (weekly view + bill → invoice) |
-| Leads & Contacts (CRM lite) | Implemented (stages, timeline, AI summarize) |
-| Forms & Capture | Implemented (publish + public `/f/{id}` → leads) |
+| Leads & Contacts (CRM lite) | Phase 1: kind/tags/company, notes, CSV import, filters |
+| Forms & Capture | Phase 1: field builder, responses, textarea/select public |
 | Marketing lite | Implemented (lists + members) |
-| Clients + GST Invoices | Implemented (series, HSN/SAC, credit notes, pay links) |
+| Clients + GST Invoices | Phase 1: multi-line GST builder; clients CSV + address |
 | ATS | Implemented (pipeline + hire → team user) |
 | AI layer | Implemented (home brief, follow-ups, summarize, project risk, reminders) |
 | Platform must-haves (WhatsApp, Razorpay, DPDP, onboarding, INR billing) | Implemented in Settings + invoice flows |
