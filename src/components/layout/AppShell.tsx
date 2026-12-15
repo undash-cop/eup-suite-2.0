@@ -9,7 +9,6 @@ import { cn } from '@/lib/cn';
 import { v2, type Organization } from '@/lib/api';
 import { useSafeQuery } from '@/lib/query';
 import { Button } from '@/components/ui/Button';
-import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher';
 
 function groupNav(items: NavItemExtra[]) {
 	return items.reduce<Record<string, NavItemExtra[]>>((acc, item) => {
@@ -114,17 +113,13 @@ export function AppShell() {
 								</button>
 								<BrandLogo variant="mark" to="/app" compact showTagline={false} imgClassName="h-7 w-7" />
 							</div>
-							<div className="flex items-center gap-2">
-								<ThemeSwitcher compact />
-								<Button variant="ghost" size="sm" className="!rounded-xl" onClick={() => auth.logout()}>
-									Sign out
-								</Button>
-							</div>
+							<Button variant="ghost" size="sm" className="!rounded-xl" onClick={() => auth.logout()}>
+								Sign out
+							</Button>
 						</div>
 
 						<div className="hidden items-center justify-end gap-2 border-b border-line bg-paper/80 px-8 py-2.5 backdrop-blur md:flex">
 							<CommandPaletteTrigger />
-							<ThemeSwitcher compact />
 						</div>
 
 						<div className="flex-1 px-4 py-5 md:px-8 md:py-8">

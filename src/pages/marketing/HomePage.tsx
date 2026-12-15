@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { InteractiveProductFlow } from '@/components/marketing/InteractiveProductFlow';
 import { ProductHeroVisual } from '@/components/marketing/ProductHeroVisual';
 import { Button } from '@/components/ui/Button';
-import { ThemeGallery } from '@/components/ui/ThemeSwitcher';
 import { marketingFeatures, product } from '@/config/product';
 
 const fadeUp = {
@@ -136,21 +135,6 @@ export function HomePage() {
 								<p className="mt-3 text-sm leading-relaxed text-muted md:text-base">{feature.body}</p>
 							</motion.div>
 						))}
-					</div>
-				</div>
-			</section>
-
-			<section className="border-t border-line bg-canvas section-pad">
-				<div className="mx-auto max-w-6xl px-4 md:px-6">
-					<div className="max-w-2xl">
-						<p className="eyebrow text-teal-deep">Themes</p>
-						<h2 className="display-lg mt-3 text-ink">Four looks. Same product loop.</h2>
-						<p className="mt-4 text-base text-muted md:text-lg">
-							Switch Signal, Jade, Forge, or Slate anytime — marketing and workspace stay in sync.
-						</p>
-					</div>
-					<div className="mt-10">
-						<ThemeGallery />
 					</div>
 				</div>
 			</section>

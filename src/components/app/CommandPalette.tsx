@@ -11,7 +11,6 @@ import {
 } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { appNav } from '@/config/product';
-import { useTheme, themes } from '@/lib/theme';
 import { cn } from '@/lib/cn';
 
 type Command = {
@@ -40,29 +39,20 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
 	const [active, setActive] = useState(0);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const navigate = useNavigate();
-	const { setTheme } = useTheme();
 
 	const openPalette = useCallback(() => setOpen(true), []);
 
-	const commands = useMemo<Command[]>(() => {
-		const navCommands = appNav.map((item) => ({
-			id: `nav-${item.to}`,
-			label: item.label,
-			hint: item.group ?? 'Navigate',
-			group: 'Go to',
-			run: () => navigate(item.to),
-		}));
-
-		const themeCommands = themes.map((theme) => ({
-			id: `theme-${theme.id}`,
-			label: `Theme: ${theme.label}`,
-			hint: theme.blurb,
-			group: 'Appearance',
-			run: () => setTheme(theme.id),
-		}));
-
-		return [...navCommands, ...themeCommands];
-	}, [navigate, setTheme]);
+	const commands = useMemo<Command[]>(
+		() =>
+			appNav.map((item) => ({
+				id: `nav-${item.to}`,
+				label: item.label,
+				hint: item.group ?? 'Navigate',
+				group: 'Go to',
+				run: () => navigate(item.to),
+			})),
+		[navigate],
+	);
 
 	const filtered = useMemo(() => {
 		const q = query.trim().toLowerCase();
@@ -163,7 +153,7 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
 											runActive();
 										}
 									}}
-									placeholder="Jump to a module or switch theme…"
+									placeholder="Jump to a module…"
 									className="w-full bg-transparent text-sm font-medium outline-none placeholder:text-muted"
 								/>
 							</div>
