@@ -112,7 +112,10 @@ export const v2 = {
 	addLeadNote: (id: string, note: string) =>
 		apiFetch<ActivityEvent>(`/leads/${id}/notes`, { method: 'POST', ...jsonBody({ note }) }),
 	importLeads: (rows: Array<Partial<Lead> & { name: string }>) =>
-		apiFetch<{ imported: number }>('/leads/import', { method: 'POST', ...jsonBody({ rows }) }),
+		apiFetch<{ created: number; ids: string[] }>('/imports/leads', {
+			method: 'POST',
+			...jsonBody({ rows }),
+		}),
 
 	forms: () => apiFetch<FormDef[]>('/forms'),
 	createForm: (data: { title: string; is_published?: boolean; fields?: FormField[] }) =>
@@ -154,7 +157,10 @@ export const v2 = {
 		apiFetch<Client>(`/clients/${id}`, { method: 'PATCH', ...jsonBody(data) }),
 	deleteClient: (id: string) => apiFetch<void>(`/clients/${id}`, { method: 'DELETE' }),
 	importClients: (rows: Array<Partial<Client> & { name: string }>) =>
-		apiFetch<{ imported: number }>('/clients/import', { method: 'POST', ...jsonBody({ rows }) }),
+		apiFetch<{ created: number; ids: string[] }>('/imports/clients', {
+			method: 'POST',
+			...jsonBody({ rows }),
+		}),
 
 	invoices: () => apiFetch<Invoice[]>('/invoices'),
 	invoice: (id: string) => apiFetch<InvoiceDetail>(`/invoices/${id}`),
