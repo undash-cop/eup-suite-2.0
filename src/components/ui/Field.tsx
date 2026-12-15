@@ -19,7 +19,7 @@ export function Field({
 }
 
 const control =
-	'w-full rounded-[var(--radius-control)] border border-line bg-paper px-3 py-2.5 text-sm text-ink outline-none transition-[border-color,box-shadow] focus:border-teal focus:shadow-[0_0_0_3px_rgba(20,110,245,0.18)]';
+	'w-full rounded-[var(--radius-control)] border border-line bg-paper px-3 py-2.5 text-sm text-ink outline-none transition-[border-color,box-shadow] focus:border-teal focus:shadow-[0_0_0_3px_var(--focus-ring)]';
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
 	return <input {...props} className={cn(control, props.className)} />;

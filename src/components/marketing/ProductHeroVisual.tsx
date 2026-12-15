@@ -1,110 +1,121 @@
-/** Elevated product canvas for Webflow-style SaaS showcase. */
+import { motion } from 'framer-motion';
+
+/** Elevated product canvas — theme-aware SaaS showcase. */
 export function ProductHeroVisual() {
 	return (
-		<svg
-			aria-hidden
-			viewBox="0 0 1280 820"
-			className="h-full w-full"
-			xmlns="http://www.w3.org/2000/svg"
-		>
-			<defs>
-				<linearGradient id="desk" x1="0" y1="0" x2="1" y2="1">
-					<stop offset="0%" stopColor="#eef3ff" />
-					<stop offset="50%" stopColor="#f6f7f9" />
-					<stop offset="100%" stopColor="#fff6ee" />
-				</linearGradient>
-				<linearGradient id="sidebar" x1="0" y1="0" x2="0" y2="1">
-					<stop offset="0%" stopColor="#0b0f14" />
-					<stop offset="100%" stopColor="#151b24" />
-				</linearGradient>
-				<filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
-					<feDropShadow dx="0" dy="18" stdDeviation="24" floodColor="#0b0f14" floodOpacity="0.12" />
-				</filter>
-			</defs>
-			<rect width="1280" height="820" fill="url(#desk)" />
+		<div className="relative h-full w-full overflow-hidden bg-canvas">
+			<div
+				className="pointer-events-none absolute inset-0"
+				style={{
+					background:
+						'radial-gradient(ellipse 70% 55% at 20% 10%, var(--atmos-a), transparent 60%), radial-gradient(ellipse 55% 45% at 85% 20%, var(--atmos-b), transparent 55%)',
+				}}
+			/>
+			<motion.div
+				initial={{ opacity: 0, y: 18 }}
+				animate={{ opacity: 1, y: 0 }}
+				transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+				className="absolute inset-4 overflow-hidden rounded-2xl border border-line bg-paper shadow-[var(--shadow-lift)] sm:inset-6 md:inset-8"
+			>
+				<div className="flex h-full min-h-0">
+					<aside className="hidden w-[11.5rem] shrink-0 flex-col bg-ink p-4 text-paper sm:flex">
+						<p className="font-display text-sm font-bold">EUP Suite</p>
+						<p className="mt-1 text-[11px] text-paper/45">Company OS</p>
+						<div className="mt-6 space-y-1.5">
+							{[
+								{ label: 'Home', active: true },
+								{ label: 'Tasks' },
+								{ label: 'Projects' },
+								{ label: 'Leads' },
+								{ label: 'Invoices' },
+								{ label: 'ATS' },
+							].map((item) => (
+								<div
+									key={item.label}
+									className={
+										item.active
+											? 'rounded-lg bg-teal px-2.5 py-1.5 text-xs font-semibold'
+											: 'rounded-lg px-2.5 py-1.5 text-xs font-medium text-paper/55'
+									}
+								>
+									{item.label}
+								</div>
+							))}
+						</div>
+					</aside>
 
-			<g transform="translate(48 40)" filter="url(#soft)">
-				<rect width="1184" height="740" rx="20" fill="#ffffff" stroke="#e3e7ec" />
-				<rect width="232" height="740" rx="20" fill="url(#sidebar)" />
-				<rect x="220" width="964" height="740" fill="#f8f9fb" />
-				<rect x="220" width="1" height="740" fill="#e3e7ec" />
+					<div className="flex min-w-0 flex-1 flex-col bg-canvas">
+						<header className="flex items-center justify-between gap-3 border-b border-line bg-paper px-4 py-3">
+							<div>
+								<div className="h-2.5 w-36 rounded-full bg-line/80" />
+								<div className="mt-2 h-2 w-24 rounded-full bg-mist" />
+							</div>
+							<motion.div
+								animate={{ scale: [1, 1.03, 1] }}
+								transition={{ repeat: Infinity, duration: 3.2, ease: 'easeInOut' }}
+								className="rounded-full bg-teal px-3 py-1.5 text-[11px] font-bold text-paper"
+							>
+								AI brief
+							</motion.div>
+						</header>
 
-				<text x="28" y="48" fill="#fff" fontFamily="Bricolage Grotesque, sans-serif" fontSize="18" fontWeight="700">
-					EUP Suite
-				</text>
-				<text x="28" y="70" fill="rgba(255,255,255,0.45)" fontFamily="Figtree, sans-serif" fontSize="11">
-					Company OS
-				</text>
+						<div className="grid flex-1 grid-cols-2 gap-3 overflow-hidden p-4 md:grid-cols-4">
+							{[
+								{ label: 'Tasks', value: '12' },
+								{ label: 'Leads', value: '7' },
+								{ label: 'Unpaid', value: '3' },
+								{ label: 'Roles', value: '2' },
+							].map((tile, i) => (
+								<motion.div
+									key={tile.label}
+									initial={{ opacity: 0, y: 10 }}
+									animate={{ opacity: 1, y: 0 }}
+									transition={{ delay: 0.15 + i * 0.05 }}
+									className="rounded-xl border border-line bg-paper p-3"
+								>
+									<p className="text-[10px] font-bold uppercase tracking-wide text-muted">
+										{tile.label}
+									</p>
+									<p className="font-display mt-2 text-2xl font-bold tracking-tight">{tile.value}</p>
+								</motion.div>
+							))}
+						</div>
 
-				{[
-					{ y: 98, w: 176, active: true },
-					{ y: 140, w: 152 },
-					{ y: 182, w: 148 },
-					{ y: 224, w: 160 },
-					{ y: 266, w: 140 },
-					{ y: 308, w: 156 },
-					{ y: 350, w: 132 },
-				].map((item, i) => (
-					<rect
-						key={i}
-						x="20"
-						y={item.y}
-						width={item.w}
-						height="28"
-						rx="9"
-						fill={item.active ? '#146ef5' : 'rgba(255,255,255,0.07)'}
-					/>
-				))}
+						<div className="mx-4 mb-4 hidden flex-1 flex-col overflow-hidden rounded-xl border border-line bg-paper md:flex">
+							<div className="border-b border-line bg-canvas px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-muted">
+								Today
+							</div>
+							<div className="space-y-0 divide-y divide-line">
+								{[
+									{ title: 'Follow up GST invoice', tone: 'warn' as const },
+									{ title: 'Interview — Rohan M.', tone: 'ok' as const },
+									{ title: 'Clear board blockers', tone: 'ok' as const },
+								].map((row, i) => (
+									<motion.div
+										key={row.title}
+										initial={{ opacity: 0, x: 8 }}
+										animate={{ opacity: 1, x: 0 }}
+										transition={{ delay: 0.35 + i * 0.07 }}
+										className="flex items-center justify-between gap-3 px-4 py-3"
+									>
+										<p className="text-sm font-semibold text-ink">{row.title}</p>
+										<span className="status-chip" data-tone={row.tone}>
+											{row.tone === 'warn' ? 'Due' : 'Ready'}
+										</span>
+									</motion.div>
+								))}
+							</div>
+						</div>
 
-				<rect x="248" y="28" width="280" height="14" rx="5" fill="#e3e7ec" />
-				<rect x="248" y="52" width="160" height="10" rx="4" fill="#eef1f4" />
-				<rect x="1040" y="26" width="116" height="32" rx="16" fill="#146ef5" />
-
-				{[0, 1, 2, 3].map((i) => (
-					<g key={i} transform={`translate(${248 + i * 226} 96)`}>
-						<rect width="208" height="104" rx="16" fill="#fff" stroke="#e3e7ec" />
-						<rect x="18" y="22" width="76" height="8" rx="3" fill="#e3e7ec" />
-						<rect x="18" y="44" width="108" height="32" rx="8" fill="#0b0f14" />
-						<rect
-							x="18"
-							y="86"
-							width="48"
-							height="6"
-							rx="3"
-							fill={i === 0 ? '#146ef5' : i === 2 ? '#e8873a' : '#e3e7ec'}
-						/>
-					</g>
-				))}
-
-				<g transform="translate(248 224)">
-					<rect width="908" height="392" rx="16" fill="#fff" stroke="#e3e7ec" />
-					<rect width="908" height="48" fill="#f3f5f8" />
-					<rect x="22" y="18" width="90" height="12" rx="4" fill="#c9d0d9" />
-					<rect x="130" y="18" width="70" height="12" rx="4" fill="#dde2e8" />
-					{[0, 1, 2, 3, 4].map((i) => (
-						<g key={i} transform={`translate(0 ${62 + i * 58})`}>
-							<rect x="22" y="10" width="140" height="12" rx="4" fill="#1c2430" opacity="0.88" />
-							<rect x="200" y="10" width="200" height="12" rx="4" fill="#5b6573" opacity="0.28" />
-							<rect
-								x="480"
-								y="4"
-								width="96"
-								height="26"
-								rx="13"
-								fill={i % 2 ? '#e8f1ff' : '#fff1e4'}
-							/>
-							<rect x="700" y="10" width="140" height="12" rx="4" fill="#0b57d0" opacity="0.65" />
-						</g>
-					))}
-				</g>
-
-				<g transform="translate(248 640)">
-					<rect width="908" height="84" rx="16" fill="#0b0f14" />
-					<rect x="28" y="24" width="120" height="8" rx="3" fill="#146ef5" />
-					<rect x="28" y="44" width="460" height="16" rx="5" fill="rgba(255,255,255,0.85)" />
-					<rect x="760" y="26" width="120" height="32" rx="16" fill="#146ef5" />
-				</g>
-			</g>
-		</svg>
+						<div className="mx-4 mb-4 rounded-xl bg-ink p-4 text-paper md:mx-4">
+							<p className="text-[10px] font-bold uppercase tracking-[0.14em] text-teal">Next best</p>
+							<p className="font-display mt-1.5 text-sm font-bold leading-snug md:text-base">
+								3 unpaid invoices · 2 tasks due · 1 interview today
+							</p>
+						</div>
+					</div>
+				</div>
+			</motion.div>
+		</div>
 	);
 }

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { FocusFlow } from '@/components/app/FocusFlow';
 import { ApiError, v2, type AiBrief, type Reminder } from '@/lib/api';
 
 const fallback = {
@@ -111,6 +112,8 @@ export function HomeDashboard() {
 					</motion.div>
 				))}
 			</div>
+
+			<FocusFlow />
 
 			{pending.length ? (
 				<section className="data-panel overflow-hidden">

@@ -22,7 +22,7 @@ export function Button({
 }: Props) {
 	const styles =
 		variant === 'primary'
-			? 'bg-teal text-paper shadow-[0_10px_30px_-14px_rgba(20,110,245,0.9)] hover:bg-teal-deep'
+			? 'bg-teal text-paper shadow-[var(--btn-primary-shadow)] hover:bg-teal-deep'
 			: variant === 'dark'
 				? 'bg-ink text-paper hover:bg-ink-soft'
 				: variant === 'amber'
