@@ -7,9 +7,9 @@ import { cn } from '@/lib/cn';
 
 const primaryLinks = [
 	{ to: '/features', label: 'Product' },
-	{ to: '/solutions', label: 'Solutions' },
+	{ to: '/demo', label: 'Demo' },
+	{ to: '/gst', label: 'GST' },
 	{ to: '/pricing', label: 'Pricing' },
-	{ to: '/security', label: 'Security' },
 ];
 
 const footerColumns = [
@@ -18,8 +18,20 @@ const footerColumns = [
 		links: [
 			{ to: '/features', label: 'Features' },
 			{ to: '/solutions', label: 'Solutions' },
+			{ to: '/demo', label: 'Demo' },
+			{ to: '/ai', label: 'AI layer' },
+			{ to: '/compare', label: 'Compare' },
+			{ to: '/gst', label: 'GST for India' },
 			{ to: '/pricing', label: 'Pricing' },
+		],
+	},
+	{
+		title: 'Resources',
+		links: [
+			{ to: '/customers', label: 'Customers' },
+			{ to: '/faq', label: 'FAQ' },
 			{ to: '/security', label: 'Security' },
+			{ to: '/changelog', label: 'Changelog' },
 		],
 	},
 	{
@@ -28,11 +40,9 @@ const footerColumns = [
 			{ to: '/about', label: 'About' },
 			{ to: '/contact', label: 'Contact' },
 			{ to: '/privacy', label: 'Privacy' },
+			{ to: '/terms', label: 'Terms' },
+			{ to: '/app', label: 'Open app' },
 		],
-	},
-	{
-		title: 'Workspace',
-		links: [{ to: '/app', label: 'Open app' }],
 		external: [{ href: `mailto:${product.salesEmail}`, label: 'Email sales' }],
 	},
 ];
@@ -91,20 +101,23 @@ export function MarketingShell() {
 									{link.label}
 								</Link>
 							))}
-							<Link
-								to="/about"
-								className="rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-mist"
-								onClick={() => setOpen(false)}
-							>
-								About
-							</Link>
-							<Link
-								to="/contact"
-								className="rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-mist"
-								onClick={() => setOpen(false)}
-							>
-								Contact
-							</Link>
+							{[
+								{ to: '/solutions', label: 'Solutions' },
+								{ to: '/ai', label: 'AI' },
+								{ to: '/compare', label: 'Compare' },
+								{ to: '/faq', label: 'FAQ' },
+								{ to: '/about', label: 'About' },
+								{ to: '/contact', label: 'Contact' },
+							].map((link) => (
+								<Link
+									key={link.to}
+									to={link.to}
+									className="rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-mist"
+									onClick={() => setOpen(false)}
+								>
+									{link.label}
+								</Link>
+							))}
 							<Link to="/app" onClick={() => setOpen(false)} className="mt-1">
 								<Button variant="primary" className="w-full">
 									Get started
@@ -165,6 +178,9 @@ export function MarketingShell() {
 						<div className="flex flex-wrap gap-4">
 							<Link to="/privacy" className="hover:text-ink">
 								Privacy
+							</Link>
+							<Link to="/terms" className="hover:text-ink">
+								Terms
 							</Link>
 							<Link to="/security" className="hover:text-ink">
 								Security

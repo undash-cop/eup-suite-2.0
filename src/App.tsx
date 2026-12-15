@@ -17,13 +17,21 @@ import {
 } from '@/pages/app/growMoneyPeoplePages';
 import { ProjectsPage, TasksPage, TimesheetsPage } from '@/pages/app/workPages';
 import { AboutPage } from '@/pages/marketing/AboutPage';
+import { AiPage } from '@/pages/marketing/AiPage';
+import { ChangelogPage } from '@/pages/marketing/ChangelogPage';
+import { ComparePage } from '@/pages/marketing/ComparePage';
 import { ContactPage } from '@/pages/marketing/ContactPage';
+import { CustomersPage } from '@/pages/marketing/CustomersPage';
+import { DemoPage } from '@/pages/marketing/DemoPage';
+import { FaqPage } from '@/pages/marketing/FaqPage';
 import { FeaturesPage } from '@/pages/marketing/FeaturesPage';
+import { GstPage } from '@/pages/marketing/GstPage';
 import { HomePage } from '@/pages/marketing/HomePage';
 import { PricingPage } from '@/pages/marketing/PricingPage';
 import { PrivacyPage } from '@/pages/marketing/PrivacyPage';
 import { SecurityPage } from '@/pages/marketing/SecurityPage';
 import { SolutionsPage } from '@/pages/marketing/SolutionsPage';
+import { TermsPage } from '@/pages/marketing/TermsPage';
 import { PublicFormPage } from '@/pages/public/PublicFormPage';
 
 const queryClient = new QueryClient({
@@ -45,11 +53,19 @@ export default function App() {
 						<Route index element={<HomePage />} />
 						<Route path="features" element={<FeaturesPage />} />
 						<Route path="solutions" element={<SolutionsPage />} />
+						<Route path="customers" element={<CustomersPage />} />
+						<Route path="compare" element={<ComparePage />} />
+						<Route path="demo" element={<DemoPage />} />
+						<Route path="ai" element={<AiPage />} />
 						<Route path="pricing" element={<PricingPage />} />
+						<Route path="gst" element={<GstPage />} />
 						<Route path="security" element={<SecurityPage />} />
+						<Route path="faq" element={<FaqPage />} />
+						<Route path="changelog" element={<ChangelogPage />} />
 						<Route path="about" element={<AboutPage />} />
 						<Route path="contact" element={<ContactPage />} />
 						<Route path="privacy" element={<PrivacyPage />} />
+						<Route path="terms" element={<TermsPage />} />
 					</Route>
 
 					<Route
