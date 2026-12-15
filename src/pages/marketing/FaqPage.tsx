@@ -24,11 +24,11 @@ const faqs = [
 	},
 	{
 		q: 'Can we pay and collect in INR?',
-		a: 'Invoices are INR-first with UPI/Razorpay-class payment links. EUP’s own subscription is also INR + GST invoiced to your company.',
+		a: 'Your clients pay GST invoices to your company UPI VPA (Settings). EUP’s own subscription is separate — INR + GST paid to Undash via Razorpay. The two rails never share a settlement account.',
 	},
 	{
 		q: 'What does EUP cost?',
-		a: 'Solo is ₹49/mo (1 seat) and Team is ₹99/mo (up to 3 seats), both +18% GST. Every plan includes the full Work → Grow → Money → People loop — no module paywalls. 14-day trial; annual saves ~2 months.',
+		a: 'Solo is ₹49/mo (1 seat) and Team is ₹99/mo (up to 3 seats), both +18% GST, paid to Undash. Every plan includes the full Work → Grow → Money → People loop — no module paywalls. 14-day trial; annual saves ~2 months.',
 	},
 	{
 		q: 'Is there a mobile app?',

@@ -695,14 +695,12 @@ export function InvoicesPage() {
 		}
 	};
 
-	const razorpayHref = (link: PaymentLink) => link.razorpay_url || link.razorpay_stub_url || null;
-
 	return (
 		<>
 			<ModulePage
 				eyebrow="Money"
 				title="GST Invoices"
-				description="HSN/SAC lines with CGST/SGST/IGST breakup, UPI collect, credit notes, and print/PDF."
+				description="HSN/SAC lines with CGST/SGST/IGST breakup, company UPI collect, credit notes, and print/PDF."
 				actionLabel="Create invoice"
 				onAction={() => void openCreate()}
 				toolbar={
@@ -935,22 +933,21 @@ export function InvoicesPage() {
 			) : null}
 			{payLink ? (
 				<Modal
-					title="Payment link"
+					title="Collect via your UPI"
 					onClose={() => setPayLink(null)}
 					submitLabel="Close"
 					onSubmit={() => setPayLink(null)}
 				>
 					<p className="text-sm text-muted">{payLink.message}</p>
-					<p className="font-display text-2xl font-bold">
+					<p className="mt-2 rounded-xl border border-line bg-canvas px-3 py-2 text-xs leading-relaxed text-muted">
+						Client payments settle to <span className="font-semibold text-ink">your company UPI</span> from
+						Settings. EUP subscription billing uses a separate Undash Razorpay account — never mixed.
+					</p>
+					<p className="font-display mt-4 text-2xl font-bold">
 						₹{Number(payLink.amount).toLocaleString('en-IN')}
 					</p>
-					{payLink.provider ? (
-						<p className="text-xs text-muted">
-							Provider: {payLink.provider}
-							{payLink.payment_link_id ? ` · ${payLink.payment_link_id.slice(0, 8)}…` : ''}
-						</p>
-					) : null}
-					<div className="flex flex-wrap gap-3 text-sm">
+					<p className="text-xs text-muted">Rail: tenant UPI · mark paid after the transfer clears</p>
+					<div className="mt-3 flex flex-wrap gap-3 text-sm">
 						{payLink.upi_intent ? (
 							<a href={payLink.upi_intent} className="font-semibold text-teal-deep underline">
 								Open UPI
@@ -964,16 +961,6 @@ export function InvoicesPage() {
 								className="font-semibold text-teal-deep underline"
 							>
 								WhatsApp nudge
-							</a>
-						) : null}
-						{razorpayHref(payLink) ? (
-							<a
-								href={razorpayHref(payLink)!}
-								target="_blank"
-								rel="noreferrer"
-								className="font-semibold text-teal-deep underline"
-							>
-								Open Razorpay
 							</a>
 						) : null}
 					</div>
@@ -1437,7 +1424,7 @@ export function SettingsPage() {
 							}
 						/>
 					</Field>
-					<Field label="UPI VPA">
+					<Field label="UPI VPA (required for invoice collect)">
 						<Input
 							value={bank.upi ?? ''}
 							onChange={(e) =>
@@ -1445,6 +1432,9 @@ export function SettingsPage() {
 							}
 							placeholder="company@upi"
 						/>
+						<p className="mt-1.5 text-xs text-muted">
+							Client GST payments go to this VPA. Do not use Undash Razorpay for invoice collections.
+						</p>
 					</Field>
 					<Field label="Bank account">
 						<Input
@@ -1600,9 +1590,14 @@ function BillingSection() {
 	const checkout = useApiMutation(() => v2.billingCheckout(), ['billing']);
 	const sub = data ?? empty;
 	const [email, setEmail] = useState('');
+	const [checkoutNote, setCheckoutNote] = useState<string | null>(null);
 
 	return (
 		<div className="max-w-xl space-y-4 data-panel p-5">
+			<p className="rounded-xl border border-line bg-canvas px-3 py-2 text-xs leading-relaxed text-muted">
+				<span className="font-semibold text-ink">EUP subscription</span> is paid to Undash via Razorpay.
+				Client GST invoice collections use your company UPI in Settings — separate rails, separate accounts.
+			</p>
 			<div className="flex flex-wrap items-center gap-2">
 				<span className="status-chip" data-tone={sub.status === 'active' ? 'ok' : 'warn'}>
 					{sub.status}
@@ -1639,6 +1634,7 @@ function BillingSection() {
 					placeholder="accounts@company.in"
 				/>
 			</Field>
+			{checkoutNote ? <p className="text-sm font-semibold text-warm">{checkoutNote}</p> : null}
 			<div className="flex flex-wrap gap-2">
 				<Button
 					variant="ghost"
@@ -1655,13 +1651,27 @@ function BillingSection() {
 					variant="dark"
 					disabled={checkout.isPending}
 					onClick={async () => {
-						const result = await checkout.mutateAsync(undefined);
-						if (result.checkout_url) {
-							window.open(result.checkout_url, '_blank', 'noopener,noreferrer');
+						setCheckoutNote(null);
+						try {
+							const result = await checkout.mutateAsync(undefined);
+							if (result.checkout_url) {
+								window.open(result.checkout_url, '_blank', 'noopener,noreferrer');
+								setCheckoutNote('Razorpay checkout opened — complete payment to activate.');
+							} else {
+								setCheckoutNote(
+									'No checkout URL returned. In production, Razorpay must be configured on the API.',
+								);
+							}
+						} catch (err) {
+							const detail =
+								err && typeof err === 'object' && 'body' in err
+									? (err as { body?: { detail?: string } }).body?.detail
+									: undefined;
+							setCheckoutNote(detail || (err instanceof Error ? err.message : 'Checkout failed'));
 						}
 					}}
 				>
-					{checkout.isPending ? 'Starting…' : 'Checkout'}
+					{checkout.isPending ? 'Starting…' : 'Pay with Razorpay'}
 				</Button>
 			</div>
 		</div>
