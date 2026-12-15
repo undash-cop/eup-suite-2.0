@@ -1589,10 +1589,10 @@ function BillingSection() {
 		plan: 'team',
 		status: 'trialing',
 		seats: 3,
-		amount_inr: 1999,
+		amount_inr: 99,
 		gst_rate: 18,
-		gst_amount: 359.82,
-		total_inr: 2358.82,
+		gst_amount: 17.82,
+		total_inr: 116.82,
 		plans: [],
 	};
 	const { data } = useSafeQuery(['billing'], v2.billingSubscription, empty);

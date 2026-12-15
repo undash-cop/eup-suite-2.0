@@ -28,7 +28,7 @@ const faqs = [
 	},
 	{
 		q: 'What does EUP cost?',
-		a: 'Solo is ₹999/mo (1 seat) and Team is ₹1,999/mo (up to 3 seats), both +18% GST. Every plan includes the full Work → Grow → Money → People loop — no module paywalls. 14-day trial; annual saves ~2 months.',
+		a: 'Solo is ₹49/mo (1 seat) and Team is ₹99/mo (up to 3 seats), both +18% GST. Every plan includes the full Work → Grow → Money → People loop — no module paywalls. 14-day trial; annual saves ~2 months.',
 	},
 	{
 		q: 'Is there a mobile app?',
