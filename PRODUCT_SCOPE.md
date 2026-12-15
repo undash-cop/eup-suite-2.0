@@ -141,13 +141,20 @@ Phased depth inside the locked modules above — not new nav products. MailBox, 
 | **Clients** | CSV import; optional address line1 on edit |
 | **Forms & Capture** | Visual field builder (text/email/tel/textarea/select, required, select options); edit fields; responses table (payload, lead link, created time); public form honors textarea/select/required |
 
-### Phase 2 (later)
+### Phase 2 (next depth)
 
-- Estimates / recurring invoices
-- Email sync (lite — not a MailBox product)
-- Google Calendar sync for tasks
+- Estimates → convert to GST invoice; recurring invoices
+- Email logging / lite sync on leads (not a MailBox product)
+- Google Calendar sync for tasks & events
+- Outbound webhooks for form submit / invoice paid / lead stage
 
-Still deferred: MailBox UI, helpdesk suite, payroll / PF / ESI.
+### Phase 3 (parity stretch)
+
+- Deals / pipeline board on top of leads (HubSpot-lite stages, not full CRM suite)
+- Deeper GST: e-invoice / IRP export path, credit-note polish, multi-series UX
+- Integration sync jobs (named connectors only — Google, WhatsApp, payment merchants); no Zapier marketplace
+
+Still deferred: MailBox UI, helpdesk suite, payroll / PF / ESI, attribution / ad platforms.
 
 ---
 

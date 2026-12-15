@@ -27,8 +27,8 @@ Aligned with [`PRODUCT_SCOPE.md`](PRODUCT_SCOPE.md) “Expansion roadmap (approv
 | Surface | UI | API (`src/lib/api.ts`) |
 |---------|----|------------------------|
 | GST Invoices | Multi-line create modal (qty×rate, due date, notes, live GST totals) | existing `POST /invoices` lines array |
-| Leads & Contacts | kind/tags/company, All\|Leads\|Contacts chips, timeline note, CSV import | `POST /leads/import`, `POST /leads/{id}/notes`; Lead `kind` / `tags` / `company_name` |
-| Clients | CSV import; address `line1` on edit | `POST /clients/import`; Client `address` |
+| Leads & Contacts | kind/tags/company, All\|Leads\|Contacts chips, timeline note, CSV import | `POST /imports/leads`, `POST /leads/{id}/notes`; Lead `kind` / `tags` / `company_name` |
+| Clients | CSV import; address `line1` on edit | `POST /imports/clients`; Client `address` |
 | Forms & Capture | Visual field builder; edit fields; Responses table | `GET /forms/{id}/submissions`; FormField `options` for select |
 | Public `/f/{id}` | textarea + select; honor `required` | existing public submit |
 
