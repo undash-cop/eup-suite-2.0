@@ -1,7 +1,9 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { InteractiveProductFlow } from '@/components/marketing/InteractiveProductFlow';
 import { ProductHeroVisual } from '@/components/marketing/ProductHeroVisual';
 import { Button } from '@/components/ui/Button';
+import { ThemeGallery } from '@/components/ui/ThemeSwitcher';
 import { marketingFeatures, product } from '@/config/product';
 
 const fadeUp = {
@@ -19,7 +21,7 @@ export function HomePage() {
 	return (
 		<>
 			{/* Webflow SaaS hero: brand → line → CTA → full-bleed product plane */}
-			<section className="atmosphere-soft overflow-hidden">
+			<section className="atmosphere-mesh overflow-hidden">
 				<div className="mx-auto max-w-6xl px-4 pt-16 md:px-6 md:pt-24">
 					<div className="mx-auto max-w-3xl text-center">
 						<motion.div
@@ -27,11 +29,13 @@ export function HomePage() {
 							transition={{ duration: 0.4 }}
 							className="mb-6 flex items-center justify-center gap-3"
 						>
-							<img
+							<motion.img
 								src={product.logo.mark}
 								alt=""
 								aria-hidden
 								className="h-11 w-11 object-contain sm:h-12 sm:w-12"
+								animate={{ y: [0, -4, 0] }}
+								transition={{ repeat: Infinity, duration: 4.5, ease: 'easeInOut' }}
 							/>
 							<span className="rounded-full border border-line bg-paper/90 px-3.5 py-1.5 text-sm font-semibold text-ink-soft">
 								{product.tagline}
@@ -102,6 +106,8 @@ export function HomePage() {
 				</div>
 			</section>
 
+			<InteractiveProductFlow />
+
 			{/* Three pillars */}
 			<section className="bg-paper section-pad">
 				<div className="mx-auto max-w-6xl px-4 md:px-6">
@@ -120,6 +126,8 @@ export function HomePage() {
 								whileInView={{ opacity: 1, y: 0 }}
 								viewport={{ once: true }}
 								transition={{ delay: i * 0.06 }}
+								whileHover={{ y: -4 }}
+								className="rounded-2xl border border-transparent p-1 transition hover:border-line hover:bg-canvas/70"
 							>
 								<p className="font-display text-4xl font-extrabold tracking-tight text-teal/40">
 									{String(i + 1).padStart(2, '0')}
@@ -128,6 +136,21 @@ export function HomePage() {
 								<p className="mt-3 text-sm leading-relaxed text-muted md:text-base">{feature.body}</p>
 							</motion.div>
 						))}
+					</div>
+				</div>
+			</section>
+
+			<section className="border-t border-line bg-canvas section-pad">
+				<div className="mx-auto max-w-6xl px-4 md:px-6">
+					<div className="max-w-2xl">
+						<p className="eyebrow text-teal-deep">Themes</p>
+						<h2 className="display-lg mt-3 text-ink">Four looks. Same product loop.</h2>
+						<p className="mt-4 text-base text-muted md:text-lg">
+							Switch Signal, Jade, Forge, or Slate anytime — marketing and workspace stay in sync.
+						</p>
+					</div>
+					<div className="mt-10">
+						<ThemeGallery />
 					</div>
 				</div>
 			</section>
