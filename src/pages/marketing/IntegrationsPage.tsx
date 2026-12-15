@@ -5,9 +5,14 @@ import { Button } from '@/components/ui/Button';
 
 const connectors = [
 	{
-		name: 'UPI / Razorpay-class',
+		name: 'Company UPI',
 		where: 'Money → Invoices',
-		body: 'Payment links on GST invoices. Mark paid when collections clear — no second billing tab.',
+		body: 'Pay links settle to your VPA. Mark paid when UPI clears — never Undash Razorpay.',
+	},
+	{
+		name: 'Undash Razorpay',
+		where: 'Settings → Billing',
+		body: 'EUP Suite subscription only (Solo/Team INR + GST). Separate merchant from client collections.',
 	},
 	{
 		name: 'WhatsApp',
@@ -18,11 +23,6 @@ const connectors = [
 		name: 'Exports',
 		where: 'Invoices · Leads · Timesheets',
 		body: 'Excel/PDF packs your CA can open. Export-compatible first; IRP path later.',
-	},
-	{
-		name: 'Google Calendar',
-		where: 'Work → Tasks',
-		body: 'Optional sync for tasks and events so the founder phone calendar stays honest.',
 	},
 	{
 		name: 'OpenRouter AI',
@@ -49,7 +49,7 @@ export function IntegrationsPage() {
 			<MarketingHero
 				eyebrow="Integrations"
 				title="Named lite connectors — not a marketplace"
-				body="Only the India-useful hooks: UPI collections, WhatsApp, exports, calendar, and AI. Everything else stays out until product scope says otherwise."
+				body="Tenant UPI for GST collections. Undash Razorpay only for EUP subscription. WhatsApp, exports, and AI stay lite — no marketplace."
 			>
 				<div className="flex flex-wrap gap-3">
 					<Link to="/whatsapp">
@@ -59,7 +59,7 @@ export function IntegrationsPage() {
 					</Link>
 					<Link to="/gst">
 						<Button variant="ghost" size="lg">
-							GST + payments
+							GST + UPI collect
 						</Button>
 					</Link>
 				</div>
