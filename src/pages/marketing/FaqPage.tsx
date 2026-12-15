@@ -24,7 +24,7 @@ const faqs = [
 	},
 	{
 		q: 'Can we pay and collect in INR?',
-		a: 'Your clients pay GST invoices to your own Razorpay / PayU / PhonePe / PayPal merchant or company UPI (Settings → Payments). EUP’s own subscription is separate — INR + GST paid to Undash via Razorpay. The two rails never share a settlement account.',
+		a: 'Your clients pay GST invoices to your own Razorpay / PayU / PhonePe / PayPal merchant or company UPI (Settings → Payments). Settlement goes to your Pvt Ltd — not a shared platform merchant.',
 	},
 	{
 		q: 'What does EUP cost?',
