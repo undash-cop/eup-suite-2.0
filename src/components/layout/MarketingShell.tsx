@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn';
 const primaryLinks = [
 	{ to: '/features', label: 'Product' },
 	{ to: '/demo', label: 'Demo' },
-	{ to: '/gst', label: 'GST' },
+	{ to: '/start', label: 'Start' },
 	{ to: '/pricing', label: 'Pricing' },
 ];
 
@@ -19,7 +19,10 @@ const footerColumns = [
 			{ to: '/features', label: 'Features' },
 			{ to: '/solutions', label: 'Solutions' },
 			{ to: '/demo', label: 'Demo' },
+			{ to: '/start', label: 'Get started' },
 			{ to: '/ai', label: 'AI layer' },
+			{ to: '/whatsapp', label: 'WhatsApp' },
+			{ to: '/integrations', label: 'Integrations' },
 			{ to: '/compare', label: 'Compare' },
 			{ to: '/gst', label: 'GST for India' },
 			{ to: '/pricing', label: 'Pricing' },
@@ -103,7 +106,10 @@ export function MarketingShell() {
 							))}
 							{[
 								{ to: '/solutions', label: 'Solutions' },
+								{ to: '/whatsapp', label: 'WhatsApp' },
+								{ to: '/integrations', label: 'Integrations' },
 								{ to: '/ai', label: 'AI' },
+								{ to: '/gst', label: 'GST' },
 								{ to: '/compare', label: 'Compare' },
 								{ to: '/faq', label: 'FAQ' },
 								{ to: '/about', label: 'About' },
