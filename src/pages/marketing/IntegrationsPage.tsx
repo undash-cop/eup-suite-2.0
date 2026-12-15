@@ -11,8 +11,8 @@ const connectors = [
 	},
 	{
 		name: 'Company UPI',
-		where: 'Money → Invoices',
-		body: 'Fallback VPA when no merchant is connected. Mark paid when UPI clears — never Undash Razorpay.',
+		where: 'Settings → Payments',
+		body: 'Set your VPA next to gateways. Fallback when no merchant is connected — never Undash Razorpay.',
 	},
 	{
 		name: 'Undash Razorpay',

@@ -39,12 +39,41 @@ const TENANT_PROVIDERS: Array<{
 	id: PaymentProviderName;
 	title: string;
 	blurb: string;
+	hint: string;
 }> = [
-	{ id: 'razorpay', title: 'Razorpay', blurb: 'Your Razorpay Key ID + Secret for invoice Payment Links.' },
-	{ id: 'payu', title: 'PayU', blurb: 'Merchant key + salt for PayU hosted checkout.' },
-	{ id: 'phonepe', title: 'PhonePe', blurb: 'Merchant ID + salt key for PhonePe Pay Page.' },
-	{ id: 'paypal', title: 'PayPal', blurb: 'Client ID + Secret for PayPal Checkout (INR).' },
+	{
+		id: 'razorpay',
+		title: 'Razorpay',
+		blurb: 'Hosted Payment Links for cards, UPI, and netbanking.',
+		hint: 'Dashboard → Settings → API Keys',
+	},
+	{
+		id: 'payu',
+		title: 'PayU',
+		blurb: 'PayU hosted checkout with your merchant key.',
+		hint: 'PayU Merchant Dashboard → Integration',
+	},
+	{
+		id: 'phonepe',
+		title: 'PhonePe',
+		blurb: 'PhonePe Pay Page for app and web collect.',
+		hint: 'PhonePe Business → Developer settings',
+	},
+	{
+		id: 'paypal',
+		title: 'PayPal',
+		blurb: 'PayPal Checkout for INR (and international).',
+		hint: 'Developer Dashboard → Apps & Credentials',
+	},
 ];
+
+const RAIL_LABELS: Record<string, string> = {
+	upi: 'UPI',
+	razorpay: 'Razorpay',
+	payu: 'PayU',
+	phonepe: 'PhonePe',
+	paypal: 'PayPal',
+};
 
 function openPayuHostedForm(action: string, params: Record<string, string>) {
 	const form = document.createElement('form');
@@ -1437,7 +1466,7 @@ export function SettingsPage() {
 		<ModulePage
 			eyebrow="Settings"
 			title="Company settings"
-			description="Profile, tenant payment merchants, seats, EUP billing, DPDP privacy, and invoice series."
+			description="Profile, how clients pay invoices, seats, EUP billing, privacy, and invoice series."
 		>
 			<div className="flex flex-wrap gap-1 border-b border-line pb-3">
 				{SETTINGS_TABS.map((item) => (
@@ -1492,19 +1521,6 @@ export function SettingsPage() {
 							}
 						/>
 					</Field>
-					<Field label="UPI VPA (required for invoice collect)">
-						<Input
-							value={bank.upi ?? ''}
-							onChange={(e) =>
-								setForm({ ...current, bank_upi: { ...bank, upi: e.target.value } })
-							}
-							placeholder="company@upi"
-						/>
-						<p className="mt-1.5 text-xs text-muted">
-							Fallback collect rail when no merchant is connected. Prefer Settings → Payments for
-							Razorpay / PayU / PhonePe / PayPal. Never use Undash Razorpay for invoice collections.
-						</p>
-					</Field>
 					<Field label="Bank account">
 						<Input
 							value={bank.bank_account ?? ''}
@@ -1530,6 +1546,9 @@ export function SettingsPage() {
 							placeholder="+91…"
 						/>
 					</Field>
+					<p className="text-xs text-muted">
+						UPI ID and payment gateways live under the Payments tab — used for GST invoice collect.
+					</p>
 					<Button
 						variant="dark"
 						disabled={update.isPending}
@@ -1550,8 +1569,18 @@ export function SettingsPage() {
 }
 
 function PaymentsSection() {
-	const empty: PaymentIntegrations = { default: 'upi', providers: {} };
-	const { data = empty } = useSafeQuery(['payment-integrations'], v2.paymentIntegrations, empty);
+	const emptyOrg: Organization = {
+		legal_name: '',
+		bank_upi: { upi: '', whatsapp: '', bank_account: '', ifsc: '' },
+	};
+	const emptyIntegrations: PaymentIntegrations = { default: 'upi', providers: {} };
+	const { data: org = emptyOrg } = useSafeQuery(['organization'], v2.organization, emptyOrg);
+	const { data: integrations = emptyIntegrations } = useSafeQuery(
+		['payment-integrations'],
+		v2.paymentIntegrations,
+		emptyIntegrations,
+	);
+	const saveOrg = useApiMutation(v2.updateOrganization, ['organization', 'payment-integrations']);
 	const upsert = useApiMutation(
 		({ provider, body }: { provider: string; body: PaymentIntegrationUpsert }) =>
 			v2.upsertPaymentIntegration(provider, body),
@@ -1562,248 +1591,410 @@ function PaymentsSection() {
 		'organization',
 	]);
 	const setDefault = useApiMutation(v2.setPaymentDefault, ['payment-integrations', 'organization']);
+
+	const bank = org.bank_upi ?? {};
+	const [upiDraft, setUpiDraft] = useState<string | null>(null);
 	const [drafts, setDrafts] = useState<Partial<Record<PaymentProviderName, PaymentIntegrationUpsert>>>({});
+	const [openGateway, setOpenGateway] = useState<PaymentProviderName | null>(null);
 	const [note, setNote] = useState<string | null>(null);
 
-	const defaultRail = data.default || 'upi';
+	const upiValue = upiDraft ?? bank.upi ?? '';
+	const upiReady = Boolean((bank.upi || '').trim());
+	const defaultRail = integrations.default || 'upi';
+	const activeLabel = RAIL_LABELS[defaultRail] || defaultRail;
+	const connectedCount = TENANT_PROVIDERS.filter((p) => integrations.providers?.[p.id]?.connected).length;
+
+	const patchDraft = (id: PaymentProviderName, patch: PaymentIntegrationUpsert) => {
+		setDrafts((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }));
+	};
+
+	const saveUpi = async () => {
+		try {
+			await saveOrg.mutateAsync({
+				bank_upi: { ...bank, upi: upiValue.trim() },
+			});
+			setUpiDraft(null);
+			setNote(upiValue.trim() ? 'UPI ID saved' : 'UPI ID cleared');
+			if (upiValue.trim() && defaultRail !== 'upi' && connectedCount === 0) {
+				await setDefault.mutateAsync('upi');
+			}
+		} catch {
+			setNote('Could not save UPI ID — sign in and try again.');
+		}
+	};
 
 	return (
-		<div className="max-w-2xl space-y-5">
-			<div className="rounded-[1.25rem] border border-line bg-canvas px-4 py-3 text-sm leading-relaxed text-muted">
-				Connect <span className="font-semibold text-ink">your</span> Razorpay, PayU, PhonePe, or PayPal
-				merchant so GST invoice checkouts settle to your Pvt Ltd. Undash Razorpay stays on Settings →
-				Billing for EUP Suite subscription only.
-			</div>
-
-			<div className="data-panel space-y-3 p-5">
-				<p className="text-xs font-semibold uppercase tracking-wide text-muted">Default collect rail</p>
-				<div className="flex flex-wrap gap-2">
-					{(['upi', ...TENANT_PROVIDERS.map((p) => p.id)] as const).map((id) => (
-						<button
-							key={id}
-							type="button"
-							disabled={setDefault.isPending}
-							onClick={() =>
-								void setDefault.mutateAsync(id).then(() => setNote(`Default set to ${id}`))
-							}
-							className={cn(
-								'rounded-[var(--radius-control)] px-3 py-1.5 text-sm font-semibold transition',
-								defaultRail === id ? 'bg-ink text-paper' : 'bg-mist text-ink-soft hover:bg-line/60',
-							)}
-						>
-							{id}
-						</button>
-					))}
+		<div className="mx-auto max-w-2xl space-y-6">
+			<section className="overflow-hidden rounded-[1.5rem] border border-line bg-gradient-to-br from-canvas via-paper to-mist/40">
+				<div className="border-b border-line px-5 py-4 md:px-6">
+					<p className="text-[11px] font-bold uppercase tracking-[0.14em] text-teal-deep">Invoice collect</p>
+					<h3 className="font-display mt-1 text-xl font-bold tracking-tight text-ink md:text-2xl">
+						How clients pay you
+					</h3>
+					<p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+						Money settles to <span className="font-semibold text-ink">your</span> UPI or gateway.
+						EUP Suite subscription uses a separate Undash Razorpay account under Billing.
+					</p>
 				</div>
-				<p className="text-xs text-muted">
-					UPI still works as fallback when a merchant call fails — keep a VPA in Company settings.
-				</p>
-			</div>
+				<div className="grid gap-3 px-5 py-4 sm:grid-cols-3 md:px-6">
+					<div>
+						<p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Active rail</p>
+						<p className="mt-1 font-display text-lg font-bold text-ink">{activeLabel}</p>
+					</div>
+					<div>
+						<p className="text-[11px] font-semibold uppercase tracking-wide text-muted">UPI</p>
+						<p className="mt-1 text-sm font-semibold text-ink">{upiReady ? 'Ready' : 'Add VPA'}</p>
+					</div>
+					<div>
+						<p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Gateways</p>
+						<p className="mt-1 text-sm font-semibold text-ink">
+							{connectedCount ? `${connectedCount} connected` : 'None yet'}
+						</p>
+					</div>
+				</div>
+			</section>
 
-			{TENANT_PROVIDERS.map((item) => {
-				const cfg = data.providers?.[item.id];
-				const draft: PaymentIntegrationUpsert = drafts[item.id] ?? {};
-				const connected = Boolean(cfg?.connected);
-				return (
-					<div key={item.id} className="data-panel space-y-3 p-5">
-						<div className="flex flex-wrap items-start justify-between gap-3">
-							<div>
-								<p className="font-display text-lg font-bold tracking-tight">{item.title}</p>
-								<p className="mt-1 text-sm text-muted">{item.blurb}</p>
-							</div>
-							<span
+			<section className="space-y-3">
+				<div>
+					<p className="text-xs font-semibold uppercase tracking-wide text-muted">Default for new pay links</p>
+					<p className="mt-1 text-sm text-muted">Pick what invoice “Pay link” opens first.</p>
+				</div>
+				<div className="grid gap-2 sm:grid-cols-2">
+					{(
+						[
+							{
+								id: 'upi' as const,
+								title: 'UPI',
+								subtitle: upiReady ? bank.upi : 'Needs a VPA below',
+								ready: upiReady,
+							},
+							...TENANT_PROVIDERS.map((p) => ({
+								id: p.id,
+								title: p.title,
+								subtitle: integrations.providers?.[p.id]?.connected
+									? `${integrations.providers[p.id].mode || 'live'} · connected`
+									: 'Connect keys below',
+								ready: Boolean(integrations.providers?.[p.id]?.connected),
+							})),
+						]
+					).map((rail) => {
+						const selected = defaultRail === rail.id;
+						return (
+							<button
+								key={rail.id}
+								type="button"
+								disabled={setDefault.isPending || (!rail.ready && rail.id !== 'upi')}
+								onClick={() => {
+									if (!rail.ready && rail.id !== 'upi') {
+										setOpenGateway(rail.id as PaymentProviderName);
+										setNote(`Connect ${rail.title} before setting it as default`);
+										return;
+									}
+									void setDefault.mutateAsync(rail.id).then(() => setNote(`Pay links use ${rail.title}`));
+								}}
 								className={cn(
-									'rounded-[var(--radius-control)] px-2 py-1 text-[11px] font-bold uppercase tracking-wide',
-									connected ? 'bg-teal-soft text-teal-deep' : 'bg-mist text-muted',
+									'rounded-[1.15rem] border px-4 py-3 text-left transition',
+									selected
+										? 'border-ink bg-ink text-paper shadow-sm'
+										: 'border-line bg-paper text-ink hover:border-ink/30 hover:bg-canvas',
+									!rail.ready && rail.id !== 'upi' ? 'opacity-70' : '',
 								)}
 							>
-								{connected ? 'Connected' : 'Not connected'}
-							</span>
-						</div>
+								<div className="flex items-center justify-between gap-2">
+									<span className="font-display text-base font-bold tracking-tight">{rail.title}</span>
+									{selected ? (
+										<span className="text-[10px] font-bold uppercase tracking-wide opacity-80">Default</span>
+									) : null}
+								</div>
+								<p className={cn('mt-1 truncate text-xs', selected ? 'text-paper/70' : 'text-muted')}>
+									{rail.subtitle}
+								</p>
+							</button>
+						);
+					})}
+				</div>
+			</section>
 
-						{item.id === 'razorpay' ? (
-							<>
-								<Field label="Key ID">
-									<Input
-										value={draft.key_id ?? cfg?.key_id ?? ''}
-										onChange={(e) =>
-											setDrafts({
-												...drafts,
-												[item.id]: { ...draft, key_id: e.target.value },
-											})
-										}
-										placeholder="rzp_live_…"
-									/>
-								</Field>
-								<Field label="Key secret">
-									<Input
-										type="password"
-										value={draft.key_secret ?? ''}
-										onChange={(e) =>
-											setDrafts({
-												...drafts,
-												[item.id]: { ...draft, key_secret: e.target.value },
-											})
-										}
-										placeholder={cfg?.key_secret_masked || '••••'}
-									/>
-								</Field>
-							</>
-						) : null}
-
-						{item.id === 'payu' ? (
-							<>
-								<Field label="Merchant key">
-									<Input
-										value={draft.merchant_key ?? cfg?.merchant_key ?? ''}
-										onChange={(e) =>
-											setDrafts({
-												...drafts,
-												[item.id]: { ...draft, merchant_key: e.target.value },
-											})
-										}
-									/>
-								</Field>
-								<Field label="Merchant salt">
-									<Input
-										type="password"
-										value={draft.merchant_salt ?? ''}
-										onChange={(e) =>
-											setDrafts({
-												...drafts,
-												[item.id]: { ...draft, merchant_salt: e.target.value },
-											})
-										}
-										placeholder={cfg?.merchant_salt_masked || '••••'}
-									/>
-								</Field>
-							</>
-						) : null}
-
-						{item.id === 'phonepe' ? (
-							<>
-								<Field label="Merchant ID">
-									<Input
-										value={draft.merchant_id ?? cfg?.merchant_id ?? ''}
-										onChange={(e) =>
-											setDrafts({
-												...drafts,
-												[item.id]: { ...draft, merchant_id: e.target.value },
-											})
-										}
-									/>
-								</Field>
-								<Field label="Salt key">
-									<Input
-										type="password"
-										value={draft.salt_key ?? ''}
-										onChange={(e) =>
-											setDrafts({
-												...drafts,
-												[item.id]: { ...draft, salt_key: e.target.value },
-											})
-										}
-										placeholder={cfg?.salt_key_masked || '••••'}
-									/>
-								</Field>
-								<Field label="Salt index">
-									<Input
-										value={draft.salt_index ?? cfg?.salt_index ?? '1'}
-										onChange={(e) =>
-											setDrafts({
-												...drafts,
-												[item.id]: { ...draft, salt_index: e.target.value },
-											})
-										}
-									/>
-								</Field>
-							</>
-						) : null}
-
-						{item.id === 'paypal' ? (
-							<>
-								<Field label="Client ID">
-									<Input
-										value={draft.client_id ?? cfg?.client_id ?? ''}
-										onChange={(e) =>
-											setDrafts({
-												...drafts,
-												[item.id]: { ...draft, client_id: e.target.value },
-											})
-										}
-									/>
-								</Field>
-								<Field label="Client secret">
-									<Input
-										type="password"
-										value={draft.client_secret ?? ''}
-										onChange={(e) =>
-											setDrafts({
-												...drafts,
-												[item.id]: { ...draft, client_secret: e.target.value },
-											})
-										}
-										placeholder={cfg?.client_secret_masked || '••••'}
-									/>
-								</Field>
-							</>
-						) : null}
-
-						<Field label="Mode">
-							<Select
-								value={draft.mode ?? cfg?.mode ?? 'live'}
-								onChange={(e) =>
-									setDrafts({
-										...drafts,
-										[item.id]: { ...draft, mode: e.target.value },
-									})
-								}
-							>
-								<option value="live">live</option>
-								<option value="test">test / sandbox</option>
-							</Select>
-						</Field>
-
-						<div className="flex flex-wrap gap-2 pt-1">
-							<Button
-								variant="dark"
-								disabled={upsert.isPending}
-								onClick={() =>
-									void upsert
-										.mutateAsync({
-											provider: item.id,
-											body: {
-												enabled: true,
-												mode: draft.mode ?? cfg?.mode ?? 'live',
-												set_default: defaultRail === item.id || !connected,
-												...draft,
-											},
-										})
-										.then(() => {
-											setDrafts({ ...drafts, [item.id]: {} });
-											setNote(`${item.title} saved`);
-										})
-								}
-							>
-								{upsert.isPending ? 'Saving…' : connected ? 'Update keys' : 'Connect'}
-							</Button>
-							{connected ? (
-								<Button
-									variant="ghost"
-									disabled={disconnect.isPending}
-									onClick={() =>
-										void disconnect.mutateAsync(item.id).then(() => setNote(`${item.title} disconnected`))
-									}
-								>
-									Disconnect
-								</Button>
-							) : null}
-						</div>
+			<section className="data-panel space-y-4 p-5">
+				<div className="flex flex-wrap items-start justify-between gap-3">
+					<div>
+						<p className="font-display text-lg font-bold tracking-tight">UPI ID</p>
+						<p className="mt-1 text-sm text-muted">
+							Your company VPA for direct collect and as fallback if a gateway call fails.
+						</p>
 					</div>
-				);
-			})}
+					<span
+						className={cn(
+							'rounded-[var(--radius-control)] px-2 py-1 text-[11px] font-bold uppercase tracking-wide',
+							upiReady ? 'bg-mist text-teal-deep' : 'bg-mist text-muted',
+						)}
+					>
+						{upiReady ? 'Configured' : 'Required for UPI'}
+					</span>
+				</div>
+				<Field label="UPI VPA">
+					<Input
+						value={upiValue}
+						onChange={(e) => setUpiDraft(e.target.value)}
+						placeholder="company@oksbi"
+						autoComplete="off"
+					/>
+					<p className="mt-1.5 text-xs text-muted">Example: yourpvtlt@okaxis — not Undash’s merchant.</p>
+				</Field>
+				<div className="flex flex-wrap gap-2">
+					<Button variant="dark" disabled={saveOrg.isPending} onClick={() => void saveUpi()}>
+						{saveOrg.isPending ? 'Saving…' : 'Save UPI ID'}
+					</Button>
+					{upiReady && defaultRail !== 'upi' ? (
+						<Button
+							variant="ghost"
+							disabled={setDefault.isPending}
+							onClick={() =>
+								void setDefault.mutateAsync('upi').then(() => setNote('Pay links use UPI'))
+							}
+						>
+							Make UPI default
+						</Button>
+					) : null}
+				</div>
+			</section>
 
-			{note ? <p className="text-sm font-semibold text-teal-deep">{note}</p> : null}
+			<section className="space-y-3">
+				<div>
+					<p className="text-xs font-semibold uppercase tracking-wide text-muted">Payment gateways</p>
+					<p className="mt-1 text-sm text-muted">
+						Connect one merchant you already use. Expand a row to paste keys — leave the rest collapsed.
+					</p>
+				</div>
+
+				<div className="space-y-2">
+					{TENANT_PROVIDERS.map((item) => {
+						const cfg = integrations.providers?.[item.id];
+						const draft: PaymentIntegrationUpsert = drafts[item.id] ?? {};
+						const connected = Boolean(cfg?.connected);
+						const expanded = openGateway === item.id;
+						const isDefault = defaultRail === item.id;
+
+						return (
+							<div
+								key={item.id}
+								className={cn(
+									'overflow-hidden rounded-[1.25rem] border transition',
+									expanded ? 'border-ink/25 bg-paper shadow-sm' : 'border-line bg-canvas',
+									isDefault ? 'ring-1 ring-teal-deep/30' : '',
+								)}
+							>
+								<button
+									type="button"
+									className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
+									onClick={() => setOpenGateway(expanded ? null : item.id)}
+									aria-expanded={expanded}
+								>
+									<span
+										className={cn(
+											'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold',
+											connected ? 'bg-mist text-teal-deep' : 'bg-mist text-muted',
+										)}
+									>
+										{item.title.slice(0, 2)}
+									</span>
+									<span className="min-w-0 flex-1">
+										<span className="flex flex-wrap items-center gap-2">
+											<span className="font-display text-base font-bold tracking-tight">{item.title}</span>
+											{isDefault ? (
+												<span className="rounded bg-mist px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-teal-deep">
+													Default
+												</span>
+											) : null}
+										</span>
+										<span className="mt-0.5 block truncate text-xs text-muted">
+											{connected
+												? `${cfg?.mode || 'live'} · ${item.blurb}`
+												: item.blurb}
+										</span>
+									</span>
+									<span
+										className={cn(
+											'shrink-0 rounded-[var(--radius-control)] px-2 py-1 text-[10px] font-bold uppercase tracking-wide',
+											connected ? 'bg-mist text-teal-deep' : 'bg-mist text-muted',
+										)}
+									>
+										{connected ? 'Connected' : 'Setup'}
+									</span>
+									<span className="shrink-0 text-muted" aria-hidden>
+										{expanded ? '▾' : '▸'}
+									</span>
+								</button>
+
+								{expanded ? (
+									<div className="space-y-3 border-t border-line bg-paper px-4 py-4">
+										<p className="text-xs text-muted">
+											Keys from <span className="font-semibold text-ink">{item.hint}</span>. Secrets stay on
+											your org and are masked after save.
+										</p>
+
+										{item.id === 'razorpay' ? (
+											<>
+												<Field label="Key ID">
+													<Input
+														value={draft.key_id ?? cfg?.key_id ?? ''}
+														onChange={(e) => patchDraft(item.id, { key_id: e.target.value })}
+														placeholder="rzp_live_…"
+													/>
+												</Field>
+												<Field label="Key secret">
+													<Input
+														type="password"
+														value={draft.key_secret ?? ''}
+														onChange={(e) => patchDraft(item.id, { key_secret: e.target.value })}
+														placeholder={cfg?.key_secret_masked || 'Paste secret to update'}
+													/>
+												</Field>
+											</>
+										) : null}
+
+										{item.id === 'payu' ? (
+											<>
+												<Field label="Merchant key">
+													<Input
+														value={draft.merchant_key ?? cfg?.merchant_key ?? ''}
+														onChange={(e) => patchDraft(item.id, { merchant_key: e.target.value })}
+													/>
+												</Field>
+												<Field label="Merchant salt">
+													<Input
+														type="password"
+														value={draft.merchant_salt ?? ''}
+														onChange={(e) => patchDraft(item.id, { merchant_salt: e.target.value })}
+														placeholder={cfg?.merchant_salt_masked || 'Paste salt to update'}
+													/>
+												</Field>
+											</>
+										) : null}
+
+										{item.id === 'phonepe' ? (
+											<>
+												<Field label="Merchant ID">
+													<Input
+														value={draft.merchant_id ?? cfg?.merchant_id ?? ''}
+														onChange={(e) => patchDraft(item.id, { merchant_id: e.target.value })}
+													/>
+												</Field>
+												<Field label="Salt key">
+													<Input
+														type="password"
+														value={draft.salt_key ?? ''}
+														onChange={(e) => patchDraft(item.id, { salt_key: e.target.value })}
+														placeholder={cfg?.salt_key_masked || 'Paste salt key to update'}
+													/>
+												</Field>
+												<Field label="Salt index">
+													<Input
+														value={draft.salt_index ?? cfg?.salt_index ?? '1'}
+														onChange={(e) => patchDraft(item.id, { salt_index: e.target.value })}
+													/>
+												</Field>
+											</>
+										) : null}
+
+										{item.id === 'paypal' ? (
+											<>
+												<Field label="Client ID">
+													<Input
+														value={draft.client_id ?? cfg?.client_id ?? ''}
+														onChange={(e) => patchDraft(item.id, { client_id: e.target.value })}
+													/>
+												</Field>
+												<Field label="Client secret">
+													<Input
+														type="password"
+														value={draft.client_secret ?? ''}
+														onChange={(e) => patchDraft(item.id, { client_secret: e.target.value })}
+														placeholder={cfg?.client_secret_masked || 'Paste secret to update'}
+													/>
+												</Field>
+											</>
+										) : null}
+
+										<Field label="Environment">
+											<Select
+												value={draft.mode ?? cfg?.mode ?? 'live'}
+												onChange={(e) => patchDraft(item.id, { mode: e.target.value })}
+											>
+												<option value="live">Live</option>
+												<option value="test">Test / sandbox</option>
+											</Select>
+										</Field>
+
+										<div className="flex flex-wrap gap-2 pt-1">
+											<Button
+												variant="dark"
+												disabled={upsert.isPending}
+												onClick={() =>
+													void upsert
+														.mutateAsync({
+															provider: item.id,
+															body: {
+																enabled: true,
+																mode: draft.mode ?? cfg?.mode ?? 'live',
+																set_default: isDefault || (!connected && defaultRail === 'upi'),
+																...draft,
+															},
+														})
+														.then(() => {
+															setDrafts((prev) => ({ ...prev, [item.id]: {} }));
+															setNote(`${item.title} connected`);
+														})
+														.catch(() => setNote(`Could not connect ${item.title} — check keys and sign-in.`))
+												}
+											>
+												{upsert.isPending ? 'Saving…' : connected ? 'Save changes' : `Connect ${item.title}`}
+											</Button>
+											{connected ? (
+												<>
+													{!isDefault ? (
+														<Button
+															variant="ghost"
+															disabled={setDefault.isPending}
+															onClick={() =>
+																void setDefault
+																	.mutateAsync(item.id)
+																	.then(() => setNote(`Pay links use ${item.title}`))
+															}
+														>
+															Set as default
+														</Button>
+													) : null}
+													<Button
+														variant="ghost"
+														disabled={disconnect.isPending}
+														onClick={() =>
+															void disconnect
+																.mutateAsync(item.id)
+																.then(() => {
+																	if (openGateway === item.id) setOpenGateway(null);
+																	setNote(`${item.title} disconnected`);
+																})
+														}
+													>
+														Disconnect
+													</Button>
+												</>
+											) : null}
+										</div>
+									</div>
+								) : null}
+							</div>
+						);
+					})}
+				</div>
+			</section>
+
+			{note ? (
+				<p className="rounded-[1rem] border border-line bg-canvas px-4 py-2.5 text-sm font-semibold text-teal-deep">
+					{note}
+				</p>
+			) : null}
 		</div>
 	);
 }
