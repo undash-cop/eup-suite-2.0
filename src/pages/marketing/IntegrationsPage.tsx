@@ -12,12 +12,7 @@ const connectors = [
 	{
 		name: 'Company UPI',
 		where: 'Settings → Payments',
-		body: 'Set your VPA next to gateways. Fallback when no merchant is connected — never Undash Razorpay.',
-	},
-	{
-		name: 'Undash Razorpay',
-		where: 'Settings → Billing',
-		body: 'EUP Suite subscription only (Solo/Team INR + GST). Separate merchant from client collections.',
+		body: 'Set your VPA next to gateways. Fallback when no merchant is connected.',
 	},
 	{
 		name: 'WhatsApp',
@@ -54,7 +49,7 @@ export function IntegrationsPage() {
 			<MarketingHero
 				eyebrow="Integrations"
 				title="Named lite connectors — not a marketplace"
-				body="Bring your own Razorpay, PayU, PhonePe, or PayPal for GST collections. Undash Razorpay only for EUP subscription. WhatsApp, exports, and AI stay lite."
+				body="Bring your own Razorpay, PayU, PhonePe, or PayPal for GST collections. WhatsApp, exports, and AI stay lite — no marketplace."
 			>
 				<div className="flex flex-wrap gap-3">
 					<Link to="/whatsapp">
