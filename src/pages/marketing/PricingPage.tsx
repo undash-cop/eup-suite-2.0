@@ -1,35 +1,51 @@
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { MarketingCta } from '@/components/marketing/MarketingChrome';
 import { Button } from '@/components/ui/Button';
 import { product } from '@/config/product';
 import { cn } from '@/lib/cn';
 
 const tiers = [
 	{
-		name: 'Starter',
-		price: '₹4,999',
+		name: 'Solo',
+		price: '₹999',
 		period: '/mo',
-		blurb: '2–3 person Pvt Ltd getting the OS running.',
-		points: ['Tasks & CRM lite', 'GST invoices (basic)', 'Up to 3 users'],
+		blurb: 'One founder running the whole loop alone.',
+		points: [
+			'1 seat (Owner)',
+			'Full Work → Grow → Money → People',
+			'GST invoices + payment links',
+			'AI brief & drafts (OpenRouter)',
+			'WhatsApp-friendly nudges',
+		],
+		cta: { to: '/app', label: 'Start free trial' },
 	},
 	{
-		name: 'Business',
-		price: '₹9,999',
+		name: 'Team',
+		price: '₹1,999',
 		period: '/mo',
-		blurb: 'Full work → grow → money → hire loop.',
-		points: ['Projects, board, timesheets', 'Marketing lite + ATS', 'AI assists via OpenRouter'],
+		blurb: 'The fair default for 2–3 person Indian Pvt Ltds.',
+		points: [
+			'Up to 3 seats (Owner + Members)',
+			'Everything in Solo',
+			'Projects, board & timesheets',
+			'Marketing lite + ATS hire handoff',
+			'INR + GST invoice for EUP itself',
+		],
 		highlight: true,
-	},
-	{
-		name: 'Enterprise',
-		price: 'Custom',
-		period: '',
-		blurb: 'Guided rollout and compliance review.',
-		points: ['Custom onboarding', 'DPDP review', 'Scoped WhatsApp & payments'],
+		cta: { to: '/app', label: 'Start free trial' },
 	},
 ];
 
+const included = [
+	{ title: 'No module paywalls', body: 'Tasks, CRM lite, GST invoices, ATS, and AI assists ship on every plan — per product scope.' },
+	{ title: 'GST on the bill', body: 'Prices above are pre-GST. Your company gets an 18% GST invoice for the subscription.' },
+	{ title: '14-day trial', body: 'Self-serve onboarding with live workspace access. Card only when you choose a paid plan.' },
+	{ title: 'Annual option', body: 'Pay yearly and keep ~2 months — Solo ₹9,990/yr · Team ₹19,990/yr (pre-GST).' },
+];
+
 export function PricingPage() {
-	const mailto = `mailto:${product.salesEmail}?subject=${encodeURIComponent('EUP Suite 3.0 inquiry')}`;
+	const mailto = `mailto:${product.salesEmail}?subject=${encodeURIComponent('EUP Suite seats beyond Team')}`;
 
 	return (
 		<>
@@ -41,16 +57,16 @@ export function PricingPage() {
 						animate={{ opacity: 1, y: 0 }}
 						className="display-lg mx-auto mt-4 max-w-3xl text-ink"
 					>
-						Simple INR plans, GST invoiced
+						Fair INR pricing for micro Pvt Ltds
 					</motion.h1>
 					<p className="mx-auto mt-5 max-w-xl text-base text-muted md:text-lg">
-						Built for Indian Pvt Ltd billing — talk to sales to confirm seats and rollout.
+						One company OS — not a feature ladder. Full founder loop on every plan. GST invoiced. Self-serve.
 					</p>
 				</div>
 			</section>
 
 			<section className="bg-canvas">
-				<div className="mx-auto grid max-w-6xl gap-5 px-4 py-14 md:grid-cols-3 md:gap-6 md:px-6 md:py-20">
+				<div className="mx-auto grid max-w-4xl gap-5 px-4 py-14 md:grid-cols-2 md:gap-6 md:px-6 md:py-20">
 					{tiers.map((tier, i) => (
 						<motion.article
 							key={tier.name}
@@ -60,7 +76,7 @@ export function PricingPage() {
 							className={cn(
 								'relative flex flex-col rounded-[1.25rem] border bg-paper p-7 md:p-8',
 								tier.highlight
-									? 'border-teal shadow-[var(--shadow-glow)] md:-translate-y-2'
+									? 'border-teal shadow-[var(--shadow-glow)] md:-translate-y-1'
 									: 'border-line shadow-[var(--shadow-panel)]',
 							)}
 						>
@@ -72,8 +88,9 @@ export function PricingPage() {
 							<p className="font-display text-xl font-bold">{tier.name}</p>
 							<p className="mt-5 flex items-baseline gap-1">
 								<span className="font-display text-4xl font-extrabold tracking-tight">{tier.price}</span>
-								{tier.period ? <span className="text-sm text-muted">{tier.period}</span> : null}
+								<span className="text-sm text-muted">{tier.period}</span>
 							</p>
+							<p className="mt-1 text-xs font-semibold text-muted">+ 18% GST · billed in INR</p>
 							<p className="mt-3 text-sm leading-relaxed text-muted">{tier.blurb}</p>
 							<ul className="mt-8 flex-1 space-y-3 text-sm">
 								{tier.points.map((point) => (
@@ -83,15 +100,54 @@ export function PricingPage() {
 									</li>
 								))}
 							</ul>
-							<a href={mailto} className="mt-8 block">
+							<Link to={tier.cta.to} className="mt-8 block">
 								<Button variant={tier.highlight ? 'primary' : 'dark'} className="w-full">
-									Contact sales
+									{tier.cta.label}
 								</Button>
-							</a>
+							</Link>
 						</motion.article>
 					))}
 				</div>
 			</section>
+
+			<section className="border-t border-line bg-paper section-pad">
+				<div className="mx-auto max-w-6xl px-4 md:px-6">
+					<div className="max-w-2xl">
+						<p className="eyebrow text-teal-deep">Why this shape</p>
+						<h2 className="display-lg mt-3 text-ink">Built fair for 2–3 person teams</h2>
+						<p className="mt-4 text-base text-muted md:text-lg">
+							We dropped Enterprise theater and stopped locking ATS, timesheets, or AI behind a higher tier.
+						</p>
+					</div>
+					<div className="mt-12 grid gap-6 sm:grid-cols-2">
+						{included.map((item, i) => (
+							<motion.div
+								key={item.title}
+								initial={{ opacity: 0, y: 10 }}
+								whileInView={{ opacity: 1, y: 0 }}
+								viewport={{ once: true }}
+								transition={{ delay: i * 0.04 }}
+								className="rounded-[1.25rem] border border-line bg-canvas p-5"
+							>
+								<h3 className="font-display text-lg font-bold tracking-tight">{item.title}</h3>
+								<p className="mt-2 text-sm leading-relaxed text-muted">{item.body}</p>
+							</motion.div>
+						))}
+					</div>
+					<p className="mt-10 text-sm text-muted">
+						Need more than 3 seats?{' '}
+						<a href={mailto} className="font-semibold text-ink underline-offset-2 hover:underline">
+							Email sales
+						</a>{' '}
+						— rare for this product, so we keep it out of the price cards.
+					</p>
+				</div>
+			</section>
+
+			<MarketingCta
+				title="Start with the full OS"
+				body="Trial the same Work → Grow → Money → People loop you’ll keep on Solo or Team — no bait modules."
+			/>
 		</>
 	);
 }
