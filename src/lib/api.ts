@@ -178,6 +178,22 @@ export const v2 = {
 		apiFetch<Invoice>(`/invoices/${id}/credit-notes`, { method: 'POST', ...jsonBody(data) }),
 	paymentLink: (id: string) => apiFetch<PaymentLink>(`/invoices/${id}/payment-link`, { method: 'POST' }),
 
+	paymentIntegrations: () => apiFetch<PaymentIntegrations>('/organization/payment-integrations'),
+	upsertPaymentIntegration: (provider: string, data: PaymentIntegrationUpsert) =>
+		apiFetch<PaymentIntegrations>(`/organization/payment-integrations/${provider}`, {
+			method: 'PUT',
+			...jsonBody(data),
+		}),
+	disconnectPaymentIntegration: (provider: string) =>
+		apiFetch<PaymentIntegrations>(`/organization/payment-integrations/${provider}`, {
+			method: 'DELETE',
+		}),
+	setPaymentDefault: (provider: string) =>
+		apiFetch<PaymentIntegrations>('/organization/payment-integrations/default', {
+			method: 'PATCH',
+			...jsonBody({ default: provider }),
+		}),
+
 	invoiceSeries: () => apiFetch<InvoiceSeries[]>('/invoice-series'),
 	updateInvoiceSeries: (id: string, data: Partial<InvoiceSeries>) =>
 		apiFetch<InvoiceSeries>(`/invoice-series/${id}`, { method: 'PATCH', ...jsonBody(data) }),
@@ -362,11 +378,48 @@ export type PaymentLink = {
 	amount: number;
 	upi_intent?: string | null;
 	whatsapp_nudge?: string | null;
+	checkout_url?: string | null;
 	razorpay_url?: string | null;
 	razorpay_stub_url?: string | null;
 	payment_link_id?: string | null;
 	provider?: string;
+	form_params?: Record<string, string> | null;
 	message: string;
+};
+
+export type PaymentProviderName = 'razorpay' | 'payu' | 'phonepe' | 'paypal';
+export type PaymentProviderPublic = {
+	enabled: boolean;
+	connected: boolean;
+	mode: string;
+	label: string;
+	key_id?: string;
+	key_secret_masked?: string | null;
+	merchant_key?: string;
+	merchant_salt_masked?: string | null;
+	merchant_id?: string;
+	salt_index?: string;
+	salt_key_masked?: string | null;
+	client_id?: string;
+	client_secret_masked?: string | null;
+};
+export type PaymentIntegrations = {
+	default: string;
+	providers: Record<string, PaymentProviderPublic>;
+};
+export type PaymentIntegrationUpsert = {
+	enabled?: boolean;
+	mode?: string;
+	set_default?: boolean;
+	key_id?: string;
+	key_secret?: string;
+	merchant_key?: string;
+	merchant_salt?: string;
+	merchant_id?: string;
+	salt_key?: string;
+	salt_index?: string;
+	client_id?: string;
+	client_secret?: string;
 };
 export type ActivityEvent = {
 	id: string;
@@ -402,6 +455,7 @@ export type Organization = {
 	timezone?: string | null;
 	address?: { line1?: string };
 	bank_upi?: { upi?: string; whatsapp?: string; bank_account?: string; ifsc?: string };
+	payment_integrations?: PaymentIntegrations;
 };
 export type OrgUser = {
 	id: string;
