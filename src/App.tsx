@@ -27,11 +27,14 @@ import { FaqPage } from '@/pages/marketing/FaqPage';
 import { FeaturesPage } from '@/pages/marketing/FeaturesPage';
 import { GstPage } from '@/pages/marketing/GstPage';
 import { HomePage } from '@/pages/marketing/HomePage';
+import { IntegrationsPage } from '@/pages/marketing/IntegrationsPage';
 import { PricingPage } from '@/pages/marketing/PricingPage';
 import { PrivacyPage } from '@/pages/marketing/PrivacyPage';
 import { SecurityPage } from '@/pages/marketing/SecurityPage';
 import { SolutionsPage } from '@/pages/marketing/SolutionsPage';
+import { StartPage } from '@/pages/marketing/StartPage';
 import { TermsPage } from '@/pages/marketing/TermsPage';
+import { WhatsAppPage } from '@/pages/marketing/WhatsAppPage';
 import { PublicFormPage } from '@/pages/public/PublicFormPage';
 
 const queryClient = new QueryClient({
@@ -55,17 +58,20 @@ export default function App() {
 						<Route path="solutions" element={<SolutionsPage />} />
 						<Route path="customers" element={<CustomersPage />} />
 						<Route path="compare" element={<ComparePage />} />
-						<Route path="demo" element={<DemoPage />} />
-						<Route path="ai" element={<AiPage />} />
-						<Route path="pricing" element={<PricingPage />} />
-						<Route path="gst" element={<GstPage />} />
-						<Route path="security" element={<SecurityPage />} />
-						<Route path="faq" element={<FaqPage />} />
-						<Route path="changelog" element={<ChangelogPage />} />
-						<Route path="about" element={<AboutPage />} />
-						<Route path="contact" element={<ContactPage />} />
-						<Route path="privacy" element={<PrivacyPage />} />
-						<Route path="terms" element={<TermsPage />} />
+					<Route path="demo" element={<DemoPage />} />
+					<Route path="start" element={<StartPage />} />
+					<Route path="ai" element={<AiPage />} />
+					<Route path="whatsapp" element={<WhatsAppPage />} />
+					<Route path="integrations" element={<IntegrationsPage />} />
+					<Route path="pricing" element={<PricingPage />} />
+					<Route path="gst" element={<GstPage />} />
+					<Route path="security" element={<SecurityPage />} />
+					<Route path="faq" element={<FaqPage />} />
+					<Route path="changelog" element={<ChangelogPage />} />
+					<Route path="about" element={<AboutPage />} />
+					<Route path="contact" element={<ContactPage />} />
+					<Route path="privacy" element={<PrivacyPage />} />
+					<Route path="terms" element={<TermsPage />} />
 					</Route>
 
 					<Route

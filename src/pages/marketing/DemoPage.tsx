@@ -69,14 +69,14 @@ export function DemoPage() {
 						</p>
 					</div>
 					<div className="flex flex-wrap gap-3">
-						<Link to="/app">
+						<Link to="/start">
 							<Button variant="primary" size="lg">
-								Get started
+								Walk onboarding path
 							</Button>
 						</Link>
-						<Link to="/contact">
+						<Link to="/app">
 							<Button variant="ghost" size="lg">
-								Book a walkthrough
+								Open workspace
 							</Button>
 						</Link>
 					</div>

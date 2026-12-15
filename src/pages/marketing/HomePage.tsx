@@ -110,14 +110,14 @@ export function HomePage() {
 					<div>
 						<p className="eyebrow text-teal-deep">Explore</p>
 						<p className="mt-1 font-display text-xl font-bold tracking-tight md:text-2xl">
-							Demo, AI, compare, and GST for India
+							Demo, start path, WhatsApp, and GST
 						</p>
 					</div>
 					<div className="flex flex-wrap gap-2">
 						{[
 							{ to: '/demo', label: 'Interactive demo' },
-							{ to: '/ai', label: 'AI layer' },
-							{ to: '/compare', label: 'Compare' },
+							{ to: '/start', label: 'Get started path' },
+							{ to: '/whatsapp', label: 'WhatsApp' },
 							{ to: '/gst', label: 'GST for India' },
 						].map((link) => (
 							<Link
