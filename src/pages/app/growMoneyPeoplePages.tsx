@@ -1586,13 +1586,13 @@ function UsersSection() {
 
 function BillingSection() {
 	const empty: Subscription = {
-		plan: 'starter',
+		plan: 'team',
 		status: 'trialing',
 		seats: 3,
-		amount_inr: 4999,
+		amount_inr: 1999,
 		gst_rate: 18,
-		gst_amount: 899.82,
-		total_inr: 5898.82,
+		gst_amount: 359.82,
+		total_inr: 2358.82,
 		plans: [],
 	};
 	const { data } = useSafeQuery(['billing'], v2.billingSubscription, empty);

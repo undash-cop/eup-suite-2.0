@@ -27,6 +27,10 @@ const faqs = [
 		a: 'Invoices are INR-first with UPI/Razorpay-class payment links. EUP’s own subscription is also INR + GST invoiced to your company.',
 	},
 	{
+		q: 'What does EUP cost?',
+		a: 'Solo is ₹999/mo (1 seat) and Team is ₹1,999/mo (up to 3 seats), both +18% GST. Every plan includes the full Work → Grow → Money → People loop — no module paywalls. 14-day trial; annual saves ~2 months.',
+	},
+	{
 		q: 'Is there a mobile app?',
 		a: 'Responsive web first — founders can run the OS from a phone browser. Native iOS/Android apps are out of scope for now.',
 	},
