@@ -3,7 +3,6 @@ import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
 import { ModulePage } from '@/components/ui/ModulePage';
-import { ThemeGallery } from '@/components/ui/ThemeSwitcher';
 import {
 	downloadAuthenticatedCsv,
 	openAuthenticatedDocument,
@@ -31,7 +30,7 @@ import { cn } from '@/lib/cn';
 
 const LEAD_STAGES = ['new', 'contacted', 'qualified', 'won', 'lost'];
 const ATS_STAGES = ['applied', 'screening', 'interview', 'offer', 'hired', 'rejected'];
-const SETTINGS_TABS = ['Company', 'Users', 'Billing', 'Privacy', 'Invoice series', 'Appearance'] as const;
+const SETTINGS_TABS = ['Company', 'Users', 'Billing', 'Privacy', 'Invoice series'] as const;
 
 function today() {
 	return new Date().toISOString().slice(0, 10);
@@ -1383,7 +1382,7 @@ export function SettingsPage() {
 		<ModulePage
 			eyebrow="Settings"
 			title="Company settings"
-			description="Profile, seats, EUP billing, DPDP privacy, invoice series, and appearance."
+			description="Profile, seats, EUP billing, DPDP privacy, and invoice series."
 		>
 			<div className="flex flex-wrap gap-1 border-b border-line pb-3">
 				{SETTINGS_TABS.map((item) => (
@@ -1486,17 +1485,6 @@ export function SettingsPage() {
 			{tab === 'Billing' ? <BillingSection /> : null}
 			{tab === 'Privacy' ? <PrivacySection /> : null}
 			{tab === 'Invoice series' ? <SeriesSection /> : null}
-			{tab === 'Appearance' ? (
-				<div className="space-y-4">
-					<div>
-						<p className="font-display text-xl font-bold tracking-tight">Workspace theme</p>
-						<p className="mt-1 text-sm text-muted">
-							Applies across marketing and the app on this device. Switch anytime from the header or ⌘K.
-						</p>
-					</div>
-					<ThemeGallery />
-				</div>
-			) : null}
 		</ModulePage>
 	);
 }

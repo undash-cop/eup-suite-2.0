@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import { product } from '@/config/product';
 import { Button } from '@/components/ui/Button';
-import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher';
 import { cn } from '@/lib/cn';
 
 const links = [
@@ -36,25 +35,21 @@ export function MarketingShell() {
 								{link.label}
 							</NavLink>
 						))}
-						<ThemeSwitcher className="ml-1" />
-						<Link to="/app" className="ml-1">
+						<Link to="/app" className="ml-2">
 							<Button variant="primary" size="sm">
 								Get started
 							</Button>
 						</Link>
 					</nav>
-					<div className="flex items-center gap-2 sm:hidden">
-						<ThemeSwitcher compact />
-						<button
-							type="button"
-							className="rounded-full border border-line px-3.5 py-1.5 text-sm font-semibold"
-							aria-expanded={open}
-							aria-label="Menu"
-							onClick={() => setOpen((v) => !v)}
-						>
-							{open ? 'Close' : 'Menu'}
-						</button>
-					</div>
+					<button
+						type="button"
+						className="rounded-full border border-line px-3.5 py-1.5 text-sm font-semibold sm:hidden"
+						aria-expanded={open}
+						aria-label="Menu"
+						onClick={() => setOpen((v) => !v)}
+					>
+						{open ? 'Close' : 'Menu'}
+					</button>
 				</div>
 				{open ? (
 					<div className="border-t border-line bg-paper px-4 py-3 sm:hidden">

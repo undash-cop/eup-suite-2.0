@@ -25,8 +25,7 @@
 }
 
 @layer base {
-	:root,
-	[data-theme='signal'] {
+	:root {
 		color-scheme: light;
 		--ink: #0b0f14;
 		--ink-soft: #1c2430;
@@ -57,117 +56,7 @@
 		--elev-lift: 0 28px 90px -36px rgba(11, 15, 20, 0.38);
 		--elev-glow: 0 0 0 1px rgba(20, 110, 245, 0.08), 0 40px 120px -48px rgba(20, 110, 245, 0.45);
 		--btn-primary-shadow: 0 10px 30px -14px rgba(20, 110, 245, 0.9);
-		--font-display: 'Bricolage Grotesque', sans-serif;
-		--font-sans: 'Figtree', sans-serif;
 		--pattern-grid: rgba(11, 15, 20, 0.035);
-	}
-
-	[data-theme='jade'] {
-		color-scheme: light;
-		--ink: #0b1c1a;
-		--ink-soft: #16332f;
-		--mist: #e4f0ed;
-		--paper: #fbfefd;
-		--canvas: #eef6f4;
-		--line: #d3e4df;
-		--accent: #0f766e;
-		--accent-deep: #0b5f59;
-		--accent-soft: rgba(15, 118, 110, 0.14);
-		--warm: #c97b3a;
-		--danger: #c23b2e;
-		--muted: #4f6a64;
-		--atmos-a: rgba(15, 118, 110, 0.14);
-		--atmos-b: rgba(201, 123, 58, 0.08);
-		--atmos-c: rgba(15, 118, 110, 0.05);
-		--atmos-dark-a: rgba(15, 118, 110, 0.35);
-		--atmos-dark-base: linear-gradient(165deg, #061412 0%, #102824 100%);
-		--chip-ok-bg: #dcefec;
-		--chip-warn-bg: #fff0e0;
-		--chip-warn-fg: #8a5314;
-		--chip-bad-bg: #fdecea;
-		--chip-bad-fg: #a33428;
-		--table-head: #e8f3f0;
-		--focus-ring: rgba(15, 118, 110, 0.2);
-		--selection: rgba(15, 118, 110, 0.2);
-		--elev-panel: 0 1px 2px rgba(11, 28, 26, 0.04), 0 12px 40px -16px rgba(11, 28, 26, 0.1);
-		--elev-lift: 0 28px 90px -36px rgba(11, 28, 26, 0.36);
-		--elev-glow: 0 0 0 1px rgba(15, 118, 110, 0.1), 0 40px 120px -48px rgba(15, 118, 110, 0.4);
-		--btn-primary-shadow: 0 10px 30px -14px rgba(15, 118, 110, 0.85);
-		--font-display: 'Syne', 'Bricolage Grotesque', sans-serif;
-		--font-sans: 'Outfit', 'Figtree', sans-serif;
-		--pattern-grid: rgba(11, 28, 26, 0.04);
-	}
-
-	[data-theme='forge'] {
-		color-scheme: light;
-		--ink: #161412;
-		--ink-soft: #2c2620;
-		--mist: #e7e2db;
-		--paper: #f7f5f2;
-		--canvas: #efece7;
-		--line: #d8d1c7;
-		--accent: #b85a28;
-		--accent-deep: #93461e;
-		--accent-soft: rgba(184, 90, 40, 0.14);
-		--warm: #c9a227;
-		--danger: #c33a28;
-		--muted: #675c51;
-		--atmos-a: rgba(196, 92, 38, 0.12);
-		--atmos-b: rgba(212, 160, 23, 0.08);
-		--atmos-c: rgba(20, 18, 16, 0.04);
-		--atmos-dark-a: rgba(196, 92, 38, 0.32);
-		--atmos-dark-base: linear-gradient(165deg, #141210 0%, #2a1e16 100%);
-		--chip-ok-bg: #f3e6dc;
-		--chip-warn-bg: #fff3d6;
-		--chip-warn-fg: #8a6410;
-		--chip-bad-bg: #fdecea;
-		--chip-bad-fg: #a33428;
-		--table-head: #efe8df;
-		--focus-ring: rgba(196, 92, 38, 0.22);
-		--selection: rgba(196, 92, 38, 0.2);
-		--elev-panel: 0 1px 2px rgba(20, 18, 16, 0.05), 0 12px 40px -16px rgba(20, 18, 16, 0.12);
-		--elev-lift: 0 28px 90px -36px rgba(20, 18, 16, 0.4);
-		--elev-glow: 0 0 0 1px rgba(196, 92, 38, 0.1), 0 40px 120px -48px rgba(196, 92, 38, 0.42);
-		--btn-primary-shadow: 0 10px 30px -14px rgba(196, 92, 38, 0.85);
-		--font-display: 'Space Grotesk', 'Bricolage Grotesque', sans-serif;
-		--font-sans: 'Manrope', 'Figtree', sans-serif;
-		--pattern-grid: rgba(20, 18, 16, 0.045);
-	}
-
-	[data-theme='slate'] {
-		color-scheme: light;
-		--ink: #0f1419;
-		--ink-soft: #1c2630;
-		--mist: #e6ebf0;
-		--paper: #ffffff;
-		--canvas: #eef2f6;
-		--line: #d5dde6;
-		--accent: #0891b2;
-		--accent-deep: #0e7490;
-		--accent-soft: rgba(8, 145, 178, 0.14);
-		--warm: #ea580c;
-		--danger: #dc2626;
-		--muted: #5a6775;
-		--atmos-a: rgba(8, 145, 178, 0.12);
-		--atmos-b: rgba(234, 88, 12, 0.06);
-		--atmos-c: rgba(8, 145, 178, 0.04);
-		--atmos-dark-a: rgba(8, 145, 178, 0.3);
-		--atmos-dark-base: linear-gradient(165deg, #0f1419 0%, #152028 100%);
-		--chip-ok-bg: #dff5fa;
-		--chip-warn-bg: #ffedd5;
-		--chip-warn-fg: #9a3412;
-		--chip-bad-bg: #fee2e2;
-		--chip-bad-fg: #b91c1c;
-		--table-head: #e8eef4;
-		--focus-ring: rgba(8, 145, 178, 0.2);
-		--selection: rgba(8, 145, 178, 0.2);
-		--elev-panel: 0 1px 2px rgba(15, 20, 25, 0.04), 0 12px 40px -16px rgba(15, 20, 25, 0.1);
-		--elev-lift: 0 28px 90px -36px rgba(15, 20, 25, 0.38);
-		--elev-glow: 0 0 0 1px rgba(8, 145, 178, 0.1), 0 40px 120px -48px rgba(8, 145, 178, 0.42);
-		--btn-primary-shadow: 0 10px 30px -14px rgba(8, 145, 178, 0.85);
-		--font-display: 'Sora', 'Bricolage Grotesque', sans-serif;
-		--font-sans: 'DM Sans', 'Figtree', sans-serif;
-		--pattern-grid: rgba(15, 20, 25, 0.04);
 	}
 
 	html,
@@ -183,7 +72,6 @@
 		background: var(--paper);
 		-webkit-font-smoothing: antialiased;
 		text-rendering: optimizeLegibility;
-		transition: background-color 0.25s ease, color 0.25s ease;
 	}
 
 	* {
