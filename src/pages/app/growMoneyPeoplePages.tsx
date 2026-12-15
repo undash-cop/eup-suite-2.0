@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
@@ -16,6 +16,7 @@ import {
 	type ConsentRecord,
 	type FormDef,
 	type FormField,
+	type FormSubmission,
 	type Invoice,
 	type InvoiceDetail,
 	type InvoiceSeries,
@@ -37,6 +38,68 @@ import { cn } from '@/lib/cn';
 const LEAD_STAGES = ['new', 'contacted', 'qualified', 'won', 'lost'];
 const ATS_STAGES = ['applied', 'screening', 'interview', 'offer', 'hired', 'rejected'];
 const SETTINGS_TABS = ['Company', 'Payments', 'Users', 'Billing', 'Privacy', 'Invoice series'] as const;
+const FORM_FIELD_TYPES = ['text', 'email', 'tel', 'textarea', 'select'] as const;
+const LEAD_KIND_FILTERS = ['all', 'lead', 'contact'] as const;
+
+type InvoiceDraftLine = {
+	description: string;
+	hsn_sac: string;
+	qty: string;
+	rate: string;
+};
+
+function parseCsv(text: string): Record<string, string>[] {
+	const lines = text
+		.replace(/^\uFEFF/, '')
+		.trim()
+		.split(/\r?\n/)
+		.filter(Boolean);
+	if (lines.length < 2) return [];
+	const headers = splitCsvLine(lines[0]).map((h) => h.trim().toLowerCase());
+	return lines.slice(1).map((line) => {
+		const cols = splitCsvLine(line);
+		const row: Record<string, string> = {};
+		headers.forEach((header, i) => {
+			row[header] = (cols[i] ?? '').trim();
+		});
+		return row;
+	});
+}
+
+function splitCsvLine(line: string): string[] {
+	const out: string[] = [];
+	let cur = '';
+	let inQuotes = false;
+	for (let i = 0; i < line.length; i++) {
+		const ch = line[i];
+		if (ch === '"') {
+			if (inQuotes && line[i + 1] === '"') {
+				cur += '"';
+				i++;
+			} else {
+				inQuotes = !inQuotes;
+			}
+		} else if (ch === ',' && !inQuotes) {
+			out.push(cur);
+			cur = '';
+		} else {
+			cur += ch;
+		}
+	}
+	out.push(cur);
+	return out;
+}
+
+function tagsFromCsv(value?: string): string[] {
+	return (value ?? '')
+		.split(/[|,]/)
+		.map((t) => t.trim())
+		.filter(Boolean);
+}
+
+function blankInvoiceLine(): InvoiceDraftLine {
+	return { description: 'Professional services', hsn_sac: '998314', qty: '1', rate: '10000' };
+}
 
 const TENANT_PROVIDERS: Array<{
 	id: PaymentProviderName;
@@ -117,6 +180,9 @@ function formatActivity(event: ActivityEvent) {
 		const source = event.payload.source ? ` via ${String(event.payload.source)}` : '';
 		return `Lead created${source}`;
 	}
+	if (event.action === 'note' || event.action === 'note_added') {
+		return String(event.payload.note ?? event.payload.body ?? 'Note added');
+	}
 	return event.action.split('_').join(' ');
 }
 
@@ -128,18 +194,72 @@ export function LeadsPage() {
 		['leads', 'home'],
 	);
 	const remove = useApiMutation(v2.deleteLead, ['leads', 'home']);
+	const importRows = useApiMutation(v2.importLeads, ['leads', 'home']);
 	const [open, setOpen] = useState(false);
-	const [form, setForm] = useState({ name: '', email: '', phone: '', stage: 'new', source: '', company_name: '' });
+	const [editing, setEditing] = useState<Lead | null>(null);
+	const [form, setForm] = useState({
+		name: '',
+		email: '',
+		phone: '',
+		stage: 'new',
+		source: '',
+		company_name: '',
+		kind: 'lead',
+		tags: '',
+	});
+	const [kindFilter, setKindFilter] = useState<(typeof LEAD_KIND_FILTERS)[number]>('all');
 	const [timelineLead, setTimelineLead] = useState<Lead | null>(null);
 	const [activity, setActivity] = useState<ActivityEvent[]>([]);
 	const [activityLoading, setActivityLoading] = useState(false);
+	const [noteText, setNoteText] = useState('');
+	const [noteBusy, setNoteBusy] = useState(false);
 	const [draft, setDraft] = useState<AiFollowUp | null>(null);
 	const [summary, setSummary] = useState<{ lead: Lead; result: AiSummarize } | null>(null);
 	const [summaryBusy, setSummaryBusy] = useState(false);
+	const [importBusy, setImportBusy] = useState(false);
+	const importInputRef = useRef<HTMLInputElement>(null);
+
+	const filtered = useMemo(() => {
+		if (kindFilter === 'all') return data;
+		return data.filter((lead) => (lead.kind ?? 'lead') === kindFilter);
+	}, [data, kindFilter]);
+
+	const blankForm = () => ({
+		name: '',
+		email: '',
+		phone: '',
+		stage: 'new',
+		source: '',
+		company_name: '',
+		kind: 'lead',
+		tags: '',
+	});
+
+	const openCreate = () => {
+		setEditing(null);
+		setForm(blankForm());
+		setOpen(true);
+	};
+
+	const openEdit = (lead: Lead) => {
+		setEditing(lead);
+		setForm({
+			name: lead.name,
+			email: lead.email ?? '',
+			phone: lead.phone ?? '',
+			stage: lead.stage,
+			source: lead.source ?? '',
+			company_name: lead.company_name ?? '',
+			kind: lead.kind === 'contact' ? 'contact' : 'lead',
+			tags: (lead.tags ?? []).join(', '),
+		});
+		setOpen(true);
+	};
 
 	const openTimeline = async (lead: Lead) => {
 		setTimelineLead(lead);
 		setDraft(null);
+		setNoteText('');
 		setActivityLoading(true);
 		try {
 			setActivity(await v2.leadActivity(lead.id));
@@ -169,6 +289,53 @@ export function LeadsPage() {
 		}
 	};
 
+	const addNote = async () => {
+		if (!timelineLead || !noteText.trim()) return;
+		setNoteBusy(true);
+		try {
+			await v2.addLeadNote(timelineLead.id, noteText.trim());
+			setNoteText('');
+			setActivity(await v2.leadActivity(timelineLead.id));
+		} finally {
+			setNoteBusy(false);
+		}
+	};
+
+	const onImportCsv = async (file: File | null) => {
+		if (!file) return;
+		setImportBusy(true);
+		try {
+			const text = await file.text();
+			const rows = parseCsv(text)
+				.map((row) => ({
+					name: row.name || '',
+					email: row.email || undefined,
+					phone: row.phone || undefined,
+					company_name: row.company_name || row.company || undefined,
+					stage: row.stage || 'new',
+					source: row.source || undefined,
+					tags: tagsFromCsv(row.tags),
+					kind: (row.kind === 'contact' ? 'contact' : 'lead') as Lead['kind'],
+				}))
+				.filter((row) => row.name);
+			if (!rows.length) return;
+			await importRows.mutateAsync(rows);
+		} finally {
+			setImportBusy(false);
+		}
+	};
+
+	const toPayload = () => ({
+		name: form.name,
+		email: form.email || undefined,
+		phone: form.phone || undefined,
+		stage: form.stage,
+		source: form.source || undefined,
+		company_name: form.company_name || undefined,
+		kind: form.kind,
+		tags: tagsFromCsv(form.tags),
+	});
+
 	return (
 		<>
 			<ModulePage
@@ -176,37 +343,75 @@ export function LeadsPage() {
 				title="Leads & Contacts"
 				description="CRM lite — capture inbound interest and move stages."
 				actionLabel="Add lead"
-				onAction={() => {
-					setForm({ name: '', email: '', phone: '', stage: 'new', source: '', company_name: '' });
-					setOpen(true);
-				}}
+				onAction={openCreate}
 				toolbar={
-					<Button
-						variant="ghost"
-						onClick={() => void downloadAuthenticatedCsv('/exports/leads.csv', 'leads.csv')}
-					>
-						Export CSV
-					</Button>
+					<>
+						<input
+							ref={importInputRef}
+							type="file"
+							accept=".csv,text/csv"
+							className="hidden"
+							onChange={(e) => {
+								const file = e.target.files?.[0] ?? null;
+								e.target.value = '';
+								void onImportCsv(file);
+							}}
+						/>
+						<Button
+							variant="ghost"
+							disabled={importBusy || importRows.isPending}
+							onClick={() => importInputRef.current?.click()}
+						>
+							{importBusy || importRows.isPending ? 'Importing…' : 'Import CSV'}
+						</Button>
+						<Button
+							variant="ghost"
+							onClick={() => void downloadAuthenticatedCsv('/exports/leads.csv', 'leads.csv')}
+						>
+							Export CSV
+						</Button>
+					</>
 				}
 				isEmpty={!data.length}
 				emptyTitle="No leads yet"
 				emptyBody="Add a lead or publish a form — inbound interest shows up here."
 			>
+				<div className="mb-3 flex flex-wrap gap-2">
+					{LEAD_KIND_FILTERS.map((filter) => (
+						<button
+							key={filter}
+							type="button"
+							className={cn(
+								'rounded-[var(--radius-control)] border px-3 py-1.5 text-xs font-semibold capitalize',
+								kindFilter === filter
+									? 'border-teal bg-mist text-teal-deep'
+									: 'border-line bg-paper text-muted',
+							)}
+							onClick={() => setKindFilter(filter)}
+						>
+							{filter === 'all' ? 'All' : filter === 'lead' ? 'Leads' : 'Contacts'}
+						</button>
+					))}
+				</div>
 				<div className="data-panel">
 					<table className="data-table">
 						<thead>
 							<tr>
 								<th className="px-4 py-3">Name</th>
+								<th className="px-4 py-3">Kind</th>
+								<th className="px-4 py-3">Company</th>
 								<th className="px-4 py-3">Stage</th>
+								<th className="px-4 py-3">Tags</th>
 								<th className="px-4 py-3">Email</th>
-								<th className="px-4 py-3">Source</th>
 								<th className="px-4 py-3" />
 							</tr>
 						</thead>
 						<tbody>
-							{data.map((lead) => (
+							{filtered.map((lead) => (
 								<tr key={lead.id} className="border-t border-line">
 									<td className="px-4 py-3 font-medium">{lead.name}</td>
+									<td className="px-4 py-3 capitalize">{lead.kind ?? 'lead'}</td>
+									<td className="px-4 py-3">{lead.company_name ?? '—'}</td>
 									<td className="px-4 py-3">
 										<Select
 											value={lead.stage}
@@ -219,10 +424,15 @@ export function LeadsPage() {
 											))}
 										</Select>
 									</td>
+									<td className="px-4 py-3 text-xs text-muted">
+										{(lead.tags ?? []).length ? (lead.tags ?? []).join(', ') : '—'}
+									</td>
 									<td className="px-4 py-3">{lead.email ?? '—'}</td>
-									<td className="px-4 py-3">{lead.source ?? '—'}</td>
 									<td className="px-4 py-3">
 										<div className="flex flex-wrap gap-2">
+											<button type="button" className="link-action" onClick={() => openEdit(lead)}>
+												Edit
+											</button>
 											<button
 												type="button"
 												className="link-action"
@@ -262,16 +472,24 @@ export function LeadsPage() {
 			</ModulePage>
 			{open ? (
 				<Modal
-					title="Add lead"
+					title={editing ? 'Edit lead / contact' : 'Add lead'}
 					onClose={() => setOpen(false)}
-					busy={create.isPending}
+					busy={create.isPending || update.isPending}
 					onSubmit={async () => {
-						await create.mutateAsync(form);
+						const payload = toPayload();
+						if (editing) await update.mutateAsync({ id: editing.id, ...payload });
+						else await create.mutateAsync(payload);
 						setOpen(false);
 					}}
 				>
 					<Field label="Name">
 						<Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+					</Field>
+					<Field label="Kind">
+						<Select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
+							<option value="lead">Lead</option>
+							<option value="contact">Contact</option>
+						</Select>
 					</Field>
 					<Field label="Email">
 						<Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
@@ -285,9 +503,23 @@ export function LeadsPage() {
 							onChange={(e) => setForm({ ...form, company_name: e.target.value })}
 						/>
 					</Field>
+					<Field label="Tags (comma-separated)">
+						<Input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} />
+					</Field>
 					<Field label="Source">
 						<Input value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} />
 					</Field>
+					{editing ? (
+						<Field label="Stage">
+							<Select value={form.stage} onChange={(e) => setForm({ ...form, stage: e.target.value })}>
+								{LEAD_STAGES.map((s) => (
+									<option key={s} value={s}>
+										{s}
+									</option>
+								))}
+							</Select>
+						</Field>
+					) : null}
 				</Modal>
 			) : null}
 			{summary ? (
@@ -313,12 +545,14 @@ export function LeadsPage() {
 					onClose={() => {
 						setTimelineLead(null);
 						setDraft(null);
+						setNoteText('');
 					}}
 					busy={activityLoading}
 					submitLabel="Close"
 					onSubmit={async () => {
 						setTimelineLead(null);
 						setDraft(null);
+						setNoteText('');
 					}}
 				>
 					{draft ? (
@@ -348,6 +582,22 @@ export function LeadsPage() {
 							Draft WhatsApp follow-up
 						</button>
 					)}
+					<div className="mb-4 space-y-2">
+						<Field label="Add note">
+							<Textarea
+								value={noteText}
+								onChange={(e) => setNoteText(e.target.value)}
+								placeholder="Call notes, next steps…"
+							/>
+						</Field>
+						<Button
+							variant="ghost"
+							disabled={noteBusy || !noteText.trim()}
+							onClick={() => void addNote()}
+						>
+							{noteBusy ? 'Saving…' : 'Add note'}
+						</Button>
+					</div>
 					{activityLoading ? (
 						<p className="text-sm text-muted">Loading…</p>
 					) : activity.length ? (
@@ -377,6 +627,129 @@ const DEFAULT_FIELDS: FormField[] = [
 	{ key: 'company', label: 'Company', type: 'text' },
 ];
 
+type FieldDraft = FormField & { optionsText?: string };
+
+function toFieldDrafts(fields?: FormField[]): FieldDraft[] {
+	const source = fields?.length ? fields : DEFAULT_FIELDS;
+	return source.map((f) => ({
+		...f,
+		optionsText: (f.options ?? []).join(', '),
+	}));
+}
+
+function draftsToFields(drafts: FieldDraft[]): FormField[] {
+	return drafts
+		.filter((f) => f.key.trim() && f.label.trim())
+		.map(({ optionsText, ...f }) => {
+			const field: FormField = {
+				key: f.key.trim(),
+				label: f.label.trim(),
+				type: f.type || 'text',
+				required: Boolean(f.required),
+			};
+			if (field.type === 'select') {
+				field.options = tagsFromCsv(optionsText);
+			}
+			return field;
+		});
+}
+
+function FormFieldBuilder({
+	fields,
+	onChange,
+}: {
+	fields: FieldDraft[];
+	onChange: (next: FieldDraft[]) => void;
+}) {
+	const updateAt = (index: number, patch: Partial<FieldDraft>) => {
+		onChange(fields.map((f, i) => (i === index ? { ...f, ...patch } : f)));
+	};
+
+	return (
+		<div className="space-y-3">
+			{fields.map((field, index) => (
+				<div key={`${field.key}-${index}`} className="space-y-2 rounded-xl border border-line px-3 py-3">
+					<div className="grid gap-2 sm:grid-cols-2">
+						<Field label="Label">
+							<Input
+								value={field.label}
+								onChange={(e) => {
+									const label = e.target.value;
+									const key =
+										field.key && field.key !== slugKey(fields[index]?.label ?? '')
+											? field.key
+											: slugKey(label);
+									updateAt(index, { label, key });
+								}}
+							/>
+						</Field>
+						<Field label="Key">
+							<Input value={field.key} onChange={(e) => updateAt(index, { key: e.target.value })} />
+						</Field>
+						<Field label="Type">
+							<Select value={field.type} onChange={(e) => updateAt(index, { type: e.target.value })}>
+								{FORM_FIELD_TYPES.map((t) => (
+									<option key={t} value={t}>
+										{t}
+									</option>
+								))}
+							</Select>
+						</Field>
+						<Field label="Required">
+							<Select
+								value={field.required ? 'yes' : 'no'}
+								onChange={(e) => updateAt(index, { required: e.target.value === 'yes' })}
+							>
+								<option value="no">Optional</option>
+								<option value="yes">Required</option>
+							</Select>
+						</Field>
+					</div>
+					{field.type === 'select' ? (
+						<Field label="Options (comma-separated)">
+							<Input
+								value={field.optionsText ?? ''}
+								onChange={(e) => updateAt(index, { optionsText: e.target.value })}
+								placeholder="Option A, Option B"
+							/>
+						</Field>
+					) : null}
+					<div className="flex justify-end">
+						<button
+							type="button"
+							className="link-danger text-xs"
+							disabled={fields.length <= 1}
+							onClick={() => onChange(fields.filter((_, i) => i !== index))}
+						>
+							Remove field
+						</button>
+					</div>
+				</div>
+			))}
+			<Button
+				variant="ghost"
+				onClick={() =>
+					onChange([
+						...fields,
+						{ key: `field_${fields.length + 1}`, label: 'New field', type: 'text', required: false },
+					])
+				}
+			>
+				Add field
+			</Button>
+		</div>
+	);
+}
+
+function slugKey(label: string) {
+	return label
+		.trim()
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '_')
+		.replace(/^_|_$/g, '')
+		.slice(0, 40);
+}
+
 export function FormsPage() {
 	const { data = [] } = useSafeQuery(['forms'], v2.forms, [] as FormDef[]);
 	const create = useApiMutation(v2.createForm, ['forms', 'leads', 'home']);
@@ -390,24 +763,45 @@ export function FormsPage() {
 		['forms', 'leads', 'home'],
 	);
 	const [open, setOpen] = useState(false);
+	const [editingForm, setEditingForm] = useState<FormDef | null>(null);
 	const [title, setTitle] = useState('');
-	const [fieldsText, setFieldsText] = useState(DEFAULT_FIELDS.map((f) => f.key).join(', '));
+	const [fieldDrafts, setFieldDrafts] = useState<FieldDraft[]>(() => toFieldDrafts(DEFAULT_FIELDS));
 	const [testId, setTestId] = useState<string | null>(null);
-	const [testValues, setTestValues] = useState({ name: '', email: '', phone: '' });
+	const [testValues, setTestValues] = useState<Record<string, string>>({});
+	const [responsesFor, setResponsesFor] = useState<FormDef | null>(null);
+	const [responses, setResponses] = useState<FormSubmission[]>([]);
+	const [responsesBusy, setResponsesBusy] = useState(false);
 
-	const parseFields = (): FormField[] => {
-		const keys = fieldsText
-			.split(',')
-			.map((k) => k.trim())
-			.filter(Boolean);
-		if (!keys.length) return DEFAULT_FIELDS;
-		return keys.map((key) => ({
-			key,
-			label: key.charAt(0).toUpperCase() + key.slice(1),
-			type: key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text',
-			required: key === 'name',
-		}));
+	const openCreate = () => {
+		setEditingForm(null);
+		setTitle('');
+		setFieldDrafts(toFieldDrafts(DEFAULT_FIELDS));
+		setOpen(true);
 	};
+
+	const openEditFields = (form: FormDef) => {
+		setEditingForm(form);
+		setTitle(form.title);
+		setFieldDrafts(toFieldDrafts(form.fields));
+		setOpen(true);
+	};
+
+	const openResponses = async (form: FormDef) => {
+		setResponsesFor(form);
+		setResponsesBusy(true);
+		try {
+			setResponses(await v2.formSubmissions(form.id));
+		} catch {
+			setResponses([]);
+		} finally {
+			setResponsesBusy(false);
+		}
+	};
+
+	const testFields = useMemo(() => {
+		const form = data.find((f) => f.id === testId);
+		return form?.fields?.length ? form.fields : DEFAULT_FIELDS;
+	}, [data, testId]);
 
 	return (
 		<>
@@ -416,11 +810,7 @@ export function FormsPage() {
 				title="Forms & Capture"
 				description="Publish capture forms that create leads. Public link: /f/{id}"
 				actionLabel="New form"
-				onAction={() => {
-					setTitle('');
-					setFieldsText(DEFAULT_FIELDS.map((f) => f.key).join(', '));
-					setOpen(true);
-				}}
+				onAction={openCreate}
 				isEmpty={!data.length}
 				emptyTitle="No forms yet"
 				emptyBody="Create a capture form and publish it — submissions become leads."
@@ -449,11 +839,21 @@ export function FormsPage() {
 								>
 									Copy link
 								</Button>
+								<Button variant="ghost" onClick={() => openEditFields(form)}>
+									Edit fields
+								</Button>
+								<Button variant="ghost" onClick={() => void openResponses(form)}>
+									Responses
+								</Button>
 								<Button
 									variant="ghost"
 									onClick={() => {
 										setTestId(form.id);
-										setTestValues({ name: '', email: '', phone: '' });
+										const seed: Record<string, string> = {};
+										(form.fields?.length ? form.fields : DEFAULT_FIELDS).forEach((f) => {
+											seed[f.key] = '';
+										});
+										setTestValues(seed);
 									}}
 								>
 									Test submit
@@ -476,24 +876,32 @@ export function FormsPage() {
 			</ModulePage>
 			{open ? (
 				<Modal
-					title="New form"
+					title={editingForm ? `Edit fields · ${editingForm.title}` : 'New form'}
 					onClose={() => setOpen(false)}
-					busy={create.isPending}
+					busy={create.isPending || update.isPending}
 					onSubmit={async () => {
-						await create.mutateAsync({
-							title,
-							is_published: false,
-							fields: parseFields(),
-						});
+						const fields = draftsToFields(fieldDrafts);
+						if (editingForm) {
+							await update.mutateAsync({
+								id: editingForm.id,
+								title: title.trim() || editingForm.title,
+								fields,
+							});
+						} else {
+							await create.mutateAsync({
+								title,
+								is_published: false,
+								fields,
+							});
+						}
 						setOpen(false);
 					}}
 				>
 					<Field label="Title">
 						<Input value={title} onChange={(e) => setTitle(e.target.value)} />
 					</Field>
-					<Field label="Field keys (comma-separated)">
-						<Input value={fieldsText} onChange={(e) => setFieldsText(e.target.value)} />
-					</Field>
+					<p className="text-xs font-semibold text-muted">Fields</p>
+					<FormFieldBuilder fields={fieldDrafts} onChange={setFieldDrafts} />
 				</Modal>
 			) : null}
 			{testId ? (
@@ -506,24 +914,89 @@ export function FormsPage() {
 						setTestId(null);
 					}}
 				>
-					<Field label="Name">
-						<Input
-							value={testValues.name}
-							onChange={(e) => setTestValues({ ...testValues, name: e.target.value })}
-						/>
-					</Field>
-					<Field label="Email">
-						<Input
-							value={testValues.email}
-							onChange={(e) => setTestValues({ ...testValues, email: e.target.value })}
-						/>
-					</Field>
-					<Field label="Phone">
-						<Input
-							value={testValues.phone}
-							onChange={(e) => setTestValues({ ...testValues, phone: e.target.value })}
-						/>
-					</Field>
+					{testFields.map((field) => (
+						<Field key={field.key} label={field.label}>
+							{field.type === 'textarea' ? (
+								<Textarea
+									required={Boolean(field.required)}
+									value={testValues[field.key] ?? ''}
+									onChange={(e) => setTestValues({ ...testValues, [field.key]: e.target.value })}
+								/>
+							) : field.type === 'select' ? (
+								<Select
+									required={Boolean(field.required)}
+									value={testValues[field.key] ?? ''}
+									onChange={(e) => setTestValues({ ...testValues, [field.key]: e.target.value })}
+								>
+									<option value="">Select…</option>
+									{(field.options ?? []).map((opt) => (
+										<option key={opt} value={opt}>
+											{opt}
+										</option>
+									))}
+								</Select>
+							) : (
+								<Input
+									type={field.type || 'text'}
+									required={Boolean(field.required)}
+									value={testValues[field.key] ?? ''}
+									onChange={(e) => setTestValues({ ...testValues, [field.key]: e.target.value })}
+								/>
+							)}
+						</Field>
+					))}
+				</Modal>
+			) : null}
+			{responsesFor ? (
+				<Modal
+					title={`Responses · ${responsesFor.title}`}
+					onClose={() => setResponsesFor(null)}
+					busy={responsesBusy}
+					submitLabel="Close"
+					onSubmit={() => setResponsesFor(null)}
+				>
+					{responsesBusy ? (
+						<p className="text-sm text-muted">Loading…</p>
+					) : responses.length ? (
+						<div className="data-panel overflow-x-auto">
+							<table className="data-table">
+								<thead>
+									<tr>
+										<th className="px-3 py-2">Submitted</th>
+										<th className="px-3 py-2">Payload</th>
+										<th className="px-3 py-2">Lead</th>
+									</tr>
+								</thead>
+								<tbody>
+									{responses.map((row) => (
+										<tr key={row.id} className="border-t border-line">
+											<td className="px-3 py-2 text-xs text-muted whitespace-nowrap">
+												{row.created_at
+													? new Date(row.created_at).toLocaleString('en-IN', {
+															timeZone: 'Asia/Kolkata',
+														})
+													: '—'}
+											</td>
+											<td className="px-3 py-2 text-xs">
+												<pre className="max-w-xs whitespace-pre-wrap break-words font-sans">
+													{JSON.stringify(row.payload ?? {}, null, 0)}
+												</pre>
+											</td>
+											<td className="px-3 py-2 text-xs">
+												{row.lead_id ? (
+													<span className="font-mono text-teal-deep">{row.lead_id.slice(0, 8)}…</span>
+												) : (
+													'—'
+												)}
+											</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+					) : (
+						<p className="text-sm text-muted">No responses yet.</p>
+					)}
 				</Modal>
 			) : null}
 		</>
@@ -714,13 +1187,23 @@ export function ClientsPage() {
 		['clients'],
 	);
 	const remove = useApiMutation(v2.deleteClient, ['clients']);
+	const importRows = useApiMutation(v2.importClients, ['clients']);
 	const [open, setOpen] = useState(false);
 	const [editing, setEditing] = useState<Client | null>(null);
-	const [form, setForm] = useState({ name: '', gstin: '', email: '', phone: '', state_code: '' });
+	const [form, setForm] = useState({
+		name: '',
+		gstin: '',
+		email: '',
+		phone: '',
+		state_code: '',
+		address_line1: '',
+	});
+	const [importBusy, setImportBusy] = useState(false);
+	const importInputRef = useRef<HTMLInputElement>(null);
 
 	const startCreate = () => {
 		setEditing(null);
-		setForm({ name: '', gstin: '', email: '', phone: '', state_code: '' });
+		setForm({ name: '', gstin: '', email: '', phone: '', state_code: '', address_line1: '' });
 		setOpen(true);
 	};
 	const startEdit = (client: Client) => {
@@ -731,8 +1214,42 @@ export function ClientsPage() {
 			email: client.email ?? '',
 			phone: client.phone ?? '',
 			state_code: client.state_code ?? '',
+			address_line1: client.address?.line1 ?? '',
 		});
 		setOpen(true);
+	};
+
+	const toPayload = () => ({
+		name: form.name,
+		gstin: form.gstin || undefined,
+		email: form.email || undefined,
+		phone: form.phone || undefined,
+		state_code: form.state_code || undefined,
+		address: form.address_line1 ? { line1: form.address_line1 } : {},
+	});
+
+	const onImportCsv = async (file: File | null) => {
+		if (!file) return;
+		setImportBusy(true);
+		try {
+			const text = await file.text();
+			const rows = parseCsv(text)
+				.map((row) => ({
+					name: row.name || '',
+					gstin: row.gstin || undefined,
+					email: row.email || undefined,
+					phone: row.phone || undefined,
+					state_code: row.state_code || undefined,
+					address: row.address_line1 || row.address
+						? { line1: row.address_line1 || row.address }
+						: undefined,
+				}))
+				.filter((row) => row.name);
+			if (!rows.length) return;
+			await importRows.mutateAsync(rows);
+		} finally {
+			setImportBusy(false);
+		}
 	};
 
 	return (
@@ -743,6 +1260,28 @@ export function ClientsPage() {
 				description="Bill-to parties with GSTIN for invoices."
 				actionLabel="Add client"
 				onAction={startCreate}
+				toolbar={
+					<>
+						<input
+							ref={importInputRef}
+							type="file"
+							accept=".csv,text/csv"
+							className="hidden"
+							onChange={(e) => {
+								const file = e.target.files?.[0] ?? null;
+								e.target.value = '';
+								void onImportCsv(file);
+							}}
+						/>
+						<Button
+							variant="ghost"
+							disabled={importBusy || importRows.isPending}
+							onClick={() => importInputRef.current?.click()}
+						>
+							{importBusy || importRows.isPending ? 'Importing…' : 'Import CSV'}
+						</Button>
+					</>
+				}
 				isEmpty={!data.length}
 				emptyTitle="No clients yet"
 				emptyBody="Add a bill-to party with GSTIN before creating invoices."
@@ -789,8 +1328,9 @@ export function ClientsPage() {
 					onClose={() => setOpen(false)}
 					busy={create.isPending || update.isPending}
 					onSubmit={async () => {
-						if (editing) await update.mutateAsync({ id: editing.id, ...form });
-						else await create.mutateAsync(form);
+						const payload = toPayload();
+						if (editing) await update.mutateAsync({ id: editing.id, ...payload });
+						else await create.mutateAsync(payload);
 						setOpen(false);
 					}}
 				>
@@ -805,6 +1345,12 @@ export function ClientsPage() {
 							value={form.state_code}
 							onChange={(e) => setForm({ ...form, state_code: e.target.value })}
 							placeholder="29"
+						/>
+					</Field>
+					<Field label="Address line 1">
+						<Input
+							value={form.address_line1}
+							onChange={(e) => setForm({ ...form, address_line1: e.target.value })}
 						/>
 					</Field>
 					<Field label="Email">
@@ -839,9 +1385,9 @@ export function InvoicesPage() {
 	const [number, setNumber] = useState('');
 	const [nextHint, setNextHint] = useState('');
 	const [issueDate, setIssueDate] = useState('');
-	const [description, setDescription] = useState('Professional services');
-	const [hsn, setHsn] = useState('998314');
-	const [taxable, setTaxable] = useState('10000');
+	const [dueDate, setDueDate] = useState('');
+	const [notes, setNotes] = useState('');
+	const [lines, setLines] = useState<InvoiceDraftLine[]>([blankInvoiceLine()]);
 	const [place, setPlace] = useState('29');
 	const [sameState, setSameState] = useState(true);
 	const [creditFor, setCreditFor] = useState<Invoice | null>(null);
@@ -858,21 +1404,35 @@ export function InvoicesPage() {
 		: 'Series auto-assigned on create';
 
 	const linePreview = useMemo(() => {
-		const value = Number(taxable) || 0;
-		const half = sameState ? value * 0.09 : 0;
-		const igst = sameState ? 0 : value * 0.18;
-		return { value, cgst: half, sgst: half, igst, total: value + half + half + igst };
-	}, [taxable, sameState]);
+		const computed = lines.map((line) => {
+			const qty = Number(line.qty) || 0;
+			const rate = Number(line.rate) || 0;
+			const taxable = qty * rate;
+			const cgst = sameState ? taxable * 0.09 : 0;
+			const sgst = sameState ? taxable * 0.09 : 0;
+			const igst = sameState ? 0 : taxable * 0.18;
+			return { qty, rate, taxable, cgst, sgst, igst };
+		});
+		const value = computed.reduce((sum, row) => sum + row.taxable, 0);
+		const cgst = computed.reduce((sum, row) => sum + row.cgst, 0);
+		const sgst = computed.reduce((sum, row) => sum + row.sgst, 0);
+		const igst = computed.reduce((sum, row) => sum + row.igst, 0);
+		return { rows: computed, value, cgst, sgst, igst, total: value + cgst + sgst + igst };
+	}, [lines, sameState]);
 
 	const dueAmount = (inv: Invoice) => Math.max(0, Number(inv.total) - Number(inv.amount_paid ?? 0));
 	const isCredit = (inv: Invoice) => (inv.document_type ?? 'tax_invoice') === 'credit_note';
 
+	const updateLine = (index: number, patch: Partial<InvoiceDraftLine>) => {
+		setLines((prev) => prev.map((line, i) => (i === index ? { ...line, ...patch } : line)));
+	};
+
 	const openCreate = async () => {
 		setClientId(clients.data?.[0]?.id ?? '');
 		setIssueDate(today());
-		setDescription('Professional services');
-		setHsn('998314');
-		setTaxable('10000');
+		setDueDate('');
+		setNotes('');
+		setLines([blankInvoiceLine()]);
 		setPlace('29');
 		setSameState(true);
 		setNumber('');
@@ -1043,22 +1603,25 @@ export function InvoicesPage() {
 							client_id: clientId,
 							...(trimmed ? { number: trimmed } : {}),
 							issue_date: issueDate,
+							due_date: dueDate || undefined,
 							place_of_supply: place,
-							lines: [
-								{
-									description,
-									hsn_sac: hsn,
-									quantity: 1,
-									rate: linePreview.value,
-									taxable_value: linePreview.value,
+							notes: notes.trim() || undefined,
+							lines: lines.map((line, index) => {
+								const row = linePreview.rows[index];
+								return {
+									description: line.description,
+									hsn_sac: line.hsn_sac || undefined,
+									quantity: row.qty,
+									rate: row.rate,
+									taxable_value: row.taxable,
 									cgst_rate: sameState ? 9 : 0,
 									sgst_rate: sameState ? 9 : 0,
 									igst_rate: sameState ? 0 : 18,
-									cgst_amount: linePreview.cgst,
-									sgst_amount: linePreview.sgst,
-									igst_amount: linePreview.igst,
-								},
-							],
+									cgst_amount: row.cgst,
+									sgst_amount: row.sgst,
+									igst_amount: row.igst,
+								};
+							}),
 						});
 						setOpen(false);
 					}}
@@ -1084,9 +1647,14 @@ export function InvoicesPage() {
 							? `Suggested next: ${nextHint}. Clear the field to auto-assign on save.`
 							: seriesHint}
 					</p>
-					<Field label="Issue date">
-						<Input type="date" value={issueDate} onChange={(e) => setIssueDate(e.target.value)} />
-					</Field>
+					<div className="grid gap-3 sm:grid-cols-2">
+						<Field label="Issue date">
+							<Input type="date" value={issueDate} onChange={(e) => setIssueDate(e.target.value)} />
+						</Field>
+						<Field label="Due date">
+							<Input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+						</Field>
+					</div>
 					<Field label="Place of supply (state)">
 						<Input value={place} onChange={(e) => setPlace(e.target.value)} />
 					</Field>
@@ -1099,18 +1667,71 @@ export function InvoicesPage() {
 							<option value="inter">Inter-state (IGST)</option>
 						</Select>
 					</Field>
-					<Field label="Line description">
-						<Input value={description} onChange={(e) => setDescription(e.target.value)} />
-					</Field>
-					<Field label="HSN/SAC">
-						<Input value={hsn} onChange={(e) => setHsn(e.target.value)} />
-					</Field>
-					<Field label="Taxable value (₹)">
-						<Input type="number" value={taxable} onChange={(e) => setTaxable(e.target.value)} />
+					<div className="space-y-3">
+						<p className="text-xs font-semibold text-muted">Line items</p>
+						{lines.map((line, index) => {
+							const row = linePreview.rows[index];
+							return (
+								<div key={index} className="space-y-2 rounded-xl border border-line px-3 py-3">
+									<Field label="Description">
+										<Input
+											value={line.description}
+											onChange={(e) => updateLine(index, { description: e.target.value })}
+										/>
+									</Field>
+									<div className="grid gap-2 sm:grid-cols-4">
+										<Field label="HSN/SAC">
+											<Input
+												value={line.hsn_sac}
+												onChange={(e) => updateLine(index, { hsn_sac: e.target.value })}
+											/>
+										</Field>
+										<Field label="Qty">
+											<Input
+												type="number"
+												min="0"
+												step="0.01"
+												value={line.qty}
+												onChange={(e) => updateLine(index, { qty: e.target.value })}
+											/>
+										</Field>
+										<Field label="Rate (₹)">
+											<Input
+												type="number"
+												min="0"
+												step="0.01"
+												value={line.rate}
+												onChange={(e) => updateLine(index, { rate: e.target.value })}
+											/>
+										</Field>
+										<Field label="Taxable">
+											<Input readOnly value={row.taxable.toFixed(2)} />
+										</Field>
+									</div>
+									<div className="flex justify-end">
+										<button
+											type="button"
+											className="link-danger text-xs"
+											disabled={lines.length <= 1}
+											onClick={() => setLines((prev) => prev.filter((_, i) => i !== index))}
+										>
+											Remove line
+										</button>
+									</div>
+								</div>
+							);
+						})}
+						<Button variant="ghost" onClick={() => setLines((prev) => [...prev, blankInvoiceLine()])}>
+							Add line
+						</Button>
+					</div>
+					<Field label="Notes">
+						<Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Payment terms, remarks…" />
 					</Field>
 					<p className="rounded-xl bg-mist px-3 py-2 text-xs text-muted">
-						CGST ₹{linePreview.cgst.toFixed(2)} · SGST ₹{linePreview.sgst.toFixed(2)} · IGST ₹
-						{linePreview.igst.toFixed(2)} · Total ₹{linePreview.total.toFixed(2)}
+						Taxable ₹{linePreview.value.toFixed(2)} · CGST ₹{linePreview.cgst.toFixed(2)} · SGST ₹
+						{linePreview.sgst.toFixed(2)} · IGST ₹{linePreview.igst.toFixed(2)} · Grand total ₹
+						{linePreview.total.toFixed(2)}
 					</p>
 				</Modal>
 			) : null}
