@@ -15,6 +15,7 @@ import {
 	MarketingPage,
 	SettingsPage,
 } from '@/pages/app/growMoneyPeoplePages';
+import { EstimatesPage } from '@/pages/app/EstimatesPage';
 import { SchedulePage } from '@/pages/app/SchedulePage';
 import { ProjectsPage, TasksPage, TimesheetsPage } from '@/pages/app/workPages';
 import { AboutPage } from '@/pages/marketing/AboutPage';
@@ -94,6 +95,7 @@ export default function App() {
 						<Route path="schedule" element={<SchedulePage />} />
 						<Route path="marketing" element={<MarketingPage />} />
 						<Route path="clients" element={<ClientsPage />} />
+						<Route path="estimates" element={<EstimatesPage />} />
 						<Route path="invoices" element={<InvoicesPage />} />
 						<Route path="ats" element={<AtsPage />} />
 						<Route path="onboarding" element={<OnboardingPage />} />

@@ -190,6 +190,38 @@ export const v2 = {
 			...jsonBody({ rows }),
 		}),
 
+	estimates: () => apiFetch<Estimate[]>('/estimates'),
+	estimate: (id: string) => apiFetch<Estimate>(`/estimates/${id}`),
+	createEstimate: (data: {
+		client_id: string;
+		number?: string;
+		issue_date: string;
+		valid_until?: string;
+		place_of_supply?: string;
+		notes?: string;
+		status?: string;
+		lines: Array<{
+			description: string;
+			hsn_sac?: string;
+			quantity: number;
+			rate: number;
+			taxable_value: number;
+			cgst_rate?: number;
+			sgst_rate?: number;
+			igst_rate?: number;
+			cgst_amount: number;
+			sgst_amount: number;
+			igst_amount: number;
+		}>;
+	}) => apiFetch<Estimate>('/estimates', { method: 'POST', ...jsonBody(data) }),
+	updateEstimate: (id: string, data: Partial<Estimate>) =>
+		apiFetch<Estimate>(`/estimates/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteEstimate: (id: string) => apiFetch<void>(`/estimates/${id}`, { method: 'DELETE' }),
+	convertEstimate: (id: string) =>
+		apiFetch<{ estimate: Estimate; invoice: Invoice }>(`/estimates/${id}/convert`, {
+			method: 'POST',
+		}),
+
 	invoices: () => apiFetch<Invoice[]>('/invoices'),
 	invoice: (id: string) => apiFetch<InvoiceDetail>(`/invoices/${id}`),
 	invoicePdfUrl: (id: string) => `${runtime.apiRoot()}/invoices/${id}/pdf`,
@@ -442,6 +474,35 @@ export type Client = {
 	state_code?: string | null;
 	address?: { line1?: string; [key: string]: unknown };
 };
+export type Estimate = {
+	id: string;
+	number: string;
+	client_id: string;
+	client_name: string;
+	total: number;
+	status: string;
+	issue_date: string;
+	valid_until?: string | null;
+	place_of_supply?: string | null;
+	taxable_value?: number;
+	cgst_amount?: number;
+	sgst_amount?: number;
+	igst_amount?: number;
+	notes?: string | null;
+	invoice_id?: string | null;
+	lines?: Array<{
+		id: string;
+		description: string;
+		hsn_sac?: string | null;
+		quantity: number;
+		rate: number;
+		taxable_value: number;
+		cgst_amount: number;
+		sgst_amount: number;
+		igst_amount: number;
+	}>;
+};
+
 export type Invoice = {
 	id: string;
 	number: string;
