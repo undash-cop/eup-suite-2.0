@@ -19,6 +19,7 @@ export function OnboardingPage() {
 	const [legalName, setLegalName] = useState('');
 	const [gstin, setGstin] = useState('');
 	const [stateCode, setStateCode] = useState('29');
+	const [upi, setUpi] = useState('');
 	const [leadName, setLeadName] = useState('');
 	const [leadEmail, setLeadEmail] = useState('');
 
@@ -26,6 +27,7 @@ export function OnboardingPage() {
 		legal_name: legalName || data?.legal_name || '',
 		gstin: gstin || data?.gstin || '',
 		state_code: stateCode || data?.state_code || '',
+		upi: upi || data?.bank_upi?.upi || '',
 	};
 
 	return (
@@ -61,6 +63,13 @@ export function OnboardingPage() {
 					<Field label="State code">
 						<Input value={current.state_code ?? ''} onChange={(e) => setStateCode(e.target.value)} />
 					</Field>
+					<Field label="UPI VPA">
+						<Input
+							value={current.upi}
+							onChange={(e) => setUpi(e.target.value)}
+							placeholder="company@oksbi"
+						/>
+					</Field>
 					<Button
 						variant="dark"
 						disabled={updateOrg.isPending || !current.legal_name}
@@ -69,6 +78,10 @@ export function OnboardingPage() {
 								legal_name: current.legal_name,
 								gstin: current.gstin || undefined,
 								state_code: current.state_code || undefined,
+								bank_upi: {
+									...(data?.bank_upi ?? {}),
+									upi: current.upi.trim() || undefined,
+								},
 							});
 							setStep(1);
 						}}

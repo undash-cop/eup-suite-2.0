@@ -33,6 +33,39 @@ function RowActions({ onEdit, onDelete }: { onEdit?: () => void; onDelete?: () =
 	);
 }
 
+type TaskDueFilter = 'all' | 'this_week' | 'later' | 'overdue';
+
+function parseTagsInput(value: string): string[] {
+	return value
+		.split(',')
+		.map((t) => t.trim())
+		.filter(Boolean);
+}
+
+function startOfDay(d: Date) {
+	const x = new Date(d);
+	x.setHours(0, 0, 0, 0);
+	return x;
+}
+
+function endOfWeek(d: Date) {
+	const x = startOfDay(d);
+	const day = x.getDay();
+	const diff = day === 0 ? 0 : 7 - day;
+	x.setDate(x.getDate() + diff);
+	x.setHours(23, 59, 59, 999);
+	return x;
+}
+
+function taskDueBucket(task: Task, now = new Date()): 'overdue' | 'this_week' | 'later' | 'none' {
+	if (!task.due_at) return 'none';
+	const due = new Date(task.due_at);
+	if (Number.isNaN(due.getTime())) return 'none';
+	if (due < startOfDay(now) && task.status !== 'done' && task.status !== 'cancelled') return 'overdue';
+	if (due <= endOfWeek(now)) return 'this_week';
+	return 'later';
+}
+
 export function TasksPage() {
 	const { data = [] } = useSafeQuery(['tasks'], v2.tasks, [] as Task[]);
 	const create = useApiMutation(v2.createTask, ['tasks', 'home']);
@@ -47,6 +80,13 @@ export function TasksPage() {
 	const [status, setStatus] = useState('open');
 	const [due, setDue] = useState('');
 	const [description, setDescription] = useState('');
+	const [tags, setTags] = useState('');
+	const [dueFilter, setDueFilter] = useState<TaskDueFilter>('all');
+
+	const filtered = useMemo(() => {
+		if (dueFilter === 'all') return data;
+		return data.filter((task) => taskDueBucket(task) === dueFilter);
+	}, [data, dueFilter]);
 
 	const startCreate = () => {
 		setEditing(null);
@@ -54,6 +94,7 @@ export function TasksPage() {
 		setStatus('open');
 		setDue('');
 		setDescription('');
+		setTags('');
 		setOpen(true);
 	};
 	const startEdit = (task: Task) => {
@@ -62,6 +103,7 @@ export function TasksPage() {
 		setStatus(task.status);
 		setDue(task.due_at ? task.due_at.slice(0, 16) : '');
 		setDescription(task.description ?? '');
+		setTags((task.tags ?? []).join(', '));
 		setOpen(true);
 	};
 	const save = async () => {
@@ -70,11 +112,19 @@ export function TasksPage() {
 			status,
 			description: description || undefined,
 			due_at: due ? new Date(due).toISOString() : undefined,
+			tags: parseTagsInput(tags),
 		};
 		if (editing) await update.mutateAsync({ id: editing.id, ...payload });
 		else await create.mutateAsync(payload);
 		setOpen(false);
 	};
+
+	const filterChips: Array<{ id: TaskDueFilter; label: string }> = [
+		{ id: 'all', label: 'All' },
+		{ id: 'this_week', label: 'This week' },
+		{ id: 'later', label: 'Later' },
+		{ id: 'overdue', label: 'Overdue' },
+	];
 
 	return (
 		<>
@@ -84,6 +134,21 @@ export function TasksPage() {
 				description="Create, track, and close founder to-dos."
 				actionLabel="New task"
 				onAction={startCreate}
+				toolbar={
+					<div className="flex flex-wrap gap-2">
+						{filterChips.map((chip) => (
+							<button
+								key={chip.id}
+								type="button"
+								className={`status-chip ${dueFilter === chip.id ? 'bg-ink text-paper' : ''}`}
+								data-tone={chip.id === 'overdue' && dueFilter !== chip.id ? 'bad' : 'neutral'}
+								onClick={() => setDueFilter(chip.id)}
+							>
+								{chip.label}
+							</button>
+						))}
+					</div>
+				}
 				isEmpty={!data.length}
 				emptyTitle="No tasks yet"
 				emptyBody="Add your first task to keep delivery moving."
@@ -94,12 +159,13 @@ export function TasksPage() {
 							<tr>
 								<th className="px-4 py-3">Title</th>
 								<th className="px-4 py-3">Status</th>
+								<th className="px-4 py-3">Tags</th>
 								<th className="px-4 py-3">Due</th>
 								<th className="px-4 py-3" />
 							</tr>
 						</thead>
 						<tbody>
-							{data.map((task) => (
+							{filtered.map((task) => (
 								<tr key={task.id} className="border-t border-line">
 									<td className="px-4 py-3 font-medium">{task.title}</td>
 									<td className="px-4 py-3">
@@ -109,6 +175,19 @@ export function TasksPage() {
 										>
 											{task.status}
 										</span>
+									</td>
+									<td className="px-4 py-3">
+										{(task.tags ?? []).length ? (
+											<div className="flex flex-wrap gap-1">
+												{(task.tags ?? []).map((tag) => (
+													<span key={tag} className="status-chip" data-tone="neutral">
+														{tag}
+													</span>
+												))}
+											</div>
+										) : (
+											'—'
+										)}
 									</td>
 									<td className="px-4 py-3">
 										{task.due_at ? new Date(task.due_at).toLocaleString() : '—'}
@@ -123,6 +202,11 @@ export function TasksPage() {
 							))}
 						</tbody>
 					</table>
+					{data.length && !filtered.length ? (
+						<p className="border-t border-line px-4 py-6 text-sm text-muted">
+							No tasks match this due filter.
+						</p>
+					) : null}
 				</div>
 			</ModulePage>
 			{open ? (
@@ -144,6 +228,14 @@ export function TasksPage() {
 					</Field>
 					<Field label="Due">
 						<Input type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} />
+					</Field>
+					<Field label="Tags">
+						<Input
+							value={tags}
+							onChange={(e) => setTags(e.target.value)}
+							placeholder="ops, client, follow-up"
+						/>
+						<p className="mt-1 text-xs text-muted">Comma-separated.</p>
 					</Field>
 					<Field label="Notes">
 						<Textarea value={description} onChange={(e) => setDescription(e.target.value)} />

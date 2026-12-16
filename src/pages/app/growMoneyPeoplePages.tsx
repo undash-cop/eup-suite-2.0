@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
 import { ModulePage } from '@/components/ui/ModulePage';
+import { runtime } from '@/config/runtime';
 import {
 	downloadAuthenticatedCsv,
 	openAuthenticatedDocument,
@@ -16,10 +17,12 @@ import {
 	type FormDef,
 	type FormField,
 	type Invoice,
+	type InvoiceDetail,
 	type InvoiceSeries,
 	type Job,
 	type Lead,
 	type MarketingList,
+	type MarketingMember,
 	type Organization,
 	type OrgUser,
 	type PaymentIntegrationUpsert,
@@ -65,6 +68,12 @@ const TENANT_PROVIDERS: Array<{
 		blurb: 'PayPal Checkout for INR (and international).',
 		hint: 'Developer Dashboard → Apps & Credentials',
 	},
+	{
+		id: 'cashfree',
+		title: 'Cashfree',
+		blurb: 'Cashfree Payment Gateway for UPI, cards, and netbanking.',
+		hint: 'Cashfree Dashboard → Developers → API Keys',
+	},
 ];
 
 const RAIL_LABELS: Record<string, string> = {
@@ -73,6 +82,7 @@ const RAIL_LABELS: Record<string, string> = {
 	payu: 'PayU',
 	phonepe: 'PhonePe',
 	paypal: 'PayPal',
+	cashfree: 'Cashfree',
 };
 
 function openPayuHostedForm(action: string, params: Record<string, string>) {
@@ -526,12 +536,25 @@ export function MarketingPage() {
 	const create = useApiMutation(v2.createMarketingList, ['marketing']);
 	const addMember = useApiMutation(
 		({ listId, lead_id }: { listId: string; lead_id: string }) => v2.addMarketingMember(listId, lead_id),
-		['marketing'],
+		['marketing', 'marketing-members'],
+	);
+	const removeMember = useApiMutation(
+		({ listId, memberId }: { listId: string; memberId: string }) =>
+			v2.removeMarketingMember(listId, memberId),
+		['marketing', 'marketing-members'],
 	);
 	const [open, setOpen] = useState(false);
+	const [selectedListId, setSelectedListId] = useState<string | null>(null);
 	const [memberOpen, setMemberOpen] = useState<string | null>(null);
 	const [name, setName] = useState('');
 	const [leadId, setLeadId] = useState('');
+
+	const selectedList = data.find((l) => l.id === selectedListId) ?? null;
+	const members = useSafeQuery(
+		['marketing-members', selectedListId ?? 'none'],
+		() => (selectedListId ? v2.marketingMembers(selectedListId) : Promise.resolve([] as MarketingMember[])),
+		[] as MarketingMember[],
+	);
 
 	return (
 		<>
@@ -545,23 +568,101 @@ export function MarketingPage() {
 				emptyTitle="No lists yet"
 				emptyBody="Create a list and add leads for light nurture follow-ups."
 			>
-				<div className="grid gap-3 sm:grid-cols-2">
-					{data.map((list) => (
-						<div key={list.id} className="data-panel p-4">
-							<p className="font-display text-lg font-bold">{list.name}</p>
-							<p className="mt-1 text-sm text-muted">{list.member_count} members</p>
-							<button
-								type="button"
-								className="link-action mt-3"
-								onClick={() => {
-									setMemberOpen(list.id);
-									setLeadId(leads.data?.[0]?.id ?? '');
-								}}
+				<div className="space-y-4">
+					<div className="grid gap-3 sm:grid-cols-2">
+						{data.map((list) => (
+							<div
+								key={list.id}
+								className={cn(
+									'data-panel p-4',
+									selectedListId === list.id ? 'ring-1 ring-teal-deep/40' : '',
+								)}
 							>
-								Add lead
-							</button>
+								<p className="font-display text-lg font-bold">{list.name}</p>
+								<p className="mt-1 text-sm text-muted">{list.member_count} members</p>
+								<div className="mt-3 flex flex-wrap gap-3">
+									<button
+										type="button"
+										className="link-action"
+										onClick={() => setSelectedListId(list.id)}
+									>
+										Open
+									</button>
+									<button
+										type="button"
+										className="link-action"
+										onClick={() => {
+											setSelectedListId(list.id);
+											setMemberOpen(list.id);
+											setLeadId(leads.data?.[0]?.id ?? '');
+										}}
+									>
+										Add lead
+									</button>
+								</div>
+							</div>
+						))}
+					</div>
+					{selectedList ? (
+						<div className="data-panel">
+							<div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
+								<div>
+									<p className="font-display text-base font-bold">{selectedList.name}</p>
+									<p className="text-xs text-muted">List members</p>
+								</div>
+								<div className="flex flex-wrap gap-2">
+									<button
+										type="button"
+										className="link-action"
+										onClick={() => {
+											setMemberOpen(selectedList.id);
+											setLeadId(leads.data?.[0]?.id ?? '');
+										}}
+									>
+										Add lead
+									</button>
+									<button type="button" className="link-action" onClick={() => setSelectedListId(null)}>
+										Close
+									</button>
+								</div>
+							</div>
+							{(members.data ?? []).length ? (
+								<table className="data-table">
+									<thead>
+										<tr>
+											<th className="px-4 py-3">Lead</th>
+											<th className="px-4 py-3">Email</th>
+											<th className="px-4 py-3" />
+										</tr>
+									</thead>
+									<tbody>
+										{(members.data ?? []).map((m) => (
+											<tr key={m.id} className="border-t border-line">
+												<td className="px-4 py-3 font-medium">{m.lead_name}</td>
+												<td className="px-4 py-3">{m.lead_email ?? '—'}</td>
+												<td className="px-4 py-3">
+													<button
+														type="button"
+														className="link-danger"
+														onClick={() =>
+															void removeMember.mutateAsync({
+																listId: selectedList.id,
+																memberId: m.id,
+															})
+														}
+													>
+														Remove
+													</button>
+												</td>
+											</tr>
+										))}
+									</tbody>
+								</table>
+							) : (
+								<p className="px-4 py-6 text-sm text-muted">No members yet — add a lead to this list.</p>
+							)}
 						</div>
-					))}
+					) : null}
 				</div>
 			</ModulePage>
 			{open ? (
@@ -608,9 +709,31 @@ export function MarketingPage() {
 export function ClientsPage() {
 	const { data = [] } = useSafeQuery(['clients'], v2.clients, [] as Client[]);
 	const create = useApiMutation(v2.createClient, ['clients']);
+	const update = useApiMutation(
+		({ id, ...body }: { id: string } & Partial<Client>) => v2.updateClient(id, body),
+		['clients'],
+	);
 	const remove = useApiMutation(v2.deleteClient, ['clients']);
 	const [open, setOpen] = useState(false);
+	const [editing, setEditing] = useState<Client | null>(null);
 	const [form, setForm] = useState({ name: '', gstin: '', email: '', phone: '', state_code: '' });
+
+	const startCreate = () => {
+		setEditing(null);
+		setForm({ name: '', gstin: '', email: '', phone: '', state_code: '' });
+		setOpen(true);
+	};
+	const startEdit = (client: Client) => {
+		setEditing(client);
+		setForm({
+			name: client.name,
+			gstin: client.gstin ?? '',
+			email: client.email ?? '',
+			phone: client.phone ?? '',
+			state_code: client.state_code ?? '',
+		});
+		setOpen(true);
+	};
 
 	return (
 		<>
@@ -619,7 +742,7 @@ export function ClientsPage() {
 				title="Clients"
 				description="Bill-to parties with GSTIN for invoices."
 				actionLabel="Add client"
-				onAction={() => setOpen(true)}
+				onAction={startCreate}
 				isEmpty={!data.length}
 				emptyTitle="No clients yet"
 				emptyBody="Add a bill-to party with GSTIN before creating invoices."
@@ -641,13 +764,18 @@ export function ClientsPage() {
 									<td className="px-4 py-3">{client.gstin ?? '—'}</td>
 									<td className="px-4 py-3">{client.email ?? '—'}</td>
 									<td className="px-4 py-3">
-										<button
-											type="button"
-											className="link-danger"
-											onClick={() => void remove.mutateAsync(client.id)}
-										>
-											Delete
-										</button>
+										<div className="flex gap-2">
+											<button type="button" className="link-action" onClick={() => startEdit(client)}>
+												Edit
+											</button>
+											<button
+												type="button"
+												className="link-danger"
+												onClick={() => void remove.mutateAsync(client.id)}
+											>
+												Delete
+											</button>
+										</div>
 									</td>
 								</tr>
 							))}
@@ -657,11 +785,12 @@ export function ClientsPage() {
 			</ModulePage>
 			{open ? (
 				<Modal
-					title="Add client"
+					title={editing ? 'Edit client' : 'Add client'}
 					onClose={() => setOpen(false)}
-					busy={create.isPending}
+					busy={create.isPending || update.isPending}
 					onSubmit={async () => {
-						await create.mutateAsync(form);
+						if (editing) await update.mutateAsync({ id: editing.id, ...form });
+						else await create.mutateAsync(form);
 						setOpen(false);
 					}}
 				>
@@ -720,6 +849,8 @@ export function InvoicesPage() {
 	const [creditReason, setCreditReason] = useState('');
 	const [payLink, setPayLink] = useState<PaymentLink | null>(null);
 	const [invoiceDraft, setInvoiceDraft] = useState<AiFollowUp | null>(null);
+	const [detail, setDetail] = useState<InvoiceDetail | null>(null);
+	const [detailBusy, setDetailBusy] = useState(false);
 
 	const taxSeries = (series.data ?? []).find((s) => s.document_type === 'tax_invoice');
 	const seriesHint = taxSeries
@@ -818,6 +949,21 @@ export function InvoicesPage() {
 									<td className="px-4 py-3">{inv.issue_date}</td>
 									<td className="px-4 py-3">
 										<div className="flex flex-wrap gap-2">
+											<button
+												type="button"
+												className="link-action"
+												disabled={detailBusy}
+												onClick={async () => {
+													setDetailBusy(true);
+													try {
+														setDetail(await v2.invoice(inv.id));
+													} finally {
+														setDetailBusy(false);
+													}
+												}}
+											>
+												View
+											</button>
 											<button
 												type="button"
 												className="link-action"
@@ -1087,6 +1233,84 @@ export function InvoicesPage() {
 						))}
 				</Modal>
 			) : null}
+			{detail ? (
+				<Modal
+					title={`Invoice ${detail.number}`}
+					onClose={() => setDetail(null)}
+					submitLabel="Close"
+					onSubmit={() => setDetail(null)}
+				>
+					<div className="space-y-3 text-sm">
+						<div className="flex flex-wrap items-center gap-2">
+							<span
+								className="status-chip"
+								data-tone={
+									detail.payment_status === 'paid'
+										? 'ok'
+										: detail.payment_status === 'credited'
+											? 'warn'
+											: 'bad'
+								}
+							>
+								{detail.payment_status}
+							</span>
+							<span className="text-muted">
+								{(detail.document_type ?? 'tax_invoice') === 'credit_note' ? 'Credit note' : 'Tax invoice'} ·{' '}
+								{detail.issue_date}
+							</span>
+						</div>
+						<p>
+							<span className="text-muted">Client</span>
+							<br />
+							<span className="font-medium">{detail.client_name}</span>
+							{detail.client_gstin ? (
+								<span className="ml-2 text-xs text-muted">{detail.client_gstin}</span>
+							) : null}
+						</p>
+						<div className="data-panel overflow-hidden">
+							<table className="data-table">
+								<thead>
+									<tr>
+										<th className="px-3 py-2">Description</th>
+										<th className="px-3 py-2">HSN/SAC</th>
+										<th className="px-3 py-2">Qty</th>
+										<th className="px-3 py-2">Rate</th>
+										<th className="px-3 py-2">Taxable</th>
+									</tr>
+								</thead>
+								<tbody>
+									{detail.lines.map((line) => (
+										<tr key={line.id} className="border-t border-line">
+											<td className="px-3 py-2">{line.description}</td>
+											<td className="px-3 py-2">{line.hsn_sac ?? '—'}</td>
+											<td className="px-3 py-2">{line.quantity}</td>
+											<td className="px-3 py-2">₹{Number(line.rate).toLocaleString('en-IN')}</td>
+											<td className="px-3 py-2">
+												₹{Number(line.taxable_value).toLocaleString('en-IN')}
+											</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+						<div className="rounded-xl bg-mist px-3 py-2 text-xs text-muted">
+							Taxable ₹{Number(detail.taxable_value).toLocaleString('en-IN')} · CGST ₹
+							{Number(detail.cgst_amount).toLocaleString('en-IN')} · SGST ₹
+							{Number(detail.sgst_amount).toLocaleString('en-IN')} · IGST ₹
+							{Number(detail.igst_amount).toLocaleString('en-IN')}
+						</div>
+						<p className="font-display text-xl font-bold">
+							Total ₹{Number(detail.total).toLocaleString('en-IN')}
+							{detail.amount_paid != null ? (
+								<span className="ml-2 text-sm font-normal text-muted">
+									· Paid ₹{Number(detail.amount_paid).toLocaleString('en-IN')}
+								</span>
+							) : null}
+						</p>
+						{detail.notes ? <p className="text-muted">{detail.notes}</p> : null}
+					</div>
+				</Modal>
+			) : null}
 		</>
 	);
 }
@@ -1099,11 +1323,13 @@ export function AtsPage() {
 		({ id, ...body }: { id: string } & Partial<Job>) => v2.updateJob(id, body),
 		['jobs', 'home'],
 	);
+	const deleteJob = useApiMutation(v2.deleteJob, ['jobs', 'home', 'candidates']);
 	const createCandidate = useApiMutation(v2.createCandidate, ['candidates', 'home']);
 	const updateCandidate = useApiMutation(
 		({ id, ...body }: { id: string } & Partial<Candidate>) => v2.updateCandidate(id, body),
 		['candidates', 'home', 'users'],
 	);
+	const deleteCandidate = useApiMutation(v2.deleteCandidate, ['candidates', 'home']);
 	const hire = useApiMutation(
 		({ id, ...body }: { id: string; role?: string; email?: string; name?: string }) =>
 			v2.hireCandidate(id, body),
@@ -1199,15 +1425,28 @@ export function AtsPage() {
 										{job.status}
 									</span>
 									{job.description ? <p className="mt-2 text-sm text-muted">{job.description}</p> : null}
-									{job.status === 'open' ? (
+									<div className="mt-3 flex flex-wrap gap-3">
+										{job.status === 'open' ? (
+											<button
+												type="button"
+												className="link-action"
+												onClick={() => void updateJob.mutateAsync({ id: job.id, status: 'closed' })}
+											>
+												Close opening
+											</button>
+										) : null}
 										<button
 											type="button"
-											className="link-danger mt-3"
-											onClick={() => void updateJob.mutateAsync({ id: job.id, status: 'closed' })}
+											className="link-danger"
+											onClick={() => {
+												if (window.confirm(`Delete opening “${job.title}”?`)) {
+													void deleteJob.mutateAsync(job.id);
+												}
+											}}
 										>
-											Close opening
+											Delete
 										</button>
-									) : null}
+									</div>
 								</div>
 							))}
 						</div>
@@ -1290,6 +1529,17 @@ export function AtsPage() {
 														}}
 													>
 														WhatsApp
+													</button>
+													<button
+														type="button"
+														className="link-danger"
+														onClick={() => {
+															if (window.confirm(`Delete candidate “${c.name}”?`)) {
+																void deleteCandidate.mutateAsync(c.id);
+															}
+														}}
+													>
+														Delete
 													</button>
 												</div>
 											</td>
@@ -1850,6 +2100,25 @@ function PaymentsSection() {
 														placeholder={cfg?.key_secret_masked || 'Paste secret to update'}
 													/>
 												</Field>
+												<Field label="Webhook secret">
+													<Input
+														type="password"
+														value={draft.webhook_secret ?? ''}
+														onChange={(e) =>
+															patchDraft(item.id, { webhook_secret: e.target.value })
+														}
+														placeholder={
+															cfg?.webhook_secret_masked || 'Razorpay webhook signing secret'
+														}
+													/>
+												</Field>
+												<p className="rounded-xl bg-mist px-3 py-2 text-xs leading-relaxed text-muted">
+													Tenant webhook URL (Razorpay Dashboard → Webhooks):
+													<br />
+													<code className="break-all font-semibold text-ink">
+														{runtime.apiRoot()}/webhooks/tenant/razorpay
+													</code>
+												</p>
 											</>
 										) : null}
 
@@ -1911,6 +2180,26 @@ function PaymentsSection() {
 														value={draft.client_secret ?? ''}
 														onChange={(e) => patchDraft(item.id, { client_secret: e.target.value })}
 														placeholder={cfg?.client_secret_masked || 'Paste secret to update'}
+													/>
+												</Field>
+											</>
+										) : null}
+
+										{item.id === 'cashfree' ? (
+											<>
+												<Field label="App ID">
+													<Input
+														value={draft.app_id ?? cfg?.app_id ?? ''}
+														onChange={(e) => patchDraft(item.id, { app_id: e.target.value })}
+														placeholder="Cashfree app id"
+													/>
+												</Field>
+												<Field label="Secret key">
+													<Input
+														type="password"
+														value={draft.secret_key ?? ''}
+														onChange={(e) => patchDraft(item.id, { secret_key: e.target.value })}
+														placeholder={cfg?.secret_key_masked || 'Paste secret key to update'}
 													/>
 												</Field>
 											</>
@@ -2201,8 +2490,11 @@ function BillingSection() {
 
 function PrivacySection() {
 	const { data = [] } = useSafeQuery(['consents'], v2.privacyConsents, [] as ConsentRecord[]);
+	const recordConsent = useApiMutation(v2.privacyConsent, ['consents']);
 	const [subjectType, setSubjectType] = useState('lead');
 	const [subjectId, setSubjectId] = useState('');
+	const [consentPurpose, setConsentPurpose] = useState('marketing');
+	const [consentGranted, setConsentGranted] = useState('true');
 	const [exportResult, setExportResult] = useState<Record<string, unknown> | null>(null);
 	const [busy, setBusy] = useState(false);
 
@@ -2229,6 +2521,45 @@ function PrivacySection() {
 
 	return (
 		<div className="space-y-6">
+			<div className="max-w-xl space-y-3 data-panel p-5">
+				<p className="text-xs font-semibold uppercase tracking-wide text-muted">Record consent</p>
+				<Field label="Subject type">
+					<Select value={subjectType} onChange={(e) => setSubjectType(e.target.value)}>
+						<option value="lead">lead</option>
+						<option value="candidate">candidate</option>
+					</Select>
+				</Field>
+				<Field label="Subject id">
+					<Input value={subjectId} onChange={(e) => setSubjectId(e.target.value)} placeholder="UUID" />
+				</Field>
+				<Field label="Purpose">
+					<Input
+						value={consentPurpose}
+						onChange={(e) => setConsentPurpose(e.target.value)}
+						placeholder="marketing"
+					/>
+				</Field>
+				<Field label="Granted">
+					<Select value={consentGranted} onChange={(e) => setConsentGranted(e.target.value)}>
+						<option value="true">Granted</option>
+						<option value="false">Denied</option>
+					</Select>
+				</Field>
+				<Button
+					variant="dark"
+					disabled={recordConsent.isPending || !subjectId.trim() || !consentPurpose.trim()}
+					onClick={() =>
+						void recordConsent.mutateAsync({
+							subject_type: subjectType,
+							subject_id: subjectId.trim(),
+							purpose: consentPurpose.trim(),
+							granted: consentGranted === 'true',
+						})
+					}
+				>
+					{recordConsent.isPending ? 'Saving…' : 'Save consent'}
+				</Button>
+			</div>
 			<div className="max-w-xl space-y-3 data-panel p-5">
 				<p className="text-xs font-semibold uppercase tracking-wide text-muted">Data subject request</p>
 				<Field label="Subject type">
