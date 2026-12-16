@@ -11,6 +11,7 @@ Frontend (this repo) talks to **Fast EUP Server** at `/api/v2`. Product boundari
 | Work → Projects / Board / Timesheets | Delivery + hours | `/projects`, board routes, `/timesheets` |
 | Grow → Leads & Contacts | CRM lite | `/leads`, activity |
 | Grow → Forms & Capture | Public `/f/{id}` | `/forms`, `/public/forms/{id}` |
+| Grow → Schedule | Calendly-lite `/b/{id}` → lead/ATS + task | `/booking-pages`, `/public/booking-pages/{id}` |
 | Grow → Marketing lite | Lists + members | `/marketing/lists`, `/members` |
 | Money → Clients | Bill-to + GSTIN | `/clients` |
 | Money → GST Invoices | Lines, tax, PDF, pay links, credit notes | `/invoices`, `/invoice-series` |
@@ -32,7 +33,15 @@ Aligned with [`PRODUCT_SCOPE.md`](PRODUCT_SCOPE.md) “Expansion roadmap (approv
 | Forms & Capture | Visual field builder; edit fields; Responses table | `GET /forms/{id}/submissions`; FormField `options` for select |
 | Public `/f/{id}` | textarea + select; honor `required` | existing public submit |
 
-Phase 2 (not built): estimates/recurring, email sync, Google Calendar. Still out: MailBox, helpdesk, payroll.
+### Schedule (Calendly-lite)
+
+| Surface | UI | API |
+|---------|----|-----|
+| Booking pages | Grow → Schedule: duration, buffer, weekly hours, pipeline lead\|candidate (+ job) | `GET/POST /booking-pages`, `PATCH/DELETE` |
+| Public book | `/b/{id}` slot picker + guest form | `GET .../slots`, `POST .../book` → Booking + Lead/Candidate + Task |
+| Pipeline | Leads / ATS banners with copy-link for published pages | same |
+
+Phase 2 (not built): estimates/recurring, email sync, Google Calendar two-way. Still out: MailBox, helpdesk, payroll.
 
 ## Payment rails (never mix)
 

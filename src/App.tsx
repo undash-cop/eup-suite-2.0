@@ -15,6 +15,7 @@ import {
 	MarketingPage,
 	SettingsPage,
 } from '@/pages/app/growMoneyPeoplePages';
+import { SchedulePage } from '@/pages/app/SchedulePage';
 import { ProjectsPage, TasksPage, TimesheetsPage } from '@/pages/app/workPages';
 import { AboutPage } from '@/pages/marketing/AboutPage';
 import { AiPage } from '@/pages/marketing/AiPage';
@@ -35,6 +36,7 @@ import { SolutionsPage } from '@/pages/marketing/SolutionsPage';
 import { StartPage } from '@/pages/marketing/StartPage';
 import { TermsPage } from '@/pages/marketing/TermsPage';
 import { WhatsAppPage } from '@/pages/marketing/WhatsAppPage';
+import { PublicBookingPage } from '@/pages/public/PublicBookingPage';
 import { PublicFormPage } from '@/pages/public/PublicFormPage';
 
 const queryClient = new QueryClient({
@@ -89,6 +91,7 @@ export default function App() {
 						<Route path="timesheets" element={<TimesheetsPage />} />
 						<Route path="leads" element={<LeadsPage />} />
 						<Route path="forms" element={<FormsPage />} />
+						<Route path="schedule" element={<SchedulePage />} />
 						<Route path="marketing" element={<MarketingPage />} />
 						<Route path="clients" element={<ClientsPage />} />
 						<Route path="invoices" element={<InvoicesPage />} />
@@ -98,6 +101,7 @@ export default function App() {
 					</Route>
 
 					<Route path="f/:formId" element={<PublicFormPage />} />
+					<Route path="b/:pageId" element={<PublicBookingPage />} />
 					<Route path="ui/*" element={<Navigate to="/app" replace />} />
 					<Route path="*" element={<Navigate to="/" replace />} />
 				</Routes>

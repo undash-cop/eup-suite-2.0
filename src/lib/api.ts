@@ -137,6 +137,34 @@ export const v2 = {
 			...jsonBody({ payload }),
 		}),
 
+	bookingPages: () => apiFetch<BookingPage[]>('/booking-pages'),
+	createBookingPage: (data: Partial<BookingPage> & { title: string }) =>
+		apiFetch<BookingPage>('/booking-pages', { method: 'POST', ...jsonBody(data) }),
+	updateBookingPage: (id: string, data: Partial<BookingPage>) =>
+		apiFetch<BookingPage>(`/booking-pages/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteBookingPage: (id: string) => apiFetch<void>(`/booking-pages/${id}`, { method: 'DELETE' }),
+	pageBookings: (pageId: string) => apiFetch<Booking[]>(`/booking-pages/${pageId}/bookings`),
+	bookings: () => apiFetch<Booking[]>('/bookings'),
+	cancelBooking: (id: string) =>
+		apiFetch<Booking>(`/bookings/${id}`, { method: 'PATCH', ...jsonBody({ status: 'cancelled' }) }),
+	publicBookingPage: (id: string) => apiFetch<BookingPage>(`/public/booking-pages/${id}`),
+	publicBookingSlots: (id: string, days = 14) =>
+		apiFetch<BookingSlots>(`/public/booking-pages/${id}/slots?days=${days}`),
+	bookPublicSlot: (
+		id: string,
+		data: {
+			starts_at: string;
+			guest_name: string;
+			guest_email?: string;
+			guest_phone?: string;
+			notes?: string;
+		},
+	) =>
+		apiFetch<Booking>(`/public/booking-pages/${id}/book`, {
+			method: 'POST',
+			...jsonBody(data),
+		}),
+
 	marketingLists: () => apiFetch<MarketingList[]>('/marketing/lists'),
 	createMarketingList: (data: { name: string }) =>
 		apiFetch<MarketingList>('/marketing/lists', { method: 'POST', ...jsonBody(data) }),
@@ -359,6 +387,44 @@ export type FormSubmission = {
 	payload: Record<string, unknown>;
 	created_at?: string;
 };
+
+export type AvailabilityWindow = { weekday: number; start: string; end: string };
+export type BookingPage = {
+	id: string;
+	title: string;
+	description?: string | null;
+	duration_minutes: number;
+	buffer_minutes: number;
+	timezone: string;
+	availability: AvailabilityWindow[];
+	location?: string | null;
+	pipeline_target: 'lead' | 'candidate' | string;
+	job_id?: string | null;
+	is_published: boolean;
+	created_at?: string;
+};
+export type Booking = {
+	id: string;
+	booking_page_id: string;
+	starts_at: string;
+	ends_at: string;
+	status: string;
+	guest_name: string;
+	guest_email?: string | null;
+	guest_phone?: string | null;
+	notes?: string | null;
+	lead_id?: string | null;
+	candidate_id?: string | null;
+	task_id?: string | null;
+	created_at?: string;
+};
+export type BookingSlots = {
+	booking_page_id: string;
+	timezone: string;
+	duration_minutes: number;
+	slots: string[];
+};
+
 export type MarketingList = { id: string; name: string; member_count: number };
 export type MarketingMember = {
 	id: string;
