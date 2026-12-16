@@ -8,6 +8,6 @@ export const runtime = {
 	apiBaseUrl: () => window.API_BASE_URL || fallbackApi,
 	apiPrefix: () => window.API_PREFIX || '/api/v2',
 	apiRoot: () => `${runtime.apiBaseUrl()}${runtime.apiPrefix()}`,
-	keycloakRealm: 'eup',
-	keycloakClientId: 'app',
+	keycloakRealm: window.KEYCLOAK_REALM || 'eup-suite',
+	keycloakClientId: window.KEYCLOAK_CLIENT_ID || 'app',
 };

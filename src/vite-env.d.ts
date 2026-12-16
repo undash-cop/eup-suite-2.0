@@ -5,4 +5,6 @@ interface Window {
 	AUTH_URL?: string;
 	API_BASE_URL?: string;
 	API_PREFIX?: string;
+	KEYCLOAK_REALM?: string;
+	KEYCLOAK_CLIENT_ID?: string;
 }

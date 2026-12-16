@@ -88,6 +88,8 @@ Set on `window` in `public/custom/main.js` (see `src/config/runtime.ts`):
 | `API_PREFIX` | Usually `/api/v2` |
 | `APP_URL` | Suite origin |
 | `AUTH_URL` | Keycloak / secure host |
+| `KEYCLOAK_REALM` | Keycloak realm (default `eup-suite`; see backend `keycloak/README.md`) |
+| `KEYCLOAK_CLIENT_ID` | Keycloak client (default `app`) |
 
 ## Backend env vars (reference)
 
