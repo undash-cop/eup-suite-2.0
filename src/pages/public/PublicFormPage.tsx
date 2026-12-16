@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
-import { Field, Input } from '@/components/ui/Field';
+import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { ApiError, v2 } from '@/lib/api';
 import { useSafeQuery } from '@/lib/query';
 
@@ -16,7 +16,7 @@ export function PublicFormPage() {
 	const fields = form.data?.fields?.length
 		? form.data.fields
 		: [
-				{ key: 'name', label: 'Name', type: 'text' },
+				{ key: 'name', label: 'Name', type: 'text', required: true },
 				{ key: 'email', label: 'Email', type: 'email' },
 				{ key: 'phone', label: 'Phone', type: 'tel' },
 			];
@@ -68,16 +68,42 @@ export function PublicFormPage() {
 					</p>
 				) : (
 					<>
-						{fields.map((field) => (
-							<Field key={field.key} label={field.label}>
-								<Input
-									type={field.type || 'text'}
-									required={field.required !== false && field.key === 'name'}
-									value={values[field.key] ?? ''}
-									onChange={(e) => setValues({ ...values, [field.key]: e.target.value })}
-								/>
-							</Field>
-						))}
+						{fields.map((field) => {
+							const required = Boolean(field.required);
+							const value = values[field.key] ?? '';
+							const onChange = (next: string) => setValues({ ...values, [field.key]: next });
+							return (
+								<Field key={field.key} label={field.label}>
+									{field.type === 'textarea' ? (
+										<Textarea
+											required={required}
+											value={value}
+											onChange={(e) => onChange(e.target.value)}
+										/>
+									) : field.type === 'select' ? (
+										<Select
+											required={required}
+											value={value}
+											onChange={(e) => onChange(e.target.value)}
+										>
+											<option value="">Select…</option>
+											{(field.options ?? []).map((opt) => (
+												<option key={opt} value={opt}>
+													{opt}
+												</option>
+											))}
+										</Select>
+									) : (
+										<Input
+											type={field.type || 'text'}
+											required={required}
+											value={value}
+											onChange={(e) => onChange(e.target.value)}
+										/>
+									)}
+								</Field>
+							);
+						})}
 						{error ? <p className="text-sm text-coral">{error}</p> : null}
 						<Button type="submit" variant="dark" disabled={busy} className="w-full">
 							{busy ? 'Sending…' : 'Submit'}

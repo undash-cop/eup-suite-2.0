@@ -109,6 +109,13 @@ export const v2 = {
 		apiFetch<Lead>(`/leads/${id}`, { method: 'PATCH', ...jsonBody(data) }),
 	deleteLead: (id: string) => apiFetch<void>(`/leads/${id}`, { method: 'DELETE' }),
 	leadActivity: (id: string) => apiFetch<ActivityEvent[]>(`/leads/${id}/activity`),
+	addLeadNote: (id: string, note: string) =>
+		apiFetch<ActivityEvent>(`/leads/${id}/notes`, { method: 'POST', ...jsonBody({ note }) }),
+	importLeads: (rows: Array<Partial<Lead> & { name: string }>) =>
+		apiFetch<{ created: number; ids: string[] }>('/imports/leads', {
+			method: 'POST',
+			...jsonBody({ rows }),
+		}),
 
 	forms: () => apiFetch<FormDef[]>('/forms'),
 	createForm: (data: { title: string; is_published?: boolean; fields?: FormField[] }) =>
@@ -116,6 +123,8 @@ export const v2 = {
 	updateForm: (id: string, data: Partial<FormDef> & { fields?: FormField[] }) =>
 		apiFetch<FormDef>(`/forms/${id}`, { method: 'PATCH', ...jsonBody(data) }),
 	deleteForm: (id: string) => apiFetch<void>(`/forms/${id}`, { method: 'DELETE' }),
+	formSubmissions: (formId: string) =>
+		apiFetch<FormSubmission[]>(`/forms/${formId}/submissions`),
 	submitForm: (id: string, payload: Record<string, string>) =>
 		apiFetch<{ id: string; lead_id?: string }>(`/forms/${id}/submit`, {
 			method: 'POST',
@@ -147,6 +156,11 @@ export const v2 = {
 	updateClient: (id: string, data: Partial<Client>) =>
 		apiFetch<Client>(`/clients/${id}`, { method: 'PATCH', ...jsonBody(data) }),
 	deleteClient: (id: string) => apiFetch<void>(`/clients/${id}`, { method: 'DELETE' }),
+	importClients: (rows: Array<Partial<Client> & { name: string }>) =>
+		apiFetch<{ created: number; ids: string[] }>('/imports/clients', {
+			method: 'POST',
+			...jsonBody({ rows }),
+		}),
 
 	invoices: () => apiFetch<Invoice[]>('/invoices'),
 	invoice: (id: string) => apiFetch<InvoiceDetail>(`/invoices/${id}`),
@@ -326,10 +340,25 @@ export type Lead = {
 	stage: string;
 	source?: string | null;
 	company_name?: string | null;
+	kind?: 'lead' | 'contact' | string;
+	tags?: string[];
 };
 
-export type FormField = { key: string; label: string; type: string; required?: boolean };
+export type FormField = {
+	key: string;
+	label: string;
+	type: string;
+	required?: boolean;
+	options?: string[];
+};
 export type FormDef = { id: string; title: string; is_published: boolean; fields?: FormField[] };
+export type FormSubmission = {
+	id: string;
+	form_id: string;
+	lead_id?: string | null;
+	payload: Record<string, unknown>;
+	created_at?: string;
+};
 export type MarketingList = { id: string; name: string; member_count: number };
 export type MarketingMember = {
 	id: string;
@@ -345,6 +374,7 @@ export type Client = {
 	email?: string | null;
 	phone?: string | null;
 	state_code?: string | null;
+	address?: { line1?: string; [key: string]: unknown };
 };
 export type Invoice = {
 	id: string;
