@@ -2,13 +2,25 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Field';
-import { v2, type Organization } from '@/lib/api';
+import { ApiError, v2, type Organization } from '@/lib/api';
 import { useApiMutation, useSafeQuery } from '@/lib/query';
 
 const steps = ['Company', 'First lead', 'Done'] as const;
 
+function apiErrorText(err: unknown): string {
+	if (!(err instanceof ApiError)) return err instanceof Error ? err.message : 'Request failed';
+	const body = err.body;
+	if (typeof body === 'string') return body;
+	if (body && typeof body === 'object') {
+		const rec = body as { error?: unknown; detail?: unknown };
+		if (typeof rec.error === 'string') return rec.error;
+		if (typeof rec.detail === 'string') return rec.detail;
+	}
+	return err.message;
+}
+
 export function OnboardingPage() {
-	const { data } = useSafeQuery(
+	const { data, error: loadError, isError } = useSafeQuery(
 		['organization'],
 		v2.organization,
 		{ legal_name: '', gstin: '', state_code: '' } as Organization,
@@ -22,6 +34,7 @@ export function OnboardingPage() {
 	const [upi, setUpi] = useState('');
 	const [leadName, setLeadName] = useState('');
 	const [leadEmail, setLeadEmail] = useState('');
+	const [actionError, setActionError] = useState<string>();
 
 	const current = {
 		legal_name: legalName || data?.legal_name || '',
@@ -30,6 +43,9 @@ export function OnboardingPage() {
 		upi: upi || data?.bank_upi?.upi || '',
 	};
 
+	const authBlocked =
+		isError && loadError instanceof ApiError && (loadError.status === 401 || loadError.status === 403);
+
 	return (
 		<div className="mx-auto max-w-xl space-y-6">
 			<div>
@@ -37,6 +53,15 @@ export function OnboardingPage() {
 				<h1 className="font-display mt-2 text-3xl font-bold">Go live in three steps</h1>
 				<p className="mt-2 text-muted">Org → GSTIN → first lead. Invoice when you are ready.</p>
 			</div>
+			{authBlocked ? (
+				<p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+					API auth failed ({loadError.status}): {apiErrorText(loadError)}. Sign out, sign back in, and
+					confirm the API was redeployed with suite JWKS settings.
+				</p>
+			) : null}
+			{actionError ? (
+				<p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{actionError}</p>
+			) : null}
 			<ol className="flex gap-2 text-xs font-semibold uppercase tracking-wide">
 				{steps.map((label, i) => (
 					<li
@@ -72,18 +97,23 @@ export function OnboardingPage() {
 					</Field>
 					<Button
 						variant="dark"
-						disabled={updateOrg.isPending || !current.legal_name}
+						disabled={updateOrg.isPending || !current.legal_name || authBlocked}
 						onClick={async () => {
-							await updateOrg.mutateAsync({
-								legal_name: current.legal_name,
-								gstin: current.gstin || undefined,
-								state_code: current.state_code || undefined,
-								bank_upi: {
-									...(data?.bank_upi ?? {}),
-									upi: current.upi.trim() || undefined,
-								},
-							});
-							setStep(1);
+							setActionError(undefined);
+							try {
+								await updateOrg.mutateAsync({
+									legal_name: current.legal_name,
+									gstin: current.gstin || undefined,
+									state_code: current.state_code || undefined,
+									bank_upi: {
+										...(data?.bank_upi ?? {}),
+										upi: current.upi.trim() || undefined,
+									},
+								});
+								setStep(1);
+							} catch (err) {
+								setActionError(apiErrorText(err));
+							}
 						}}
 					>
 						Save & continue
@@ -104,13 +134,18 @@ export function OnboardingPage() {
 							variant="dark"
 							disabled={createLead.isPending || !leadName}
 							onClick={async () => {
-								await createLead.mutateAsync({
-									name: leadName,
-									email: leadEmail || undefined,
-									source: 'onboarding',
-									stage: 'new',
-								});
-								setStep(2);
+								setActionError(undefined);
+								try {
+									await createLead.mutateAsync({
+										name: leadName,
+										email: leadEmail || undefined,
+										source: 'onboarding',
+										stage: 'new',
+									});
+									setStep(2);
+								} catch (err) {
+									setActionError(apiErrorText(err));
+								}
 							}}
 						>
 							Create lead
