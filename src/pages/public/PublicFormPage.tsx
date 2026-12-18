@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { useParams } from 'react-router-dom';
+import { useMemo, useState, type FormEvent } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { ApiError, v2 } from '@/lib/api';
@@ -7,11 +7,21 @@ import { useSafeQuery } from '@/lib/query';
 
 export function PublicFormPage() {
 	const { formId = '' } = useParams();
+	const [search] = useSearchParams();
+	const embed = search.get('embed') === '1';
 	const form = useSafeQuery(['public-form', formId], () => v2.publicForm(formId), null);
 	const [values, setValues] = useState<Record<string, string>>({});
 	const [done, setDone] = useState(false);
 	const [error, setError] = useState('');
 	const [busy, setBusy] = useState(false);
+
+	const shellClass = useMemo(
+		() =>
+			embed
+				? 'flex min-h-0 items-start justify-center bg-transparent px-2 py-2'
+				: 'atmosphere flex min-h-screen items-center justify-center px-4 py-10',
+		[embed],
+	);
 
 	const fields = form.data?.fields?.length
 		? form.data.fields
@@ -26,10 +36,23 @@ export function PublicFormPage() {
 		setBusy(true);
 		setError('');
 		try {
-			await v2.submitPublicForm(formId, values);
+			await v2.submitPublicForm(formId, { ...values, _hp: '' });
 			setDone(true);
 		} catch (err) {
-			setError(err instanceof ApiError ? 'Could not submit — form may be unpublished.' : 'Submit failed');
+			if (err instanceof ApiError) {
+				const body = err.body as { error?: string; detail?: string } | string | null;
+				const detail =
+					typeof body === 'string'
+						? body
+						: typeof body?.error === 'string'
+							? body.error
+							: typeof body?.detail === 'string'
+								? body.detail
+								: '';
+				setError(detail || 'Could not submit — form may be unpublished.');
+			} else {
+				setError('Submit failed');
+			}
 		} finally {
 			setBusy(false);
 		}
@@ -37,7 +60,7 @@ export function PublicFormPage() {
 
 	if (form.isLoading) {
 		return (
-			<div className="atmosphere flex min-h-screen items-center justify-center">
+			<div className={shellClass}>
 				<p className="text-muted">Loading form…</p>
 			</div>
 		);
@@ -45,7 +68,7 @@ export function PublicFormPage() {
 
 	if (!form.data) {
 		return (
-			<div className="atmosphere flex min-h-screen items-center justify-center px-4 text-center">
+			<div className={`${shellClass} text-center`}>
 				<div>
 					<p className="font-display text-2xl font-bold">Form unavailable</p>
 					<p className="mt-2 text-muted">This capture form is not published.</p>
@@ -55,19 +78,30 @@ export function PublicFormPage() {
 	}
 
 	return (
-		<div className="atmosphere flex min-h-screen items-center justify-center px-4 py-10">
+		<div className={shellClass}>
 			<form
 				onSubmit={(e) => void onSubmit(e)}
-				className="data-panel w-full max-w-md space-y-4 p-6"
+				className={`w-full max-w-md space-y-4 ${embed ? 'p-2' : 'data-panel p-6'}`}
 			>
-				<p className="eyebrow">EUP Suite 3.0</p>
-				<h1 className="font-display text-2xl font-bold">{form.data.title}</h1>
+				{embed ? null : <p className="eyebrow">EUP Suite 3.0</p>}
+				<h1 className={`font-display font-bold ${embed ? 'text-xl' : 'text-2xl'}`}>{form.data.title}</h1>
 				{done ? (
 					<p className="rounded-[var(--radius-control)] bg-mist px-3 py-3 text-sm">
 						Thanks — we received your details.
 					</p>
 				) : (
 					<>
+						{/* Honeypot for website embed / public bots */}
+						<input
+							type="text"
+							name="_hp"
+							tabIndex={-1}
+							autoComplete="off"
+							aria-hidden="true"
+							className="absolute -left-[9999px] h-0 w-0 opacity-0"
+							value={values._hp ?? ''}
+							onChange={(e) => setValues({ ...values, _hp: e.target.value })}
+						/>
 						{fields.map((field) => {
 							const required = Boolean(field.required);
 							const value = values[field.key] ?? '';
