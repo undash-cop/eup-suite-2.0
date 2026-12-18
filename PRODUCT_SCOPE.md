@@ -122,7 +122,7 @@ Required to compete and operate in the **2027 India** market. Ship as platform c
 - Helpdesk / call center / FAQ bot suite
 - E-commerce / inventory / sellers
 - Payroll / PF / ESI / assets register
-- DNS / website builder / gallery hosting
+- DNS / website builder / gallery hosting (form **embed plugin** under Grow → Forms is in scope; full site builder is not)
 - Deep multi-pipeline CRM / revenue intelligence suites
 - Document DMS / Elasticsearch knowledge base
 - Native iOS/Android apps (responsive web first)
@@ -141,7 +141,7 @@ Phased depth inside the locked modules above — not new nav products. MailBox, 
 | **GST Invoices** | Zoho Books–style lite multi-line builder: description, HSN/SAC, qty, rate; due date + notes; intra/inter tax per line; live taxable / CGST·SGST·IGST / grand total |
 | **CRM (Leads & Contacts)** | `kind` (lead\|contact), company name, tags, timeline notes, filter chips, CSV import (+ existing export) |
 | **Clients** | CSV import; optional address line1 on edit |
-| **Forms & Capture** | Visual field builder (text/email/tel/textarea/select, required, select options); edit fields; responses table (payload, lead link, created time); public form honors textarea/select/required |
+| **Forms & Capture** | Visual field builder (text/email/tel/textarea/select, required, select options); edit fields; responses table (payload, lead link, created time); public form honors textarea/select/required; **website embed plugin** (`/embed/form.js` iframe snippet for customer sites) |
 
 ### Phase 1b (shipping with Schedule)
 
