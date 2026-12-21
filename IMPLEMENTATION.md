@@ -15,7 +15,7 @@ Frontend (this repo) talks to **Fast EUP Server** at `/api/v2`. Product boundari
 | Grow → Marketing lite | Lists + members | `/marketing/lists`, `/members` |
 | Money → Clients | Bill-to + GSTIN | `/clients` |
 | Money → Estimates | Quotation lines → convert | `/estimates`, `POST /estimates/{id}/convert` |
-| Money → GST Invoices | Lines, tax, PDF, pay links, credit notes | `/invoices`, `/invoice-series` |
+| Money → GST Invoices | Lines, tax, PDF, pay links, GST credit notes, extra series, e-invoice JSON | `/invoices`, `/invoice-series`, `/invoices/{id}/einvoice` |
 | People → ATS | Jobs, candidates, hire | `/jobs`, `/candidates` |
 | Settings | Company, Payments, Users, Billing, Privacy, Invoice series | `/organization`, payment-integrations, `/users`, `/billing/*`, `/privacy/*` |
 | Onboarding | Org → GSTIN → UPI → first lead | `PATCH /organization`, `POST /leads` |

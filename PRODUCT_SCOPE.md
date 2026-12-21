@@ -177,7 +177,7 @@ Not a website builder. Lite capture + measurement for sites the founder already 
 ### Phase 3
 
 - Deals pipeline (shipping): one board on top of leads with stages qualified, proposal, negotiation, won, lost
-- Deeper GST: e-invoice / IRP export path, credit-note polish, multi-series UX
+- Deeper GST (shipping): extra invoice series with a default, credit notes that keep the GST split and cannot exceed the remaining total, IRP-shaped e-invoice JSON, and recording an IRN after the CA or GSP files it. NIC filing stays out.
 - Integration sync jobs (named connectors only — Google, WhatsApp, payment merchants); no Zapier marketplace
 
 Still deferred: MailBox UI, helpdesk suite, payroll / PF / ESI, attribution / ad platforms.
@@ -223,7 +223,7 @@ Settings
 | Blog & SEO | Lite public posts, canonical/OG tags, sitemap of posts and forms |
 | Schedule | Phase 1b: Calendly-lite booking → CRM/ATS pipeline |
 | Marketing lite | Implemented (lists + members) |
-| Clients + Estimates + GST Invoices | Phase 1 multi-line invoices; Phase 2a estimates → convert; clients CSV |
+| Clients + Estimates + GST Invoices | Phase 1 multi-line invoices; Phase 2a estimates → convert; clients CSV; multi-series, GST credit notes, e-invoice JSON |
 | ATS | Implemented (pipeline + hire → team user) |
 | AI layer | Implemented (home brief, follow-ups, summarize, project risk, reminders) |
 | Platform must-haves (WhatsApp, Razorpay, DPDP, onboarding, INR billing) | Implemented in Settings + invoice flows |

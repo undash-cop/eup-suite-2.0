@@ -14,7 +14,7 @@ const steps = [
 	},
 	{
 		title: 'GST invoice',
-		body: 'Series, HSN/SAC, CGST/SGST/IGST breakup, PDF, payment link, paid/unpaid, and basic credit notes.',
+		body: 'Series, HSN/SAC, CGST/SGST/IGST breakup, PDF, payment link, paid/unpaid, credit notes with the same tax split, and e-invoice JSON for the CA.',
 	},
 	{
 		title: 'Hand off to CA',
@@ -23,8 +23,8 @@ const steps = [
 ];
 
 const inclusions = [
-	{ label: 'In', items: ['HSN/SAC lines', 'CGST / SGST / IGST', 'Invoice series', 'BYO merchants + UPI collect', 'Credit notes (basic)'] },
-	{ label: 'Next', items: ['E-invoice / IRP path', 'Bank QR on PDF', 'Richer GSTR packs'] },
+	{ label: 'In', items: ['HSN/SAC lines', 'CGST / SGST / IGST', 'Invoice series', 'BYO merchants + UPI collect', 'GST credit notes', 'E-invoice JSON'] },
+	{ label: 'Next', items: ['NIC filing', 'Bank QR on PDF', 'Richer GSTR packs'] },
 	{ label: 'Out', items: ['Full payroll / PF / ESI', 'Inventory / e-com sellers', 'Multi-entity ERP tax engines'] },
 ];
 
