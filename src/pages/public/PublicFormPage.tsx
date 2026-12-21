@@ -66,7 +66,7 @@ export function PublicFormPage() {
 		);
 	}
 
-	if (!form.data) {
+	if (form.isError || !form.data) {
 		return (
 			<div className={`${shellClass} text-center`}>
 				<div>
