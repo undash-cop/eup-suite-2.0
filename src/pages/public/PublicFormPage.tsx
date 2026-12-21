@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
@@ -22,6 +22,20 @@ export function PublicFormPage() {
 				: 'atmosphere flex min-h-screen items-center justify-center px-4 py-10',
 		[embed],
 	);
+
+	useEffect(() => {
+		const siteKey = form.data?.org_id;
+		if (!siteKey || !formId) return;
+		void v2
+			.trackPixel({
+				site_key: siteKey,
+				kind: 'form_view',
+				form_id: formId,
+				path: window.location.pathname,
+				referrer: document.referrer || undefined,
+			})
+			.catch(() => undefined);
+	}, [form.data?.org_id, formId]);
 
 	const fields = form.data?.fields?.length
 		? form.data.fields

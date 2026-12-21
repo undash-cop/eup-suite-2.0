@@ -193,15 +193,47 @@
 			});
 	}
 
+	function trackImpression(node, formId, api, siteKey) {
+		if (!siteKey || node.getAttribute('data-eup-impressed') === '1') return;
+		node.setAttribute('data-eup-impressed', '1');
+		fetch(api + '/public/pixel', {
+			method: 'POST',
+			headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+			credentials: 'omit',
+			body: JSON.stringify({
+				site_key: siteKey,
+				kind: 'form_impression',
+				form_id: formId,
+				path: window.location.pathname || '/',
+				referrer: document.referrer || null,
+			}),
+			keepalive: true,
+		}).catch(function () {});
+	}
+
 	function mount(node) {
 		if (node.getAttribute('data-eup-mounted') === '1') return;
 		var formId = node.getAttribute('data-eup-form');
 		if (!formId) return;
 		var origin = node.getAttribute('data-origin') || defaultOrigin;
+		var api = apiRoot(node);
 		var mode = (node.getAttribute('data-eup-mode') || 'iframe').toLowerCase();
 		if (mode === 'inline') mountInline(node, formId);
 		else mountIframe(node, formId, origin);
 		node.setAttribute('data-eup-mounted', '1');
+		fetch(api + '/public/forms/' + encodeURIComponent(formId), {
+			headers: { Accept: 'application/json' },
+			credentials: 'omit',
+		})
+			.then(function (res) {
+				return res.json().then(function (body) {
+					return body && body.data ? body.data : body;
+				});
+			})
+			.then(function (form) {
+				if (form && form.org_id) trackImpression(node, formId, api, form.org_id);
+			})
+			.catch(function () {});
 	}
 
 	function scan() {
