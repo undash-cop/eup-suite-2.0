@@ -25,6 +25,20 @@ type AuthState = {
 
 const AuthContext = createContext<AuthState | null>(null);
 
+/** Profile from ID/access token claims — avoids Keycloak /account, which 401s without CORS when the SPA token lacks the account audience. */
+function profileFromToken(kc: Keycloak): AuthState['profile'] {
+	const claims = (kc.idTokenParsed || kc.tokenParsed || {}) as Record<string, unknown>;
+	const given = typeof claims.given_name === 'string' ? claims.given_name : '';
+	const family = typeof claims.family_name === 'string' ? claims.family_name : '';
+	const full = [given, family].filter(Boolean).join(' ');
+	const name =
+		full ||
+		(typeof claims.name === 'string' ? claims.name : undefined) ||
+		(typeof claims.preferred_username === 'string' ? claims.preferred_username : undefined);
+	const email = typeof claims.email === 'string' ? claims.email : undefined;
+	return { name, email };
+}
+
 export function AuthProvider({
 	children,
 	requireAuth,
@@ -56,21 +70,13 @@ export function AuthProvider({
 			pkceMethod: 'S256',
 			checkLoginIframe: false,
 		})
-			.then(async (ok) => {
+			.then((ok) => {
 				setKeycloak(kc);
 				setAuthenticated(ok);
 				setToken(kc.token);
 				setApiTokenProvider(() => kc.token);
 				if (ok) {
-					try {
-						const p = await kc.loadUserProfile();
-						setProfile({
-							name: [p.firstName, p.lastName].filter(Boolean).join(' ') || p.username,
-							email: p.email,
-						});
-					} catch {
-						setProfile({ name: kc.tokenParsed?.preferred_username as string | undefined });
-					}
+					setProfile(profileFromToken(kc));
 				}
 				setReady(true);
 
@@ -79,6 +85,7 @@ export function AuthProvider({
 						.then((refreshed) => {
 							if (refreshed) {
 								setToken(kc.token);
+								setProfile(profileFromToken(kc));
 							}
 						})
 						.catch(() => kc.login());

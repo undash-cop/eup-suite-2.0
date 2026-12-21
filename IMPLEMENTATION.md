@@ -92,6 +92,8 @@ Set on `window` in `public/custom/main.js` (see `src/config/runtime.ts`):
 | `KEYCLOAK_REALM` | Keycloak realm (default `eup-suite`; see backend `keycloak/README.md`) |
 | `KEYCLOAK_CLIENT_ID` | Keycloak client (default `app`) |
 
+Signed-in profile comes from ID/access token claims (`email`, `name`). Do not call Keycloak `loadUserProfile()` / `/realms/.../account` from the SPA — that Account API returns 401 without CORS when the `app` token audience is `app`.
+
 ## Backend env vars (reference)
 
 Copy Fast EUP Server `.env.example` → `.env`. Source of truth: `app/core/settings.py`, `V2_API.md`, and `.env.example`. Typical variables:
