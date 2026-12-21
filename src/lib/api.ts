@@ -411,11 +411,19 @@ export type FormField = {
 	required?: boolean;
 	options?: string[];
 };
-export type FormDef = { id: string; title: string; is_published: boolean; fields?: FormField[] };
+export type FormDef = {
+	id: string;
+	title: string;
+	is_published: boolean;
+	fields?: FormField[];
+	submission_count?: number;
+};
 export type FormSubmission = {
 	id: string;
 	form_id: string;
 	lead_id?: string | null;
+	lead_name?: string | null;
+	lead_email?: string | null;
 	payload: Record<string, unknown>;
 	created_at?: string;
 };

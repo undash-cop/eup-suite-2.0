@@ -793,6 +793,15 @@ function slugKey(label: string) {
 		.slice(0, 40);
 }
 
+function formEmbedSnippet(formId: string): string {
+	const origin = window.location.origin;
+	return [
+		`<!-- EUP Suite form plugin -->`,
+		`<div data-eup-form="${formId}" data-height="520"></div>`,
+		`<script src="${origin}/embed/form.js" async></script>`,
+	].join('\n');
+}
+
 export function FormsPage() {
 	const { data = [] } = useSafeQuery(['forms'], v2.forms, [] as FormDef[]);
 	const create = useApiMutation(v2.createForm, ['forms', 'leads', 'home']);
@@ -814,6 +823,7 @@ export function FormsPage() {
 	const [responsesFor, setResponsesFor] = useState<FormDef | null>(null);
 	const [responses, setResponses] = useState<FormSubmission[]>([]);
 	const [responsesBusy, setResponsesBusy] = useState(false);
+	const [embedCopied, setEmbedCopied] = useState<string | null>(null);
 
 	const openCreate = () => {
 		setEditingForm(null);
@@ -851,12 +861,12 @@ export function FormsPage() {
 			<ModulePage
 				eyebrow="Grow"
 				title="Forms & Capture"
-				description="Publish capture forms that create leads. Public link: /f/{id}"
+				description="Publish a public link or website embed plugin — every submission becomes a lead."
 				actionLabel="New form"
 				onAction={openCreate}
 				isEmpty={!data.length}
 				emptyTitle="No forms yet"
-				emptyBody="Create a capture form and publish it — submissions become leads."
+				emptyBody="Create a capture form, publish it, then share /f/{id} or paste the website plugin snippet."
 			>
 				<div className="space-y-3">
 					{data.map((form) => (
@@ -870,8 +880,12 @@ export function FormsPage() {
 									<span className="status-chip mr-2" data-tone={form.is_published ? 'ok' : 'neutral'}>
 										{form.is_published ? 'Published' : 'Draft'}
 									</span>
-									{(form.fields ?? []).length || 3} fields · /f/{form.id.slice(0, 8)}…
+									{(form.fields ?? []).length || 3} fields · {form.submission_count ?? 0} responses ·
+									/f/{form.id.slice(0, 8)}…
 								</p>
+								{embedCopied === form.id ? (
+									<p className="mt-1 text-xs text-teal-deep">Website plugin snippet copied.</p>
+								) : null}
 							</div>
 							<div className="flex flex-wrap gap-2">
 								<Button
@@ -882,11 +896,23 @@ export function FormsPage() {
 								>
 									Copy link
 								</Button>
+								<Button
+									variant="ghost"
+									disabled={!form.is_published}
+									onClick={() => {
+										void navigator.clipboard.writeText(formEmbedSnippet(form.id)).then(() => {
+											setEmbedCopied(form.id);
+											window.setTimeout(() => setEmbedCopied(null), 2500);
+										});
+									}}
+								>
+									Copy website plugin
+								</Button>
 								<Button variant="ghost" onClick={() => openEditFields(form)}>
 									Edit fields
 								</Button>
 								<Button variant="ghost" onClick={() => void openResponses(form)}>
-									Responses
+									Responses{form.submission_count ? ` (${form.submission_count})` : ''}
 								</Button>
 								<Button
 									variant="ghost"
@@ -1006,8 +1032,8 @@ export function FormsPage() {
 								<thead>
 									<tr>
 										<th className="px-3 py-2">Submitted</th>
-										<th className="px-3 py-2">Payload</th>
 										<th className="px-3 py-2">Lead</th>
+										<th className="px-3 py-2">Answers</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -1021,16 +1047,27 @@ export function FormsPage() {
 													: '—'}
 											</td>
 											<td className="px-3 py-2 text-xs">
-												<pre className="max-w-xs whitespace-pre-wrap break-words font-sans">
-													{JSON.stringify(row.payload ?? {}, null, 0)}
-												</pre>
-											</td>
-											<td className="px-3 py-2 text-xs">
 												{row.lead_id ? (
-													<span className="font-mono text-teal-deep">{row.lead_id.slice(0, 8)}…</span>
+													<a
+														href={`/app/leads`}
+														className="font-semibold text-teal-deep underline-offset-2 hover:underline"
+														title={row.lead_id}
+													>
+														{row.lead_name || 'Open lead'}
+														{row.lead_email ? (
+															<span className="mt-0.5 block font-normal text-muted">
+																{row.lead_email}
+															</span>
+														) : null}
+													</a>
 												) : (
 													'—'
 												)}
+											</td>
+											<td className="px-3 py-2 text-xs">
+												<pre className="max-w-sm whitespace-pre-wrap break-words font-sans">
+													{JSON.stringify(row.payload ?? {}, null, 2)}
+												</pre>
 											</td>
 										</tr>
 									))}
@@ -1038,7 +1075,7 @@ export function FormsPage() {
 							</table>
 						</div>
 					) : (
-						<p className="text-sm text-muted">No responses yet.</p>
+						<p className="text-sm text-muted">No responses yet. Publish the form or use Test submit.</p>
 					)}
 				</Modal>
 			) : null}
