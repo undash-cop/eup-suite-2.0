@@ -27,10 +27,13 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 	const token = getToken();
 	if (token) headers.set('Authorization', `Bearer ${token}`);
 
+	const isPublic = path.startsWith('/public/');
 	const res = await fetch(`${runtime.apiRoot()}${path}`, {
 		...init,
 		headers,
-		credentials: 'include',
+		// Public capture/booking must omit cookies: API returns ACAO * which browsers
+		// reject when credentials mode is include.
+		credentials: isPublic ? 'omit' : 'include',
 	});
 
 	if (!res.ok) {
