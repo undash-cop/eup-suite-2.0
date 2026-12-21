@@ -8,9 +8,17 @@ export function useSafeQuery<T>(key: string[], loader: () => Promise<T>, fallbac
 			try {
 				return await loader();
 			} catch (err) {
+				// Keep auth failures visible so the UI can prompt re-login / redeploy.
+				if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+					throw err;
+				}
 				if (err instanceof ApiError) return fallback;
 				throw err;
 			}
+		},
+		retry: (count, err) => {
+			if (err instanceof ApiError && (err.status === 401 || err.status === 403)) return false;
+			return count < 2;
 		},
 	});
 }
