@@ -946,6 +946,7 @@ export function FormsPage() {
 			{open ? (
 				<Modal
 					title={editingForm ? `Edit fields · ${editingForm.title}` : 'New form'}
+					size="lg"
 					onClose={() => setOpen(false)}
 					busy={create.isPending || update.isPending}
 					onSubmit={async () => {
@@ -976,6 +977,7 @@ export function FormsPage() {
 			{testId ? (
 				<Modal
 					title="Test form → lead"
+					size="lg"
 					onClose={() => setTestId(null)}
 					busy={submit.isPending}
 					onSubmit={async () => {
@@ -1019,6 +1021,7 @@ export function FormsPage() {
 			{responsesFor ? (
 				<Modal
 					title={`Responses · ${responsesFor.title}`}
+					size="lg"
 					onClose={() => setResponsesFor(null)}
 					busy={responsesBusy}
 					submitLabel="Close"
