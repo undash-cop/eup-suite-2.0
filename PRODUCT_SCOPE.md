@@ -174,9 +174,9 @@ Not a website builder. Lite capture + measurement for sites the founder already 
 | **SEO + blog lite** | Public posts at `/blog/{org}/{slug}` with title, excerpt, canonical, OG tags; sitemap of published posts + forms | Full CMS, comments, multi-author newsroom |
 | **Site pixel** | One snippet: page views + form impressions, stored per org, shown as simple charts | Session replay, heatmaps |
 
-### Phase 3 (parity stretch)
+### Phase 3
 
-- Deals / pipeline board on top of leads (HubSpot-lite stages, not full CRM suite)
+- Deals pipeline (shipping): one board on top of leads with stages qualified, proposal, negotiation, won, lost
 - Deeper GST: e-invoice / IRP export path, credit-note polish, multi-series UX
 - Integration sync jobs (named connectors only — Google, WhatsApp, payment merchants); no Zapier marketplace
 
@@ -195,6 +195,7 @@ Work
     Timesheets
 Grow
   Leads & Contacts
+  Deals
   Forms & Capture
   Blog
   Schedule
