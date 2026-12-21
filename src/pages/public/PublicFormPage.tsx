@@ -83,7 +83,18 @@ export function PublicFormPage() {
 				onSubmit={(e) => void onSubmit(e)}
 				className={`w-full max-w-md space-y-4 ${embed ? 'p-2' : 'data-panel p-6'}`}
 			>
-				{embed ? null : <p className="eyebrow">EUP Suite 3.0</p>}
+				{form.data.org_logo_url ? (
+					<img
+						src={form.data.org_logo_url}
+						alt=""
+						className="h-10 w-auto max-w-[160px] object-contain"
+					/>
+				) : null}
+				{form.data.org_name ? (
+					<p className="eyebrow">{form.data.org_name}</p>
+				) : embed ? null : (
+					<p className="eyebrow">EUP Suite 3.0</p>
+				)}
 				<h1 className={`font-display font-bold ${embed ? 'text-xl' : 'text-2xl'}`}>{form.data.title}</h1>
 				{done ? (
 					<p className="rounded-[var(--radius-control)] bg-mist px-3 py-3 text-sm">
@@ -144,6 +155,17 @@ export function PublicFormPage() {
 						</Button>
 					</>
 				)}
+				<p className="pt-1 text-center text-xs text-muted">
+					Powered by{' '}
+					<a
+						href="https://eup.undash-cop.com"
+						target="_blank"
+						rel="noopener noreferrer"
+						className="font-semibold text-teal-deep"
+					>
+						EUP Suite
+					</a>
+				</p>
 			</form>
 		</div>
 	);
