@@ -17,7 +17,7 @@ Frontend (this repo) talks to **Fast EUP Server** at `/api/v2`. Product boundari
 | Money → Estimates | Quotation lines → convert | `/estimates`, `POST /estimates/{id}/convert` |
 | Money → GST Invoices | Lines, tax, PDF, pay links, GST credit notes, extra series, e-invoice JSON | `/invoices`, `/invoice-series`, `/invoices/{id}/einvoice` |
 | People → ATS | Jobs, candidates, hire | `/jobs`, `/candidates` |
-| Settings | Company, Payments, Users, Billing, Privacy, Invoice series | `/organization`, payment-integrations, `/users`, `/billing/*`, `/privacy/*` |
+| Settings | Company, Payments, Users, Billing, Privacy, Invoice series, Connect sync | `/organization`, payment-integrations, `/users`, `/billing/*`, `/privacy/*`, `/integrations/sync` |
 | Onboarding | Org → GSTIN → UPI → first lead | `PATCH /organization`, `POST /leads` |
 
 Out of scope (do not add nav for): MailBox, helpdesk, payroll, e-commerce, marketplace, native apps — see PRODUCT_SCOPE.

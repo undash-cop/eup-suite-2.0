@@ -141,6 +141,9 @@ export const v2 = {
 		apiFetch<RecurringInvoice>(`/recurring-invoices/${id}`, { method: 'PATCH', ...jsonBody({ active }) }),
 	calendarFeed: () => apiFetch<{ url: string }>('/calendar-feed'),
 	rotateCalendarFeed: () => apiFetch<{ url: string }>('/calendar-feed/rotate', { method: 'POST' }),
+	syncRuns: () => apiFetch<SyncRuns>('/integrations/sync'),
+	runSync: (connector: SyncConnector) =>
+		apiFetch<{ results: SyncRun[] }>('/integrations/sync', { method: 'POST', ...jsonBody({ connector }) }),
 	webhooks: () => apiFetch<OutboundWebhook[]>('/webhooks'),
 	createWebhook: (url: string) =>
 		apiFetch<OutboundWebhook>('/webhooks', { method: 'POST', ...jsonBody({ url }) }),
@@ -752,6 +755,34 @@ export type RecurringInvoice = {
 	active: boolean;
 	last_invoice_id?: string | null;
 };
+export type SyncConnector = 'payments' | 'whatsapp' | 'google_calendar' | 'all';
+export type SyncRun = {
+	id: string;
+	connector: string;
+	status: string;
+	summary: {
+		checked?: number;
+		settled?: number;
+		skipped?: number;
+		invoices?: string[];
+		errors?: string[];
+		created?: number;
+		pending?: number;
+		whatsapp_ready?: boolean;
+		events?: number;
+		tasks?: number;
+		bookings?: number;
+		url?: string;
+		note?: string;
+	};
+	created_at?: string | null;
+};
+export type SyncRuns = {
+	connectors: string[];
+	latest: Partial<Record<string, SyncRun>>;
+	runs: SyncRun[];
+};
+
 export type OutboundWebhook = {
 	id: string;
 	url: string;
