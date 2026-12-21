@@ -420,6 +420,8 @@ export type FormDef = {
 	is_published: boolean;
 	fields?: FormField[];
 	submission_count?: number;
+	org_name?: string | null;
+	org_logo_url?: string | null;
 };
 export type FormSubmission = {
 	id: string;
@@ -628,8 +630,11 @@ export type Organization = {
 	trade_name?: string | null;
 	state_code?: string | null;
 	timezone?: string | null;
-	address?: { line1?: string };
+	address?: { line1?: string; line2?: string; city?: string; state?: string; pincode?: string };
 	bank_upi?: { upi?: string; whatsapp?: string; bank_account?: string; ifsc?: string };
+	logo_url?: string | null;
+	contact_email?: string | null;
+	contact_phone?: string | null;
 	payment_integrations?: PaymentIntegrations;
 };
 export type OrgUser = {

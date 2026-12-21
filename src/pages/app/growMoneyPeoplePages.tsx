@@ -793,11 +793,12 @@ function slugKey(label: string) {
 		.slice(0, 40);
 }
 
-function formEmbedSnippet(formId: string): string {
+function formEmbedSnippet(formId: string, mode: 'iframe' | 'inline' = 'iframe'): string {
 	const origin = window.location.origin;
+	const modeAttr = mode === 'inline' ? ' data-eup-mode="inline"' : ' data-height="560"';
 	return [
-		`<!-- EUP Suite form plugin -->`,
-		`<div data-eup-form="${formId}" data-height="520"></div>`,
+		`<!-- EUP Suite form plugin (${mode}) -->`,
+		`<div data-eup-form="${formId}"${modeAttr}></div>`,
 		`<script src="${origin}/embed/form.js" async></script>`,
 	].join('\n');
 }
@@ -907,6 +908,18 @@ export function FormsPage() {
 									}}
 								>
 									Copy website plugin
+								</Button>
+								<Button
+									variant="ghost"
+									disabled={!form.is_published}
+									onClick={() => {
+										void navigator.clipboard.writeText(formEmbedSnippet(form.id, 'inline')).then(() => {
+											setEmbedCopied(form.id);
+											window.setTimeout(() => setEmbedCopied(null), 2500);
+										});
+									}}
+								>
+									Copy inline plugin
 								</Button>
 								<Button variant="ghost" onClick={() => openEditFields(form)}>
 									Edit fields
@@ -2409,8 +2422,11 @@ export function SettingsPage() {
 		cin: null,
 		trade_name: '',
 		state_code: '',
-		address: { line1: '' },
+		address: { line1: '', line2: '', city: '', state: '', pincode: '' },
 		bank_upi: { upi: '', whatsapp: '', bank_account: '', ifsc: '' },
+		logo_url: '',
+		contact_email: '',
+		contact_phone: '',
 	};
 	const { data } = useSafeQuery(['organization'], v2.organization, empty);
 	const update = useApiMutation(v2.updateOrganization, ['organization']);
@@ -2471,6 +2487,30 @@ export function SettingsPage() {
 							onChange={(e) => setForm({ ...current, state_code: e.target.value })}
 						/>
 					</Field>
+					<Field label="Logo URL">
+						<Input
+							value={current.logo_url ?? ''}
+							onChange={(e) => setForm({ ...current, logo_url: e.target.value })}
+							placeholder="https://…"
+						/>
+					</Field>
+					{current.logo_url ? (
+						<img src={current.logo_url} alt="" className="h-12 w-auto max-w-[180px] object-contain" />
+					) : null}
+					<Field label="Contact email">
+						<Input
+							type="email"
+							value={current.contact_email ?? ''}
+							onChange={(e) => setForm({ ...current, contact_email: e.target.value })}
+						/>
+					</Field>
+					<Field label="Contact phone">
+						<Input
+							value={current.contact_phone ?? ''}
+							onChange={(e) => setForm({ ...current, contact_phone: e.target.value })}
+							placeholder="+91…"
+						/>
+					</Field>
 					<Field label="Address line">
 						<Input
 							value={address.line1 ?? ''}
@@ -2479,6 +2519,40 @@ export function SettingsPage() {
 							}
 						/>
 					</Field>
+					<Field label="Address line 2">
+						<Input
+							value={address.line2 ?? ''}
+							onChange={(e) =>
+								setForm({ ...current, address: { ...address, line2: e.target.value } })
+							}
+						/>
+					</Field>
+					<div className="grid gap-3 sm:grid-cols-3">
+						<Field label="City">
+							<Input
+								value={address.city ?? ''}
+								onChange={(e) =>
+									setForm({ ...current, address: { ...address, city: e.target.value } })
+								}
+							/>
+						</Field>
+						<Field label="State">
+							<Input
+								value={address.state ?? ''}
+								onChange={(e) =>
+									setForm({ ...current, address: { ...address, state: e.target.value } })
+								}
+							/>
+						</Field>
+						<Field label="PIN">
+							<Input
+								value={address.pincode ?? ''}
+								onChange={(e) =>
+									setForm({ ...current, address: { ...address, pincode: e.target.value } })
+								}
+							/>
+						</Field>
+					</div>
 					<Field label="Bank account">
 						<Input
 							value={bank.bank_account ?? ''}

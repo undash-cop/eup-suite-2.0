@@ -162,6 +162,20 @@ Phased depth inside the locked modules above — not new nav products. MailBox, 
 - Google Calendar sync for tasks & events (two-way with Schedule bookings)
 - Outbound webhooks for form submit / invoice paid / lead stage / booking confirmed
 
+### Proposed next — client websites (planning only)
+
+Not a website builder. Lite capture + measurement for sites the founder already hosts.
+
+| Slice | What ships | What stays out |
+|-------|------------|----------------|
+| **Forms plugin** | Iframe + inline JS plugin, public schema/submit API, org name/logo on the form, EUP Suite footer watermark | Custom CSS marketplace |
+| **Org identity** | Logo URL, address, contact email/phone on settings, invoices, public forms | Full brand kit / DAM |
+| **Lead analytics** | Form views vs submits, source=`form:{title}`, conversion on Home / Forms | Ad-platform attribution |
+| **SEO + blog lite** | Optional public posts (`/blog/{slug}`) with title, excerpt, canonical, OG tags; sitemap of published posts + forms | Full CMS, comments, multi-author newsroom |
+| **Site pixel** | One snippet: page views + form impressions, stored per org, shown as simple charts | Session replay, heatmaps |
+
+Ship order: plugin + org identity first, then pixel + form conversion, then blog/SEO pages.
+
 ### Phase 3 (parity stretch)
 
 - Deals / pipeline board on top of leads (HubSpot-lite stages, not full CRM suite)
