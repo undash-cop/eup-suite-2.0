@@ -29,6 +29,8 @@ import {
 	type MarketingMember,
 	type Organization,
 	type OrgUser,
+	type OutboundWebhook,
+	type RecurringInvoice,
 	type PaymentIntegrationUpsert,
 	type PaymentIntegrations,
 	type PaymentLink,
@@ -40,7 +42,7 @@ import { cn } from '@/lib/cn';
 
 const LEAD_STAGES = ['new', 'contacted', 'qualified', 'won', 'lost'];
 const ATS_STAGES = ['applied', 'screening', 'interview', 'offer', 'hired', 'rejected'];
-const SETTINGS_TABS = ['Company', 'Payments', 'Users', 'Billing', 'Privacy', 'Invoice series'] as const;
+const SETTINGS_TABS = ['Company', 'Payments', 'Users', 'Billing', 'Privacy', 'Invoice series', 'Connect'] as const;
 const FORM_FIELD_TYPES = ['text', 'email', 'tel', 'textarea', 'select'] as const;
 const LEAD_KIND_FILTERS = ['all', 'lead', 'contact'] as const;
 
@@ -186,6 +188,11 @@ function formatActivity(event: ActivityEvent) {
 	if (event.action === 'note' || event.action === 'note_added') {
 		return String(event.payload.note ?? event.payload.body ?? 'Note added');
 	}
+	if (event.action === 'email') {
+		const direction = event.payload.direction === 'in' ? 'Received' : 'Sent';
+		const subject = String(event.payload.subject ?? 'Email');
+		return `${direction}: ${subject}`;
+	}
 	return event.action.split('_').join(' ');
 }
 
@@ -256,6 +263,10 @@ export function LeadsPage() {
 	const [activityLoading, setActivityLoading] = useState(false);
 	const [noteText, setNoteText] = useState('');
 	const [noteBusy, setNoteBusy] = useState(false);
+	const [emailSubject, setEmailSubject] = useState('');
+	const [emailBody, setEmailBody] = useState('');
+	const [emailDirection, setEmailDirection] = useState<'in' | 'out'>('out');
+	const [emailBusy, setEmailBusy] = useState(false);
 	const [draft, setDraft] = useState<AiFollowUp | null>(null);
 	const [summary, setSummary] = useState<{ lead: Lead; result: AiSummarize } | null>(null);
 	const [summaryBusy, setSummaryBusy] = useState(false);
@@ -341,6 +352,23 @@ export function LeadsPage() {
 			setActivity(await v2.leadActivity(timelineLead.id));
 		} finally {
 			setNoteBusy(false);
+		}
+	};
+
+	const logEmail = async () => {
+		if (!timelineLead || !emailSubject.trim()) return;
+		setEmailBusy(true);
+		try {
+			await v2.logLeadEmail(timelineLead.id, {
+				direction: emailDirection,
+				subject: emailSubject.trim(),
+				body: emailBody.trim(),
+			});
+			setEmailSubject('');
+			setEmailBody('');
+			setActivity(await v2.leadActivity(timelineLead.id));
+		} finally {
+			setEmailBusy(false);
 		}
 	};
 
@@ -640,6 +668,34 @@ export function LeadsPage() {
 							onClick={() => void addNote()}
 						>
 							{noteBusy ? 'Saving…' : 'Add note'}
+						</Button>
+					</div>
+					<div className="mb-4 space-y-2">
+						<Field label="Log email">
+							<Select
+								value={emailDirection}
+								onChange={(e) => setEmailDirection(e.target.value === 'in' ? 'in' : 'out')}
+							>
+								<option value="out">Sent</option>
+								<option value="in">Received</option>
+							</Select>
+						</Field>
+						<Field label="Subject">
+							<Input value={emailSubject} onChange={(e) => setEmailSubject(e.target.value)} />
+						</Field>
+						<Field label="Email note">
+							<Textarea
+								value={emailBody}
+								onChange={(e) => setEmailBody(e.target.value)}
+								placeholder="What was said — not a full mailbox."
+							/>
+						</Field>
+						<Button
+							variant="ghost"
+							disabled={emailBusy || !emailSubject.trim()}
+							onClick={() => void logEmail()}
+						>
+							{emailBusy ? 'Saving…' : 'Log email'}
 						</Button>
 					</div>
 					{activityLoading ? (
@@ -1511,6 +1567,18 @@ export function InvoicesPage() {
 	const clients = useSafeQuery(['clients'], v2.clients, [] as Client[]);
 	const series = useSafeQuery(['invoice-series'], v2.invoiceSeries, [] as InvoiceSeries[]);
 	const { data = [] } = useSafeQuery(['invoices'], v2.invoices, [] as Invoice[]);
+	const recurring = useSafeQuery(['recurring-invoices'], v2.recurringInvoices, [] as RecurringInvoice[]);
+	const repeat = useApiMutation((invoiceId: string) => v2.repeatInvoice(invoiceId), ['recurring-invoices']);
+	const runRecurring = useApiMutation(() => v2.runRecurringInvoices(), [
+		'invoices',
+		'recurring-invoices',
+		'home',
+		'invoice-series',
+	]);
+	const toggleRecurring = useApiMutation(
+		({ id, active }: { id: string; active: boolean }) => v2.setRecurringActive(id, active),
+		['recurring-invoices'],
+	);
 	const create = useApiMutation(v2.createInvoice, ['invoices', 'home', 'invoice-series']);
 	const pay = useApiMutation(
 		({ id, ...body }: { id: string; amount: number; paid_on: string; method?: string }) =>
@@ -1608,6 +1676,9 @@ export function InvoicesPage() {
 						>
 							Export CSV
 						</Button>
+						<Button variant="ghost" onClick={() => void runRecurring.mutateAsync()}>
+							Issue due recurring
+						</Button>
 						<p className="text-xs text-muted">{seriesHint}</p>
 					</>
 				}
@@ -1615,6 +1686,28 @@ export function InvoicesPage() {
 				emptyTitle="No invoices yet"
 				emptyBody="Create a GST tax invoice — leave number blank to auto-assign from series."
 			>
+				{(recurring.data ?? []).length ? (
+					<div className="data-panel mb-4 px-4 py-3">
+						<p className="text-sm font-semibold">Recurring schedules</p>
+						<ul className="mt-2 space-y-1 text-sm">
+							{(recurring.data ?? []).map((row) => (
+								<li key={row.id} className="flex flex-wrap items-center justify-between gap-2">
+									<span>
+										{row.client_name} · {row.cadence} · next {row.next_issue_date}
+										{row.active ? '' : ' · paused'}
+									</span>
+									<button
+										type="button"
+										className="link-action"
+										onClick={() => void toggleRecurring.mutateAsync({ id: row.id, active: !row.active })}
+									>
+										{row.active ? 'Pause' : 'Resume'}
+									</button>
+								</li>
+							))}
+						</ul>
+					</div>
+				) : null}
 				<div className="data-panel">
 					<table className="data-table">
 						<thead>
@@ -1676,6 +1769,15 @@ export function InvoicesPage() {
 											>
 												PDF
 											</button>
+											{!isCredit(inv) ? (
+												<button
+													type="button"
+													className="link-action"
+													onClick={() => void repeat.mutateAsync(inv.id)}
+												>
+													Repeat monthly
+												</button>
+											) : null}
 											{!isCredit(inv) && inv.payment_status !== 'paid' ? (
 												<>
 													<button
@@ -2642,6 +2744,7 @@ export function SettingsPage() {
 			{tab === 'Billing' ? <BillingSection /> : null}
 			{tab === 'Privacy' ? <PrivacySection /> : null}
 			{tab === 'Invoice series' ? <SeriesSection /> : null}
+			{tab === 'Connect' ? <ConnectSection /> : null}
 		</ModulePage>
 	);
 }
@@ -3533,6 +3636,83 @@ function SeriesSection() {
 					Series will appear after the first invoice number preview.
 				</p>
 			)}
+		</div>
+	);
+}
+
+function ConnectSection() {
+	const hooks = useSafeQuery(['webhooks'], v2.webhooks, [] as OutboundWebhook[]);
+	const feed = useSafeQuery(['calendar-feed'], v2.calendarFeed, { url: '' });
+	const create = useApiMutation(v2.createWebhook, ['webhooks']);
+	const remove = useApiMutation(v2.deleteWebhook, ['webhooks']);
+	const rotate = useApiMutation(() => v2.rotateCalendarFeed(), ['calendar-feed']);
+	const [url, setUrl] = useState('');
+	const [secret, setSecret] = useState<string | null>(null);
+
+	return (
+		<div className="space-y-4">
+			<div className="data-panel space-y-3 px-4 py-4">
+				<p className="text-sm font-semibold">Google Calendar subscribe link</p>
+				<p className="text-xs text-muted">
+					Add this URL in Google Calendar → Other calendars → From URL. It publishes open tasks with a
+					due time and confirmed bookings. Two-way Google sync needs a Google OAuth client, which is not
+					configured here.
+				</p>
+				<p className="break-all text-xs">{feed.data?.url || 'Loading feed…'}</p>
+				<div className="flex flex-wrap gap-2">
+					<Button
+						variant="ghost"
+						disabled={!feed.data?.url}
+						onClick={() => void navigator.clipboard.writeText(feed.data?.url ?? '')}
+					>
+						Copy feed URL
+					</Button>
+					<Button variant="ghost" onClick={() => void rotate.mutateAsync()}>
+						Rotate URL
+					</Button>
+				</div>
+			</div>
+			<div className="data-panel space-y-3 px-4 py-4">
+				<p className="text-sm font-semibold">Outbound webhooks</p>
+				<p className="text-xs text-muted">
+					HTTPS endpoints receive form submitted, invoice paid, lead stage changed, and booking
+					confirmed. The signing secret is shown once.
+				</p>
+				<div className="flex flex-wrap gap-2">
+					<Input
+						value={url}
+						onChange={(e) => setUrl(e.target.value)}
+						placeholder="https://example.com/eup-hook"
+					/>
+					<Button
+						variant="ghost"
+						disabled={!url.trim() || create.isPending}
+						onClick={() =>
+							void create.mutateAsync(url.trim()).then((row) => {
+								setSecret(row.secret ?? null);
+								setUrl('');
+							})
+						}
+					>
+						Add webhook
+					</Button>
+				</div>
+				{secret ? <p className="break-all text-xs">Signing secret: {secret}</p> : null}
+				<ul className="space-y-2">
+					{(hooks.data ?? []).map((hook) => (
+						<li key={hook.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+							<span className="break-all">
+								{hook.url}
+								{hook.last_status ? ` · last ${hook.last_status}` : ''}
+								{hook.last_error ? ` · ${hook.last_error}` : ''}
+							</span>
+							<button type="button" className="link-danger" onClick={() => void remove.mutateAsync(hook.id)}>
+								Delete
+							</button>
+						</li>
+					))}
+				</ul>
+			</div>
 		</div>
 	);
 }
