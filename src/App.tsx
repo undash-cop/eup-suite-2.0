@@ -26,6 +26,7 @@ import { ContactPage } from '@/pages/marketing/ContactPage';
 import { CustomersPage } from '@/pages/marketing/CustomersPage';
 import { DemoPage } from '@/pages/marketing/DemoPage';
 import { FaqPage } from '@/pages/marketing/FaqPage';
+import { KnowledgePage } from '@/pages/marketing/KnowledgePage';
 import { FeaturesPage } from '@/pages/marketing/FeaturesPage';
 import { GstPage } from '@/pages/marketing/GstPage';
 import { HomePage } from '@/pages/marketing/HomePage';
@@ -73,6 +74,7 @@ export default function App() {
 					<Route path="gst" element={<GstPage />} />
 					<Route path="security" element={<SecurityPage />} />
 					<Route path="faq" element={<FaqPage />} />
+					<Route path="knowledge" element={<KnowledgePage />} />
 					<Route path="changelog" element={<ChangelogPage />} />
 					<Route path="about" element={<AboutPage />} />
 					<Route path="contact" element={<ContactPage />} />
