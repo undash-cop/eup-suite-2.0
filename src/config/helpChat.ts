@@ -20,7 +20,7 @@ const answers: { keys: string[]; reply: string; links: HelpLink[] }[] = [
 	},
 	{
 		keys: ['gstr', 'e-invoice pack', 'einvoice pack', 'ca pack'],
-		reply: 'On GST Invoices, choose the month and download the e-invoice pack or the GSTR pack. To generate an IRN, save the NIC API username and password in Settings, Connect, then open the invoice and choose Generate IRN. GSTR-1 filing stays with the CA.',
+		reply: 'On GST Invoices, choose the month and download GSTR-1 JSON. Upload that file on gst.gov.in under Prepare Offline, then file the return. The GSTR pack is the CA review copy. IRN generation uses the NIC API user in Settings, Connect.',
 		links: [
 			{ title: 'Open invoices', href: '/app/invoices' },
 			{ title: 'GST notes', href: '/gst' },
