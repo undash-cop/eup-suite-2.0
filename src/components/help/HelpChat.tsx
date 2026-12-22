@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { MiraAvatar } from '@/components/help/MiraAvatar';
 import { helpSuggestions, localHelpAnswer, type HelpChatReply } from '@/config/helpChat';
 import { v2 } from '@/lib/api';
 import { cn } from '@/lib/cn';
@@ -54,9 +55,12 @@ export function HelpChat({ signedIn = false }: { signedIn?: boolean }) {
 					className="flex h-[min(32rem,calc(100vh-6rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[1.25rem] border border-line bg-paper shadow-[0_18px_50px_rgba(15,23,42,0.16)]"
 				>
 					<header className="flex items-center justify-between border-b border-line px-4 py-3">
-						<div>
-							<p className="font-display text-sm font-bold">Mira</p>
-							<p className="text-xs text-muted">AI help for using EUP Suite</p>
+						<div className="flex items-center gap-3">
+							<MiraAvatar size={40} />
+							<div>
+								<p className="font-display text-sm font-bold">Mira</p>
+								<p className="text-xs text-muted">AI help for using EUP Suite</p>
+							</div>
 						</div>
 						<button type="button" className="text-sm font-semibold text-muted" onClick={() => setOpen(false)}>
 							Close
@@ -66,11 +70,15 @@ export function HelpChat({ signedIn = false }: { signedIn?: boolean }) {
 						{messages.map((message, index) => (
 							<div
 								key={`${message.role}-${index}`}
-								className={cn(
-									'max-w-[90%] rounded-2xl px-3 py-2 text-sm leading-relaxed',
-									message.role === 'user' ? 'ml-auto bg-ink text-paper' : 'bg-canvas text-ink',
-								)}
+								className={cn('flex gap-2', message.role === 'user' ? 'justify-end' : 'justify-start')}
 							>
+								{message.role === 'assistant' ? <MiraAvatar size={28} /> : null}
+								<div
+									className={cn(
+										'max-w-[85%] rounded-2xl px-3 py-2 text-sm leading-relaxed',
+										message.role === 'user' ? 'bg-ink text-paper' : 'bg-canvas text-ink',
+									)}
+								>
 								<p>{message.content}</p>
 								{message.links?.length ? (
 									<div className="mt-2 flex flex-wrap gap-2">
@@ -86,6 +94,7 @@ export function HelpChat({ signedIn = false }: { signedIn?: boolean }) {
 										))}
 									</div>
 								) : null}
+								</div>
 							</div>
 						))}
 						{pending ? <p className="text-xs text-muted">Looking that up…</p> : null}
@@ -126,10 +135,11 @@ export function HelpChat({ signedIn = false }: { signedIn?: boolean }) {
 			{open ? null : (
 				<button
 					type="button"
-					className="rounded-full bg-ink px-4 py-3 text-sm font-semibold text-paper shadow-lg"
+					className="flex items-center gap-2 rounded-full bg-ink py-1.5 pr-4 pl-1.5 text-sm font-semibold text-paper shadow-lg"
 					aria-expanded={false}
 					onClick={() => setOpen(true)}
 				>
+					<MiraAvatar size={32} />
 					Ask Mira
 				</button>
 			)}
