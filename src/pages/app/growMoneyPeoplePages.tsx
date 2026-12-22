@@ -3962,11 +3962,11 @@ function BillingSection() {
 								: [{ id: 'custom', label: 'Custom', amount_inr: 0, seats: 0 }]),
 						].map((p) => {
 							const price = interval === 'annual' ? (p.amount_annual_inr ?? p.amount_inr) : p.amount_inr;
-							const priceLabel = p.id === 'custom' ? 'Custom' : `₹${Number(price).toLocaleString('en-IN')}`;
+							const priceLabel = p.id === 'custom' ? '' : ` · ₹${Number(price).toLocaleString('en-IN')}`;
 							const seatLabel = p.id === 'custom' ? 'seats you set' : `${p.seats} ${p.seats === 1 ? 'seat' : 'seats'}`;
 							return (
 								<option key={p.id} value={p.id}>
-									{p.label} · {priceLabel} · {seatLabel}
+									{p.label}{priceLabel} · {seatLabel}
 								</option>
 							);
 						})}
