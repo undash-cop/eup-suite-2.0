@@ -2829,6 +2829,8 @@ export function SettingsPage() {
 	};
 	const { data } = useSafeQuery(['organization'], v2.organization, empty);
 	const update = useApiMutation(v2.updateOrganization, ['organization']);
+	const me = useSafeQuery(['me'], v2.me, { id: '', email: '', name: '', role: 'member', status: 'active' } as OrgUser);
+	const isOwner = (me.data?.role ?? 'member') === 'owner';
 	const [form, setForm] = useState<Organization | null>(null);
 	const [tab, setTab] = useState<(typeof SETTINGS_TABS)[number]>('Company');
 	const current = form ?? data ?? empty;
@@ -2993,13 +2995,17 @@ export function SettingsPage() {
 					<p className="text-xs text-muted">
 						UPI ID and payment gateways live under the Payments tab — used for GST invoice collect.
 					</p>
-					<Button
-						variant="dark"
-						disabled={update.isPending}
-						onClick={() => void update.mutateAsync(current)}
-					>
-						{update.isPending ? 'Saving…' : 'Save company profile'}
-					</Button>
+					{isOwner ? (
+						<Button
+							variant="dark"
+							disabled={update.isPending}
+							onClick={() => void update.mutateAsync(current)}
+						>
+							{update.isPending ? 'Saving…' : 'Save company profile'}
+						</Button>
+					) : (
+						<p className="text-xs text-muted">Only an owner can change the company profile.</p>
+					)}
 				</div>
 			) : null}
 
@@ -3014,6 +3020,7 @@ export function SettingsPage() {
 }
 
 function PaymentsSection() {
+	const isOwner = useIsOwner();
 	const emptyOrg: Organization = {
 		legal_name: '',
 		bank_upi: { upi: '', whatsapp: '', bank_account: '', ifsc: '' },
@@ -3128,7 +3135,7 @@ function PaymentsSection() {
 							<button
 								key={rail.id}
 								type="button"
-								disabled={setDefault.isPending || (!rail.ready && rail.id !== 'upi')}
+								disabled={!isOwner || setDefault.isPending || (!rail.ready && rail.id !== 'upi')}
 								onClick={() => {
 									if (!rail.ready && rail.id !== 'upi') {
 										setOpenGateway(rail.id as PaymentProviderName);
@@ -3187,9 +3194,13 @@ function PaymentsSection() {
 					<p className="mt-1.5 text-xs text-muted">Example: yourpvtlt@okaxis — not Undash’s merchant.</p>
 				</Field>
 				<div className="flex flex-wrap gap-2">
+					{isOwner ? (
 					<Button variant="dark" disabled={saveOrg.isPending} onClick={() => void saveUpi()}>
 						{saveOrg.isPending ? 'Saving…' : 'Save UPI ID'}
 					</Button>
+					) : (
+						<p className="text-xs text-muted">Only an owner can change payment settings.</p>
+					)}
 					{upiReady && defaultRail !== 'upi' ? (
 						<Button
 							variant="ghost"
@@ -3411,6 +3422,8 @@ function PaymentsSection() {
 										</Field>
 
 										<div className="flex flex-wrap gap-2 pt-1">
+											{isOwner ? (
+											<>
 											<Button
 												variant="dark"
 												disabled={upsert.isPending}
@@ -3465,6 +3478,10 @@ function PaymentsSection() {
 													</Button>
 												</>
 											) : null}
+											</>
+											) : (
+												<p className="text-xs text-muted">Only an owner can connect a merchant.</p>
+											)}
 										</div>
 									</div>
 								) : null}
@@ -3483,7 +3500,19 @@ function PaymentsSection() {
 	);
 }
 
+function useIsOwner() {
+	const me = useSafeQuery(['me'], v2.me, {
+		id: '',
+		email: '',
+		name: '',
+		role: 'member',
+		status: 'active',
+	} as OrgUser);
+	return (me.data?.role ?? 'member') === 'owner';
+}
+
 function UsersSection() {
+	const isOwner = useIsOwner();
 	const { data = [] } = useSafeQuery(['users'], v2.users, [] as OrgUser[]);
 	const create = useApiMutation(v2.createUser, ['users']);
 	const update = useApiMutation(
@@ -3501,9 +3530,13 @@ function UsersSection() {
 					<p className="text-xs font-semibold uppercase tracking-wide text-muted">Users</p>
 					<p className="mt-1 text-sm text-muted">Owner / Member seats for a 2–3 person team.</p>
 				</div>
-				<Button variant="ghost" onClick={() => setOpen(true)}>
-					Invite
-				</Button>
+				{isOwner ? (
+					<Button variant="ghost" onClick={() => setOpen(true)}>
+						Invite
+					</Button>
+				) : (
+					<p className="text-xs text-muted">Only an owner can invite or change seats.</p>
+				)}
 			</div>
 			{data.length ? (
 				<div className="data-panel">
@@ -3521,23 +3554,29 @@ function UsersSection() {
 								<tr key={user.id} className="border-t border-line">
 									<td className="px-4 py-3 font-medium">{user.name}</td>
 									<td className="px-4 py-3">
-										<Select
-											value={user.role}
-											onChange={(e) => void update.mutateAsync({ id: user.id, role: e.target.value })}
-										>
-											<option value="owner">owner</option>
-											<option value="member">member</option>
-										</Select>
+										{isOwner ? (
+											<Select
+												value={user.role}
+												onChange={(e) => void update.mutateAsync({ id: user.id, role: e.target.value })}
+											>
+												<option value="owner">owner</option>
+												<option value="member">member</option>
+											</Select>
+										) : (
+											user.role
+										)}
 									</td>
 									<td className="px-4 py-3">{user.email}</td>
 									<td className="px-4 py-3">
-										<button
-											type="button"
-											className="link-danger"
-											onClick={() => void remove.mutateAsync(user.id)}
-										>
-											Remove
-										</button>
+										{isOwner ? (
+											<button
+												type="button"
+												className="link-danger"
+												onClick={() => void remove.mutateAsync(user.id)}
+											>
+												Remove
+											</button>
+										) : null}
 									</td>
 								</tr>
 							))}
@@ -3579,6 +3618,7 @@ function UsersSection() {
 }
 
 function BillingSection() {
+	const isOwner = useIsOwner();
 	const empty: Subscription = {
 		plan: 'team',
 		status: 'trialing',
@@ -3622,6 +3662,7 @@ function BillingSection() {
 				<Field label="Plan">
 					<Select
 						value={sub.plan}
+						disabled={!isOwner}
 						onChange={(e) => void update.mutateAsync({ plan: e.target.value })}
 					>
 						{(sub.plans ?? []).map((p) => (
@@ -3641,6 +3682,8 @@ function BillingSection() {
 			</Field>
 			{checkoutNote ? <p className="text-sm font-semibold text-warm">{checkoutNote}</p> : null}
 			<div className="flex flex-wrap gap-2">
+				{isOwner ? (
+				<>
 				<Button
 					variant="ghost"
 					disabled={update.isPending}
@@ -3678,12 +3721,17 @@ function BillingSection() {
 				>
 					{checkout.isPending ? 'Starting…' : 'Pay with Razorpay'}
 				</Button>
+				</>
+				) : (
+					<p className="text-xs text-muted">Only an owner can change billing.</p>
+				)}
 			</div>
 		</div>
 	);
 }
 
 function PrivacySection() {
+	const isOwner = useIsOwner();
 	const { data = [] } = useSafeQuery(['consents'], v2.privacyConsents, [] as ConsentRecord[]);
 	const recordConsent = useApiMutation(v2.privacyConsent, ['consents']);
 	const [subjectType, setSubjectType] = useState('lead');
@@ -3766,6 +3814,7 @@ function PrivacySection() {
 				<Field label="Subject id">
 					<Input value={subjectId} onChange={(e) => setSubjectId(e.target.value)} placeholder="UUID" />
 				</Field>
+				{isOwner ? (
 				<div className="flex flex-wrap gap-2">
 					<Button variant="ghost" disabled={busy || !subjectId} onClick={() => void runExport()}>
 						Export
@@ -3774,6 +3823,9 @@ function PrivacySection() {
 						Delete / anonymize
 					</Button>
 				</div>
+				) : (
+					<p className="text-xs text-muted">Only an owner can export or anonymize a subject.</p>
+				)}
 				{exportResult ? (
 					<pre className="overflow-auto rounded-xl bg-mist px-3 py-2 text-xs text-ink">
 						{JSON.stringify(exportResult, null, 2)}
@@ -3822,6 +3874,7 @@ function PrivacySection() {
 }
 
 function SeriesSection() {
+	const isOwner = useIsOwner();
 	const { data = [] } = useSafeQuery(['invoice-series'], v2.invoiceSeries, [] as InvoiceSeries[]);
 	const update = useApiMutation(
 		({ id, ...body }: { id: string } & Partial<InvoiceSeries>) => v2.updateInvoiceSeries(id, body),
@@ -3852,6 +3905,7 @@ function SeriesSection() {
 						<Input value={newPrefix} onChange={(e) => setNewPrefix(e.target.value)} placeholder="SVC" />
 					</Field>
 				</div>
+				{isOwner ? (
 				<Button
 					variant="dark"
 					disabled={create.isPending || !newPrefix.trim()}
@@ -3863,6 +3917,9 @@ function SeriesSection() {
 				>
 					Add series
 				</Button>
+				) : (
+					<p className="text-xs text-muted">Only an owner can add an invoice series.</p>
+				)}
 			</div>
 			{data.length ? (
 				data.map((row) => {
@@ -3922,6 +3979,7 @@ function SeriesSection() {
 								/>
 								Include financial year in the number
 							</label>
+							{isOwner ? (
 							<div className="flex flex-wrap gap-2">
 								<Button
 									variant="dark"
@@ -3948,6 +4006,9 @@ function SeriesSection() {
 									</Button>
 								)}
 							</div>
+							) : (
+								<p className="text-xs text-muted">Only an owner can change invoice series.</p>
+							)}
 						</div>
 					);
 				})
@@ -3973,6 +4034,7 @@ function syncLine(run: SyncRun | undefined) {
 }
 
 function ConnectSection() {
+	const isOwner = useIsOwner();
 	const hooks = useSafeQuery(['webhooks'], v2.webhooks, [] as OutboundWebhook[]);
 	const feed = useSafeQuery(['calendar-feed'], v2.calendarFeed, { url: '' });
 	const sync = useSafeQuery(['integration-sync'], v2.syncRuns, {
@@ -4046,9 +4108,11 @@ function ConnectSection() {
 					>
 						Copy feed URL
 					</Button>
+					{isOwner ? (
 					<Button variant="ghost" onClick={() => void rotate.mutateAsync()}>
 						Rotate URL
 					</Button>
+					) : null}
 				</div>
 			</div>
 			<div className="data-panel space-y-3 px-4 py-4">
@@ -4063,6 +4127,7 @@ function ConnectSection() {
 						onChange={(e) => setUrl(e.target.value)}
 						placeholder="https://example.com/eup-hook"
 					/>
+					{isOwner ? (
 					<Button
 						variant="ghost"
 						disabled={!url.trim() || create.isPending}
@@ -4075,6 +4140,9 @@ function ConnectSection() {
 					>
 						Add webhook
 					</Button>
+					) : (
+						<p className="text-xs text-muted">Only an owner can add a webhook.</p>
+					)}
 				</div>
 				{secret ? <p className="break-all text-xs">Signing secret: {secret}</p> : null}
 				<ul className="space-y-2">
@@ -4085,9 +4153,11 @@ function ConnectSection() {
 								{hook.last_status ? ` · last ${hook.last_status}` : ''}
 								{hook.last_error ? ` · ${hook.last_error}` : ''}
 							</span>
+							{isOwner ? (
 							<button type="button" className="link-danger" onClick={() => void remove.mutateAsync(hook.id)}>
 								Delete
 							</button>
+							) : null}
 						</li>
 					))}
 				</ul>

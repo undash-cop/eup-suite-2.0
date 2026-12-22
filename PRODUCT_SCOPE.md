@@ -71,7 +71,7 @@ These are the product surfaces that ship in the nav.
 | Area | Includes |
 |------|----------|
 | **Company profile** | Legal name, CIN, GSTIN, address/state, logo, bank/UPI, signatory (shipping) |
-| **Users** | Owner / Member (2–3 seats); thin roles |
+| **Users** | Owner / Member (2–3 seats); thin roles. Owners change company, payments, seats, billing, privacy, series, and connectors. |
 | **Billing** | EUP subscription (INR + GST invoice to the customer) |
 | **Custom fields** | Advanced; available but not a heavy top-level “admin suite” |
 
