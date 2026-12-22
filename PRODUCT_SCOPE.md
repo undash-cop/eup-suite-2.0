@@ -55,7 +55,7 @@ These are the product surfaces that ship in the nav.
 |--------|----------|-------|
 | **Clients** | Bill-to parties, GSTIN, address | Shared with delivery context |
 | **Estimates** | Multi-line GST quotations → convert to tax invoice | Zoho Books–lite |
-| **GST Invoices** | Invoice series, HSN/SAC, CGST/SGST/IGST, PDF, payment status, credit notes (basic) | India-first |
+| **GST Invoices** | Invoice series, HSN/SAC, CGST/SGST/IGST, PDF, payment status, credit notes (basic), vendor bills for input tax credit, monthly GSTR-1 JSON and GSTR-3B summary | India-first. Filing stays with the company or CA. |
 
 ### People
 

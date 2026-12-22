@@ -18,12 +18,12 @@ const steps = [
 	},
 	{
 		title: 'Hand off to CA',
-		body: 'A monthly GSTR-1 JSON for upload on gst.gov.in, a GSTR-3B outward summary, and a CA review pack. The 3B summary does not include input tax credit. IRN generation on NIC starts after Undash finishes ERP registration and the company saves its e-invoice API user.',
+		body: 'Record vendor bills, then download a monthly GSTR-1 JSON for upload on gst.gov.in, a GSTR-3B summary with eligible input tax credit, and a CA review pack. IRN generation on NIC starts after Undash finishes ERP registration and the company saves its e-invoice API user.',
 	},
 ];
 
 const inclusions = [
-	{ label: 'In', items: ['HSN/SAC lines', 'CGST / SGST / IGST', 'Invoice series', 'BYO merchants + UPI collect', 'UPI QR on invoice PDF', 'GST credit notes', 'E-invoice JSON', 'Monthly GSTR pack', 'GSTR-1 upload JSON', 'GSTR-3B outward summary'] },
+	{ label: 'In', items: ['HSN/SAC lines', 'CGST / SGST / IGST', 'Invoice series', 'BYO merchants + UPI collect', 'UPI QR on invoice PDF', 'GST credit notes', 'E-invoice JSON', 'Vendor bills', 'Monthly GSTR pack', 'GSTR-1 upload JSON', 'GSTR-3B summary'] },
 	{ label: 'Next', items: ['NIC ERP registration and IRN', 'GSTR-1 filing on gst.gov.in'] },
 	{ label: 'Out', items: ['Full payroll / PF / ESI', 'Inventory / e-com sellers', 'Multi-entity ERP tax engines'] },
 ];

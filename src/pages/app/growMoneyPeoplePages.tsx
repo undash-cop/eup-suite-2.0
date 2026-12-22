@@ -25,6 +25,7 @@ import {
 	type SiteAnalytics,
 	type EinvoiceExport,
 	type Invoice,
+	type PurchaseBill,
 	type InvoiceDetail,
 	type InvoiceSeries,
 	type Job,
@@ -1892,6 +1893,18 @@ export function InvoicesPage() {
 			.format(new Date())
 			.slice(0, 7),
 	);
+	const purchases = useSafeQuery(['purchases', einvoiceMonth], () => v2.purchases(einvoiceMonth), [] as PurchaseBill[]);
+	const createPurchase = useApiMutation(v2.createPurchase, ['purchases']);
+	const removePurchase = useApiMutation((id: string) => v2.deletePurchase(id), ['purchases']);
+	const [purchaseOpen, setPurchaseOpen] = useState(false);
+	const [vendorName, setVendorName] = useState('');
+	const [vendorGstin, setVendorGstin] = useState('');
+	const [vendorState, setVendorState] = useState('29');
+	const [billNumber, setBillNumber] = useState('');
+	const [billDate, setBillDate] = useState('');
+	const [purchaseTaxable, setPurchaseTaxable] = useState('');
+	const [purchaseRate, setPurchaseRate] = useState('18');
+	const [itcEligible, setItcEligible] = useState(true);
 
 	const taxSeries = (series.data ?? []).filter((s) => s.document_type === 'tax_invoice');
 	const defaultTaxSeries = taxSeries.find((s) => s.is_default) ?? taxSeries[0];
@@ -1962,7 +1975,7 @@ export function InvoicesPage() {
 			<ModulePage
 				eyebrow="Money"
 				title="GST Invoices"
-				description="HSN/SAC lines with CGST/SGST/IGST breakup, credit notes that keep the tax split, monthly GSTR-1 JSON for upload on gst.gov.in, a GSTR-3B outward summary, and print/PDF."
+				description="HSN/SAC lines with CGST/SGST/IGST breakup, credit notes, vendor bills for input tax credit, monthly GSTR-1 JSON for upload on gst.gov.in, a GSTR-3B summary, and print/PDF."
 				actionLabel="Create invoice"
 				onAction={() => void openCreate()}
 				toolbar={
@@ -1988,7 +2001,10 @@ export function InvoicesPage() {
 							type="month"
 							aria-label="CA pack month"
 							value={einvoiceMonth}
-							onChange={(e) => setEinvoiceMonth(e.target.value)}
+							onChange={(e) => {
+								setEinvoiceMonth(e.target.value);
+								setInvoiceNotice('');
+							}}
 							className="w-40"
 						/>
 						<Button
@@ -2074,11 +2090,14 @@ export function InvoicesPage() {
 											summary.table_3_1_a.igst === '0.00' &&
 											summary.table_3_1_a.cgst === '0.00' &&
 											summary.table_3_1_a.sgst === '0.00' &&
-											summary.table_3_2.length === 0;
+											summary.table_3_2.length === 0 &&
+											summary.table_4_a.igst === '0.00' &&
+											summary.table_4_a.cgst === '0.00' &&
+											summary.table_4_a.sgst === '0.00';
 										setInvoiceNotice(
 											empty
-												? 'No invoices or credit notes in that month.'
-												: `GSTR-3B outward taxable ₹${summary.table_3_1_a.taxable_value} · IGST ₹${summary.table_3_1_a.igst} · CGST ₹${summary.table_3_1_a.cgst} · SGST ₹${summary.table_3_1_a.sgst}. Input tax credit is not included.`,
+												? 'No invoices, credit notes, or purchase bills in that month.'
+												: `GSTR-3B outward taxable ₹${summary.table_3_1_a.taxable_value}. Eligible ITC IGST ₹${summary.table_4_a.igst} · CGST ₹${summary.table_4_a.cgst} · SGST ₹${summary.table_4_a.sgst}. Net IGST ₹${summary.net_tax.igst} · CGST ₹${summary.net_tax.cgst} · SGST ₹${summary.net_tax.sgst}.`,
 										);
 									})
 									.catch((err: unknown) =>
@@ -2086,7 +2105,23 @@ export function InvoicesPage() {
 									);
 							}}
 						>
-							GSTR-3B outward
+							GSTR-3B summary
+						</Button>
+						<Button
+							variant="ghost"
+							onClick={() => {
+								setVendorName('');
+								setVendorGstin('');
+								setVendorState(org.data?.state_code || '29');
+								setBillNumber('');
+								setBillDate(indiaDateKey(new Date()));
+								setPurchaseTaxable('');
+								setPurchaseRate('18');
+								setItcEligible(true);
+								setPurchaseOpen(true);
+							}}
+						>
+							Add purchase bill
 						</Button>
 						<Button
 							variant="ghost"
@@ -2111,7 +2146,7 @@ export function InvoicesPage() {
 						<p className="text-xs text-muted">{seriesHint}</p>
 					</>
 				}
-				isEmpty={!isLoading && !data.length}
+				isEmpty={!isLoading && !data.length && !(purchases.data ?? []).length}
 				emptyTitle="No invoices yet"
 				emptyBody="Create a GST tax invoice — leave number blank to auto-assign from series."
 			>
@@ -2341,7 +2376,133 @@ export function InvoicesPage() {
 						</tbody>
 					</table>
 				</div>
+				<div className="data-panel mt-4">
+					<div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+						<p className="text-sm font-semibold">Purchase bills for {einvoiceMonth}</p>
+						<p className="text-xs text-muted">Eligible bills feed input tax credit in the GSTR-3B summary.</p>
+					</div>
+					{purchases.isLoading ? (
+						<p className="px-4 pb-4 text-sm text-muted">Loading purchase bills…</p>
+					) : (purchases.data ?? []).length ? (
+						<table className="data-table">
+							<thead>
+								<tr>
+									<th className="px-4 py-3">Bill</th>
+									<th className="px-4 py-3">Vendor</th>
+									<th className="px-4 py-3">Taxable</th>
+									<th className="px-4 py-3">Tax</th>
+									<th className="px-4 py-3">ITC</th>
+									<th className="px-4 py-3">Date</th>
+									<th className="px-4 py-3" />
+								</tr>
+							</thead>
+							<tbody>
+								{(purchases.data ?? []).map((bill) => (
+									<tr key={bill.id} className="border-t border-line">
+										<td className="whitespace-nowrap px-4 py-3 font-medium">{bill.bill_number}</td>
+										<td className="px-4 py-3">
+											{bill.vendor_name}
+											{bill.vendor_gstin ? (
+												<span className="ml-2 text-xs text-muted">{bill.vendor_gstin}</span>
+											) : null}
+										</td>
+										<td className="whitespace-nowrap px-4 py-3">
+											₹{Number(bill.taxable_value).toLocaleString('en-IN')}
+										</td>
+										<td className="whitespace-nowrap px-4 py-3">
+											₹
+											{(
+												Number(bill.cgst_amount) +
+												Number(bill.sgst_amount) +
+												Number(bill.igst_amount)
+											).toLocaleString('en-IN')}
+										</td>
+										<td className="px-4 py-3">{bill.itc_eligible ? 'Eligible' : 'Blocked'}</td>
+										<td className="whitespace-nowrap px-4 py-3">{bill.bill_date}</td>
+										<td className="px-4 py-3">
+											<button
+												type="button"
+												className="link-action"
+												onClick={() => {
+													setInvoiceNotice('');
+													void removePurchase
+														.mutateAsync(bill.id)
+														.then(() => setInvoiceNotice(`Removed ${bill.bill_number}`))
+														.catch((err: unknown) =>
+															setInvoiceNotice(apiErrorMessage(err, 'Could not remove this purchase bill')),
+														);
+												}}
+											>
+												Remove
+											</button>
+										</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					) : (
+						<p className="px-4 pb-4 text-sm text-muted">No purchase bills in this month.</p>
+					)}
+				</div>
 			</ModulePage>
+			{purchaseOpen ? (
+				<Modal
+					title="Add purchase bill"
+					onClose={() => setPurchaseOpen(false)}
+					busy={createPurchase.isPending}
+					onSubmit={async () => {
+						setInvoiceNotice('');
+						try {
+							await createPurchase.mutateAsync({
+								vendor_name: vendorName.trim(),
+								vendor_gstin: vendorGstin.trim() || undefined,
+								vendor_state: vendorState.trim(),
+								bill_number: billNumber.trim(),
+								bill_date: billDate,
+								taxable_value: Number(purchaseTaxable),
+								gst_rate: Number(purchaseRate),
+								itc_eligible: itcEligible,
+							});
+							setPurchaseOpen(false);
+							setInvoiceNotice(`Recorded ${billNumber.trim()}`);
+						} catch (err) {
+							setInvoiceNotice(apiErrorMessage(err, 'Could not record this purchase bill'));
+						}
+					}}
+				>
+					<Field label="Vendor">
+						<Input value={vendorName} onChange={(e) => setVendorName(e.target.value)} />
+					</Field>
+					<Field label="Vendor GSTIN">
+						<Input value={vendorGstin} onChange={(e) => setVendorGstin(e.target.value)} />
+					</Field>
+					<Field label="Vendor state">
+						<Input value={vendorState} onChange={(e) => setVendorState(e.target.value)} />
+					</Field>
+					<Field label="Bill number">
+						<Input value={billNumber} onChange={(e) => setBillNumber(e.target.value)} />
+					</Field>
+					<Field label="Bill date">
+						<Input type="date" value={billDate} onChange={(e) => setBillDate(e.target.value)} />
+					</Field>
+					<Field label="Taxable value">
+						<Input value={purchaseTaxable} onChange={(e) => setPurchaseTaxable(e.target.value)} />
+					</Field>
+					<Field label="GST rate">
+						<Select value={purchaseRate} onChange={(e) => setPurchaseRate(e.target.value)}>
+							<option value="0">0%</option>
+							<option value="5">5%</option>
+							<option value="12">12%</option>
+							<option value="18">18%</option>
+							<option value="28">28%</option>
+						</Select>
+					</Field>
+					<label className="flex items-center gap-2 text-sm">
+						<input type="checkbox" checked={itcEligible} onChange={(e) => setItcEligible(e.target.checked)} />
+						Eligible for input tax credit
+					</label>
+				</Modal>
+			) : null}
 			{open ? (
 				<Modal
 					title="Create GST invoice"
