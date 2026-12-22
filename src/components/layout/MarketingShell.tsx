@@ -32,6 +32,7 @@ const footerColumns = [
 		title: 'Resources',
 		links: [
 			{ to: '/customers', label: 'Customers' },
+			{ to: '/knowledge', label: 'Knowledge base' },
 			{ to: '/faq', label: 'FAQ' },
 			{ to: '/security', label: 'Security' },
 			{ to: '/changelog', label: 'Changelog' },
@@ -112,6 +113,7 @@ export function MarketingShell() {
 								{ to: '/gst', label: 'GST' },
 								{ to: '/compare', label: 'Compare' },
 								{ to: '/faq', label: 'FAQ' },
+								{ to: '/knowledge', label: 'Knowledge base' },
 								{ to: '/about', label: 'About' },
 								{ to: '/contact', label: 'Contact' },
 							].map((link) => (
