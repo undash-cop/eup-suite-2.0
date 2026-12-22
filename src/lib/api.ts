@@ -114,6 +114,24 @@ export const v2 = {
 	leadActivity: (id: string) => apiFetch<ActivityEvent[]>(`/leads/${id}/activity`),
 	addLeadNote: (id: string, note: string) =>
 		apiFetch<ActivityEvent>(`/leads/${id}/notes`, { method: 'POST', ...jsonBody({ note }) }),
+	logLeadEmail: (id: string, data: { direction: 'in' | 'out'; subject: string; body?: string }) =>
+		apiFetch<{ id: string }>(`/leads/${id}/emails`, { method: 'POST', ...jsonBody(data) }),
+	recurringInvoices: () => apiFetch<RecurringInvoice[]>('/recurring-invoices'),
+	repeatInvoice: (invoice_id: string, cadence = 'monthly') =>
+		apiFetch<RecurringInvoice>('/recurring-invoices', {
+			method: 'POST',
+			...jsonBody({ invoice_id, cadence, due_days: 15 }),
+		}),
+	runRecurringInvoices: () =>
+		apiFetch<{ created: number; numbers: string[] }>('/recurring-invoices/run', { method: 'POST' }),
+	setRecurringActive: (id: string, active: boolean) =>
+		apiFetch<RecurringInvoice>(`/recurring-invoices/${id}`, { method: 'PATCH', ...jsonBody({ active }) }),
+	calendarFeed: () => apiFetch<{ url: string }>('/calendar-feed'),
+	rotateCalendarFeed: () => apiFetch<{ url: string }>('/calendar-feed/rotate', { method: 'POST' }),
+	webhooks: () => apiFetch<OutboundWebhook[]>('/webhooks'),
+	createWebhook: (url: string) =>
+		apiFetch<OutboundWebhook>('/webhooks', { method: 'POST', ...jsonBody({ url }) }),
+	deleteWebhook: (id: string) => apiFetch<void>(`/webhooks/${id}`, { method: 'DELETE' }),
 	importLeads: (rows: Array<Partial<Lead> & { name: string }>) =>
 		apiFetch<{ created: number; ids: string[] }>('/imports/leads', {
 			method: 'POST',
@@ -665,6 +683,26 @@ export type PaymentIntegrationUpsert = {
 	client_secret?: string;
 	app_id?: string;
 	secret_key?: string;
+};
+export type RecurringInvoice = {
+	id: string;
+	client_id: string;
+	client_name: string;
+	source_invoice_id?: string | null;
+	cadence: string;
+	next_issue_date: string;
+	due_days: number;
+	active: boolean;
+	last_invoice_id?: string | null;
+};
+export type OutboundWebhook = {
+	id: string;
+	url: string;
+	events: string[];
+	active: boolean;
+	last_status?: number | null;
+	last_error?: string | null;
+	secret?: string | null;
 };
 export type ActivityEvent = {
 	id: string;

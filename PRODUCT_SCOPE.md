@@ -155,12 +155,12 @@ Phased depth inside the locked modules above — not new nav products. MailBox, 
 |------|-----------|
 | **Estimates** | Multi-line GST estimate (EST series); status draft/sent/accepted/declined; convert → tax invoice |
 
-### Phase 2 (remaining)
+### Phase 2 (shipping)
 
-- Recurring invoices
-- Email logging / lite sync on leads (not a MailBox product)
-- Google Calendar sync for tasks & events (two-way with Schedule bookings)
-- Outbound webhooks for form submit / invoice paid / lead stage / booking confirmed
+- Recurring invoices: repeat a tax invoice monthly, quarterly, or yearly; issue due schedules
+- Email logging on the lead timeline (sent/received subject and note; not a MailBox)
+- Calendar subscribe feed (ICS) for due tasks and confirmed bookings, addable in Google Calendar
+- Outbound HTTPS webhooks for form submit, invoice paid, lead stage, and booking confirmed
 
 ### Client websites (shipping)
 
