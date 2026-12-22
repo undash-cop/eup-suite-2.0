@@ -3932,7 +3932,7 @@ function BillingSection() {
 					>
 						{(sub.plans ?? []).map((p) => (
 							<option key={p.id} value={p.id}>
-								{p.label} · ₹{Number(p.amount_inr).toLocaleString('en-IN')} · {p.seats} seats
+								{p.label} · ₹{Number(p.amount_inr).toLocaleString('en-IN')} · {p.seats} {p.seats === 1 ? 'seat' : 'seats'}
 							</option>
 						))}
 					</Select>
