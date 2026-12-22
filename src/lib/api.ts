@@ -419,6 +419,13 @@ export const v2 = {
 	billingCheckout: () => apiFetch<Subscription>('/billing/checkout', { method: 'POST' }),
 };
 
+export type HomeAttentionItem = {
+	id: string;
+	title: string;
+	detail: string;
+	href: string;
+};
+
 export type HomeSummary = {
 	open_tasks: number;
 	open_leads: number;
@@ -426,6 +433,11 @@ export type HomeSummary = {
 	hours_this_week: number;
 	open_roles: number;
 	ai_blurb?: string;
+	today_tasks?: HomeAttentionItem[];
+	attention_leads?: HomeAttentionItem[];
+	attention_invoices?: HomeAttentionItem[];
+	project_blockers?: HomeAttentionItem[];
+	attention_roles?: HomeAttentionItem[];
 };
 
 export type Task = {
