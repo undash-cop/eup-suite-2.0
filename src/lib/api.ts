@@ -368,6 +368,8 @@ export const v2 = {
 			table_3_2: { pos: string; taxable_value: string; igst: string }[];
 			table_4_a: { igst: string; cgst: string; sgst: string };
 			net_tax: { igst: string; cgst: string; sgst: string };
+			cash_payable: { igst: string; cgst: string; sgst: string };
+			credit_carried: { igst: string; cgst: string; sgst: string };
 		}>(`/exports/gstr3b-outward?month=${encodeURIComponent(month)}`),
 	purchases: (month: string) =>
 		apiFetch<PurchaseBill[]>(`/purchases?month=${encodeURIComponent(month)}`),

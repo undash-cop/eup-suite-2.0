@@ -18,7 +18,7 @@ const steps = [
 	},
 	{
 		title: 'Hand off to CA',
-		body: 'Record vendor bills, then download a monthly GSTR-1 JSON for upload on gst.gov.in, a GSTR-3B summary with eligible input tax credit, and a CA review pack. IRN generation on NIC starts after Undash finishes ERP registration and the company saves its e-invoice API user.',
+		body: 'Record vendor bills, then download a monthly GSTR-1 JSON for upload on gst.gov.in, a GSTR-3B summary with cash payable after input tax credit, and a CA review pack. IRN generation on NIC starts after Undash finishes ERP registration and the company saves its e-invoice API user.',
 	},
 ];
 

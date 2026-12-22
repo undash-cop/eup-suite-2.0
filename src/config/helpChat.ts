@@ -20,7 +20,7 @@ const answers: { keys: string[]; reply: string; links: HelpLink[] }[] = [
 	},
 	{
 		keys: ['gstr', 'e-invoice pack', 'einvoice pack', 'ca pack'],
-		reply: 'On GST Invoices, record vendor bills for the month, then download GSTR-1 JSON or the GSTR-3B summary. Upload GSTR-1 on gst.gov.in under Prepare Offline. The 3B summary includes eligible input tax credit from those bills.',
+		reply: 'On GST Invoices, record vendor bills for the month, then download GSTR-1 JSON or the GSTR-3B summary. Upload GSTR-1 on gst.gov.in under Prepare Offline. The 3B summary includes eligible input tax credit and the cash payable after set-off.',
 		links: [
 			{ title: 'Open invoices', href: '/app/invoices' },
 			{ title: 'GST notes', href: '/gst' },
