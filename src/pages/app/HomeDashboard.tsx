@@ -2,9 +2,17 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { FocusFlow } from '@/components/app/FocusFlow';
-import { ApiError, v2, type AiBrief, type Reminder, type SiteAnalytics } from '@/lib/api';
+import {
+	ApiError,
+	v2,
+	type AiBrief,
+	type HomeAttentionItem,
+	type HomeSummary,
+	type Reminder,
+	type SiteAnalytics,
+} from '@/lib/api';
 
-const fallback = {
+const fallback: HomeSummary = {
 	open_tasks: 0,
 	open_leads: 0,
 	unpaid_invoices: 0,
@@ -14,7 +22,7 @@ const fallback = {
 };
 
 const fallbackBrief: AiBrief = {
-	summary: fallback.ai_blurb,
+	summary: 'Connect /api/v2 to unlock your live AI brief for today.',
 	actions: [
 		{ title: 'Review unpaid GST invoices', href: '/app/invoices' },
 		{ title: 'Clear open tasks', href: '/app/tasks' },
@@ -182,6 +190,24 @@ export function HomeDashboard() {
 				) : null}
 			</section>
 
+			<div className="grid gap-4 lg:grid-cols-2">
+				<AttentionList title="Today’s tasks" empty="No tasks due today." items={data.today_tasks} to="/app/tasks" />
+				<AttentionList title="Open leads" empty="No open leads." items={data.attention_leads} to="/app/leads" />
+				<AttentionList
+					title="Unpaid invoices"
+					empty="No unpaid invoices."
+					items={data.attention_invoices}
+					to="/app/invoices"
+				/>
+				<AttentionList
+					title="Project blockers"
+					empty="No project blockers."
+					items={data.project_blockers}
+					to="/app/projects"
+				/>
+				<AttentionList title="Open roles" empty="No open roles." items={data.attention_roles} to="/app/ats" />
+			</div>
+
 			<FocusFlow />
 
 			{pending.length ? (
@@ -264,5 +290,43 @@ export function HomeDashboard() {
 				</div>
 			</motion.section>
 		</div>
+	);
+}
+
+function AttentionList({
+	title,
+	empty,
+	items,
+	to,
+}: {
+	title: string;
+	empty: string;
+	items?: HomeAttentionItem[];
+	to: string;
+}) {
+	const rows = items ?? [];
+	return (
+		<section className="data-panel overflow-hidden">
+			<div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+				<p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">{title}</p>
+				<Link to={to} className="text-xs font-bold text-teal-deep">
+					Open
+				</Link>
+			</div>
+			{rows.length ? (
+				<ul className="divide-y divide-line">
+					{rows.map((item) => (
+						<li key={item.id}>
+							<Link to={item.href} className="block px-4 py-3 transition hover:bg-mist/60">
+								<p className="text-sm font-semibold text-ink">{item.title}</p>
+								{item.detail ? <p className="mt-0.5 text-xs text-muted">{item.detail}</p> : null}
+							</Link>
+						</li>
+					))}
+				</ul>
+			) : (
+				<p className="px-4 py-4 text-sm text-muted">{empty}</p>
+			)}
+		</section>
 	);
 }

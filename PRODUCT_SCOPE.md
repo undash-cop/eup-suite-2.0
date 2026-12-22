@@ -25,7 +25,7 @@ These are the product surfaces that ship in the nav.
 
 ### Home
 
-- Today’s tasks, open leads, unpaid invoices, project blockers, open roles
+- Today’s tasks, open leads, unpaid invoices, project blockers, open roles (Home lists)
 - AI summary of what needs attention
 
 ### Work
