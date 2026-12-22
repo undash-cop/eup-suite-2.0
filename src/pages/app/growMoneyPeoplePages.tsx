@@ -1895,8 +1895,14 @@ export function InvoicesPage() {
 	);
 	const purchases = useSafeQuery(['purchases', einvoiceMonth], () => v2.purchases(einvoiceMonth), [] as PurchaseBill[]);
 	const createPurchase = useApiMutation(v2.createPurchase, ['purchases']);
+	const updatePurchase = useApiMutation(
+		({ id, ...body }: { id: string } & Parameters<typeof v2.updatePurchase>[1]) => v2.updatePurchase(id, body),
+		['purchases'],
+	);
 	const removePurchase = useApiMutation((id: string) => v2.deletePurchase(id), ['purchases']);
 	const [purchaseOpen, setPurchaseOpen] = useState(false);
+	const [editingPurchase, setEditingPurchase] = useState<PurchaseBill | null>(null);
+	const [showAllMonths, setShowAllMonths] = useState(false);
 	const [vendorName, setVendorName] = useState('');
 	const [vendorGstin, setVendorGstin] = useState('');
 	const [vendorState, setVendorState] = useState('29');
@@ -1906,6 +1912,9 @@ export function InvoicesPage() {
 	const [purchaseRate, setPurchaseRate] = useState('18');
 	const [itcEligible, setItcEligible] = useState(true);
 
+	const visibleInvoices = showAllMonths
+		? data
+		: data.filter((inv) => inv.issue_date.startsWith(einvoiceMonth));
 	const taxSeries = (series.data ?? []).filter((s) => s.document_type === 'tax_invoice');
 	const defaultTaxSeries = taxSeries.find((s) => s.is_default) ?? taxSeries[0];
 	const seriesHint = defaultTaxSeries
@@ -2018,6 +2027,14 @@ export function InvoicesPage() {
 							}}
 							className="w-40"
 						/>
+						<label className="flex items-center gap-2 text-sm">
+							<input
+								type="checkbox"
+								checked={showAllMonths}
+								onChange={(e) => setShowAllMonths(e.target.checked)}
+							/>
+							Show all months
+						</label>
 						<Button
 							variant="ghost"
 							onClick={() => {
@@ -2048,9 +2065,9 @@ export function InvoicesPage() {
 									.then((pack) => {
 										downloadJsonFile(`gstr-pack-${pack.month}.json`, pack);
 										setInvoiceNotice(
-											pack.counts.documents
-												? `${pack.counts.documents} documents · net taxable ₹${pack.totals.net.taxable_value}. Filing stays with the CA.`
-												: 'No invoices or credit notes in that month.',
+											pack.counts.documents || pack.purchases.length
+												? `${pack.counts.documents} documents · ${pack.purchases.length} purchase bill${pack.purchases.length === 1 ? '' : 's'} · cash payable IGST ₹${pack.gstr3b.cash_payable?.igst ?? '0.00'}. Filing stays with the CA.`
+												: 'No invoices, credit notes, or purchase bills in that month.',
 										);
 									})
 									.catch((err: unknown) =>
@@ -2129,6 +2146,7 @@ export function InvoicesPage() {
 								setPurchaseTaxable('');
 								setPurchaseRate('18');
 								setItcEligible(true);
+								setEditingPurchase(null);
 								setPurchaseOpen(true);
 							}}
 						>
@@ -2206,7 +2224,14 @@ export function InvoicesPage() {
 							</tr>
 						</thead>
 						<tbody>
-							{data.map((inv) => (
+							{visibleInvoices.length ? null : (
+								<tr className="border-t border-line">
+									<td className="px-4 py-3 text-sm text-muted" colSpan={7}>
+										No invoices or credit notes in {einvoiceMonth}.
+									</td>
+								</tr>
+							)}
+							{visibleInvoices.map((inv) => (
 								<tr key={inv.id} className="border-t border-line">
 									<td className="whitespace-nowrap px-4 py-3 font-medium">{inv.number}</td>
 									<td className="px-4 py-3 text-xs uppercase tracking-wide text-muted">
@@ -2435,6 +2460,24 @@ export function InvoicesPage() {
 												type="button"
 												className="link-action"
 												onClick={() => {
+													setEditingPurchase(bill);
+													setVendorName(bill.vendor_name);
+													setVendorGstin(bill.vendor_gstin ?? '');
+													setVendorState(bill.vendor_state);
+													setBillNumber(bill.bill_number);
+													setBillDate(bill.bill_date);
+													setPurchaseTaxable(String(bill.taxable_value));
+													setPurchaseRate(String(Number(bill.gst_rate)));
+													setItcEligible(bill.itc_eligible);
+													setPurchaseOpen(true);
+												}}
+											>
+												Edit
+											</button>
+											<button
+												type="button"
+												className="link-action"
+												onClick={() => {
 													setInvoiceNotice('');
 													void removePurchase
 														.mutateAsync(bill.id)
@@ -2458,26 +2501,41 @@ export function InvoicesPage() {
 			</ModulePage>
 			{purchaseOpen ? (
 				<Modal
-					title="Add purchase bill"
-					onClose={() => setPurchaseOpen(false)}
-					busy={createPurchase.isPending}
+					title={editingPurchase ? 'Edit purchase bill' : 'Add purchase bill'}
+					onClose={() => {
+						setPurchaseOpen(false);
+						setEditingPurchase(null);
+					}}
+					busy={createPurchase.isPending || updatePurchase.isPending}
 					onSubmit={async () => {
 						setInvoiceNotice('');
+						const payload = {
+							vendor_name: vendorName.trim(),
+							vendor_gstin: vendorGstin.trim() || undefined,
+							vendor_state: vendorState.trim(),
+							bill_number: billNumber.trim(),
+							bill_date: billDate,
+							taxable_value: Number(purchaseTaxable),
+							gst_rate: Number(purchaseRate),
+							itc_eligible: itcEligible,
+						};
 						try {
-							await createPurchase.mutateAsync({
-								vendor_name: vendorName.trim(),
-								vendor_gstin: vendorGstin.trim() || undefined,
-								vendor_state: vendorState.trim(),
-								bill_number: billNumber.trim(),
-								bill_date: billDate,
-								taxable_value: Number(purchaseTaxable),
-								gst_rate: Number(purchaseRate),
-								itc_eligible: itcEligible,
-							});
+							if (editingPurchase) {
+								await updatePurchase.mutateAsync({ id: editingPurchase.id, ...payload });
+								setInvoiceNotice(`Updated ${billNumber.trim()}`);
+							} else {
+								await createPurchase.mutateAsync(payload);
+								setInvoiceNotice(`Recorded ${billNumber.trim()}`);
+							}
 							setPurchaseOpen(false);
-							setInvoiceNotice(`Recorded ${billNumber.trim()}`);
+							setEditingPurchase(null);
 						} catch (err) {
-							setInvoiceNotice(apiErrorMessage(err, 'Could not record this purchase bill'));
+							setInvoiceNotice(
+								apiErrorMessage(
+									err,
+									editingPurchase ? 'Could not update this purchase bill' : 'Could not record this purchase bill',
+								),
+							);
 						}
 					}}
 				>

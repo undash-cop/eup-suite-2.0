@@ -226,7 +226,7 @@ Settings
 | Blog & SEO | Lite public posts, canonical/OG tags, sitemap of posts and forms |
 | Schedule | Phase 1b: Calendly-lite booking → CRM/ATS pipeline |
 | Marketing lite | Lists, tags, nurture notes, and per-lead follow-up prompts |
-| Clients + Estimates + GST Invoices | Phase 1 multi-line invoices; Phase 2a estimates → convert; clients CSV; multi-series, GST credit notes, e-invoice JSON |
+| Clients + Estimates + GST Invoices | Multi-line invoices, estimates, credit notes, vendor bills, monthly GSTR-1 JSON, GSTR-3B cash payable, and CA packs. Filing stays with the company or CA. |
 | ATS | Implemented (pipeline + hire → team user) |
 | AI layer | Implemented (home brief, follow-ups, summarize, project risk, reminders) |
 | Platform must-haves (WhatsApp, Razorpay, DPDP, onboarding, INR billing) | Implemented in Settings + invoice flows |
