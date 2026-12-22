@@ -19,6 +19,10 @@ const faqs = [
 		a: 'Forms → leads, contacts/companies, tags/lists, activity timeline, and light follow-ups. Not HubSpot-class attribution or ad managers.',
 	},
 	{
+		q: 'How do we connect WhatsApp Cloud API?',
+		a: 'Create a Meta app with the WhatsApp use case, copy the Phone number ID from API Setup, and create a system user token with whatsapp_business_messaging. Save both in Settings → Connect. The public steps are on the WhatsApp page.',
+	},
+	{
 		q: 'How does AI work?',
 		a: 'Embedded assists: daily brief on Home, WhatsApp/email follow-up drafts, lead/candidate summaries, unpaid reminders, and timesheet → invoice suggestions via OpenRouter free models.',
 	},

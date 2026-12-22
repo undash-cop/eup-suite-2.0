@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
 import { ModulePage } from '@/components/ui/ModulePage';
+import { WhatsAppSetupGuide } from '@/components/app/WhatsAppSetupGuide';
 import { runtime } from '@/config/runtime';
 import {
 	apiErrorMessage,
@@ -4540,6 +4541,12 @@ function ConnectSection() {
 					Save this company’s WhatsApp phone number id and access token. Follow-ups can then be sent
 					from the draft. Text messages need an open customer chat window. The token is not shown again.
 				</p>
+				<details className="rounded-xl border border-line bg-canvas px-3 py-2">
+					<summary className="cursor-pointer text-sm font-semibold">How to create the API token</summary>
+					<div className="mt-3">
+						<WhatsAppSetupGuide compact />
+					</div>
+				</details>
 				<p className="text-xs text-muted">
 					{whatsappApi.data?.connected
 						? `Connected${whatsappApi.data.phone_number_id ? ` · ${whatsappApi.data.phone_number_id}` : ''}`
