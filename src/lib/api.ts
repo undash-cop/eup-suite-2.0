@@ -134,6 +134,30 @@ export const v2 = {
 			...jsonBody({ payload }),
 		}),
 	publicForm: (id: string) => apiFetch<FormDef>(`/public/forms/${id}`),
+	trackPixel: (data: {
+		site_key: string;
+		kind: 'page_view' | 'form_view' | 'form_impression';
+		path?: string;
+		form_id?: string;
+		referrer?: string;
+	}) => apiFetch<void>('/public/pixel', { method: 'POST', ...jsonBody(data) }),
+	analytics: (days = 14) => apiFetch<SiteAnalytics>(`/analytics?days=${days}`),
+	blogPosts: () => apiFetch<BlogPost[]>('/blog-posts'),
+	createBlogPost: (data: {
+		title: string;
+		slug?: string;
+		excerpt?: string;
+		body?: string;
+		status?: string;
+	}) => apiFetch<BlogPost>('/blog-posts', { method: 'POST', ...jsonBody(data) }),
+	updateBlogPost: (
+		id: string,
+		data: Partial<Pick<BlogPost, 'title' | 'slug' | 'excerpt' | 'body' | 'status'>>,
+	) => apiFetch<BlogPost>(`/blog-posts/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteBlogPost: (id: string) => apiFetch<void>(`/blog-posts/${id}`, { method: 'DELETE' }),
+	publicSite: (orgId: string) => apiFetch<PublicSite>(`/public/sites/${orgId}`),
+	publicBlogPost: (orgId: string, slug: string) =>
+		apiFetch<PublicBlogPost>(`/public/sites/${orgId}/posts/${encodeURIComponent(slug)}`),
 	submitPublicForm: (id: string, payload: Record<string, string>) =>
 		apiFetch<{ id: string; lead_id?: string }>(`/public/forms/${id}/submit`, {
 			method: 'POST',
@@ -420,8 +444,52 @@ export type FormDef = {
 	is_published: boolean;
 	fields?: FormField[];
 	submission_count?: number;
+	org_id?: string | null;
 	org_name?: string | null;
 	org_logo_url?: string | null;
+};
+export type SiteAnalytics = {
+	days: number;
+	page_views: number;
+	form_views: number;
+	form_submits: number;
+	conversion: number;
+	series: Array<{ date: string; page_views: number; form_views: number; form_submits: number }>;
+	forms: Array<{
+		form_id: string;
+		title: string;
+		source: string;
+		views: number;
+		submits: number;
+		conversion: number;
+	}>;
+};
+export type BlogPost = {
+	id: string;
+	slug: string;
+	title: string;
+	excerpt?: string | null;
+	body: string;
+	status: string;
+	published_at?: string | null;
+	created_at?: string | null;
+	updated_at?: string | null;
+};
+export type PublicBlogPost = {
+	slug: string;
+	title: string;
+	excerpt?: string | null;
+	body: string;
+	published_at?: string | null;
+	org_id: string;
+	org_name?: string | null;
+	org_logo_url?: string | null;
+};
+export type PublicSite = {
+	org_id: string;
+	org_name?: string | null;
+	org_logo_url?: string | null;
+	posts: PublicBlogPost[];
 };
 export type FormSubmission = {
 	id: string;
@@ -624,6 +692,7 @@ export type Candidate = {
 	linked_user_id?: string | null;
 };
 export type Organization = {
+	id?: string;
 	legal_name: string;
 	gstin?: string | null;
 	cin?: string | null;

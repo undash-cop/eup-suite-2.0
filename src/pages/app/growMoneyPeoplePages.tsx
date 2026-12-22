@@ -19,6 +19,7 @@ import {
 	type FormDef,
 	type FormField,
 	type FormSubmission,
+	type SiteAnalytics,
 	type Invoice,
 	type InvoiceDetail,
 	type InvoiceSeries,
@@ -805,6 +806,16 @@ function formEmbedSnippet(formId: string, mode: 'iframe' | 'inline' = 'iframe'):
 
 export function FormsPage() {
 	const { data = [] } = useSafeQuery(['forms'], v2.forms, [] as FormDef[]);
+	const analytics = useSafeQuery(['analytics'], () => v2.analytics(14), {
+		days: 14,
+		page_views: 0,
+		form_views: 0,
+		form_submits: 0,
+		conversion: 0,
+		series: [],
+		forms: [],
+	} as SiteAnalytics);
+	const org = useSafeQuery(['organization'], v2.organization, { legal_name: '' } as Organization);
 	const create = useApiMutation(v2.createForm, ['forms', 'leads', 'home']);
 	const update = useApiMutation(
 		({ id, ...body }: { id: string } & Partial<FormDef>) => v2.updateForm(id, body),
@@ -869,6 +880,41 @@ export function FormsPage() {
 				emptyTitle="No forms yet"
 				emptyBody="Create a capture form, publish it, then share /f/{id} or paste the website plugin snippet."
 			>
+				<div className="data-panel mb-4 space-y-3 px-4 py-4">
+					<div className="flex flex-wrap items-end justify-between gap-3">
+						<div>
+							<p className="text-sm font-semibold">Lead generation · last 14 days</p>
+							<p className="text-xs text-muted">
+								{analytics.data?.form_views ?? 0} form views · {analytics.data?.form_submits ?? 0} submits ·{' '}
+								{analytics.data?.conversion ?? 0}% conversion · source form:{'{title}'}
+							</p>
+						</div>
+						{org.data?.id ? (
+							<Button
+								variant="ghost"
+								onClick={() => {
+									void navigator.clipboard.writeText(
+										`<script src="${window.location.origin}/embed/pixel.js" data-eup-site="${org.data?.id}" async></script>`,
+									);
+								}}
+							>
+								Copy site pixel
+							</Button>
+						) : null}
+					</div>
+					{(analytics.data?.forms ?? []).length ? (
+						<ul className="divide-y divide-line">
+							{(analytics.data?.forms ?? []).map((row) => (
+								<li key={row.form_id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+									<span className="font-semibold">{row.title}</span>
+									<span className="text-xs text-muted">
+										{row.views} views · {row.submits} leads · {row.conversion}% · {row.source}
+									</span>
+								</li>
+							))}
+						</ul>
+					) : null}
+				</div>
 				<div className="space-y-3">
 					{data.map((form) => (
 						<div

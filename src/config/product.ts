@@ -38,6 +38,7 @@ export const appNav: NavItemExtra[] = [
 	{ label: 'Timesheets', to: '/app/timesheets', group: 'Work' },
 	{ label: 'Leads', to: '/app/leads', group: 'Grow' },
 	{ label: 'Forms', to: '/app/forms', group: 'Grow' },
+	{ label: 'Blog', to: '/app/blog', group: 'Grow' },
 	{ label: 'Schedule', to: '/app/schedule', group: 'Grow' },
 	{ label: 'Marketing', to: '/app/marketing', group: 'Grow' },
 	{ label: 'Clients', to: '/app/clients', group: 'Money' },

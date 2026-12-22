@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { FocusFlow } from '@/components/app/FocusFlow';
-import { ApiError, v2, type AiBrief, type Reminder } from '@/lib/api';
+import { ApiError, v2, type AiBrief, type Reminder, type SiteAnalytics } from '@/lib/api';
 
 const fallback = {
 	open_tasks: 0,
@@ -49,6 +49,28 @@ export function HomeDashboard() {
 		},
 	});
 
+	const analytics = useQuery({
+		queryKey: ['analytics'],
+		queryFn: async () => {
+			try {
+				return await v2.analytics(14);
+			} catch (err) {
+				if (err instanceof ApiError) {
+					return {
+						days: 14,
+						page_views: 0,
+						form_views: 0,
+						form_submits: 0,
+						conversion: 0,
+						series: [],
+						forms: [],
+					} satisfies SiteAnalytics;
+				}
+				throw err;
+			}
+		},
+	});
+
 	const reminders = useQuery({
 		queryKey: ['reminders'],
 		queryFn: async () => {
@@ -73,6 +95,11 @@ export function HomeDashboard() {
 	const actions = brief.data?.actions?.length ? brief.data.actions : fallbackBrief.actions;
 	const blurb = brief.data?.summary || data.ai_blurb;
 	const pending = reminders.data ?? [];
+	const measure = analytics.data;
+	const maxSeries = Math.max(
+		1,
+		...(measure?.series ?? []).map((day) => Math.max(day.page_views, day.form_views, day.form_submits)),
+	);
 
 	const tiles = [
 		{ label: 'Open tasks', value: data.open_tasks, to: '/app/tasks' },
@@ -112,6 +139,48 @@ export function HomeDashboard() {
 					</motion.div>
 				))}
 			</div>
+
+			<section className="data-panel overflow-hidden">
+				<div className="flex flex-wrap items-end justify-between gap-3 border-b border-line px-4 py-3.5">
+					<div>
+						<p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+							Website · last {measure?.days ?? 14} days
+						</p>
+						<p className="text-sm text-ink-soft">
+							Page views, form views, and lead conversion from the site pixel and public forms.
+						</p>
+					</div>
+					<Link to="/app/forms" className="text-xs font-bold text-teal-deep">
+						Forms
+					</Link>
+				</div>
+				<div className="grid grid-cols-2 gap-px bg-line md:grid-cols-4">
+					{[
+						{ label: 'Page views', value: measure?.page_views ?? 0 },
+						{ label: 'Form views', value: measure?.form_views ?? 0 },
+						{ label: 'Form leads', value: measure?.form_submits ?? 0 },
+						{ label: 'Conversion', value: `${measure?.conversion ?? 0}%` },
+					].map((tile) => (
+						<div key={tile.label} className="bg-paper px-4 py-4">
+							<p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">{tile.label}</p>
+							<p className="font-display mt-2 text-2xl font-bold tabular-nums">{tile.value}</p>
+						</div>
+					))}
+				</div>
+				{measure?.series?.length ? (
+					<div className="flex items-end gap-1 px-4 py-4" aria-label="Daily page views">
+						{measure.series.map((day) => (
+							<div key={day.date} className="flex flex-1 flex-col items-center gap-1">
+								<div
+									className="w-full rounded-t bg-teal/80"
+									style={{ height: `${Math.max(4, (day.page_views / maxSeries) * 56)}px` }}
+									title={`${day.date}: ${day.page_views} views, ${day.form_submits} leads`}
+								/>
+							</div>
+						))}
+					</div>
+				) : null}
+			</section>
 
 			<FocusFlow />
 

@@ -37,7 +37,9 @@ import { SolutionsPage } from '@/pages/marketing/SolutionsPage';
 import { StartPage } from '@/pages/marketing/StartPage';
 import { TermsPage } from '@/pages/marketing/TermsPage';
 import { WhatsAppPage } from '@/pages/marketing/WhatsAppPage';
+import { BlogPage } from '@/pages/app/BlogPage';
 import { PublicBookingPage } from '@/pages/public/PublicBookingPage';
+import { PublicBlogIndexPage, PublicBlogPostPage } from '@/pages/public/PublicBlogPages';
 import { PublicFormPage } from '@/pages/public/PublicFormPage';
 
 const queryClient = new QueryClient({
@@ -92,6 +94,7 @@ export default function App() {
 						<Route path="timesheets" element={<TimesheetsPage />} />
 						<Route path="leads" element={<LeadsPage />} />
 						<Route path="forms" element={<FormsPage />} />
+						<Route path="blog" element={<BlogPage />} />
 						<Route path="schedule" element={<SchedulePage />} />
 						<Route path="marketing" element={<MarketingPage />} />
 						<Route path="clients" element={<ClientsPage />} />
@@ -104,6 +107,8 @@ export default function App() {
 
 					<Route path="f/:formId" element={<PublicFormPage />} />
 					<Route path="b/:pageId" element={<PublicBookingPage />} />
+					<Route path="blog/:orgId" element={<PublicBlogIndexPage />} />
+					<Route path="blog/:orgId/:slug" element={<PublicBlogPostPage />} />
 					<Route path="ui/*" element={<Navigate to="/app" replace />} />
 					<Route path="*" element={<Navigate to="/" replace />} />
 				</Routes>
