@@ -55,7 +55,7 @@ const included = [
 	{ title: 'No module paywalls', body: 'Tasks, CRM lite, GST invoices, ATS, and AI assists ship on every plan — per product scope.' },
 	{ title: 'GST on the bill', body: 'Prices above are pre-GST. Your company gets an 18% GST invoice for the subscription.' },
 	{ title: '14-day trial', body: 'Self-serve onboarding with live workspace access. Card only when you choose a paid plan.' },
-	{ title: 'Annual option', body: 'Pay yearly and keep ~2 months — Solo ₹490/yr · Team ₹990/yr · Studio ₹2,490/yr (pre-GST).' },
+	{ title: 'Annual option', body: 'Choose Annual in Settings → Billing and keep ~2 months — Solo ₹490/yr · Team ₹990/yr · Studio ₹2,490/yr (pre-GST).' },
 ];
 
 export function PricingPage() {

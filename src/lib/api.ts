@@ -434,8 +434,12 @@ export const v2 = {
 		}),
 
 	billingSubscription: () => apiFetch<Subscription>('/billing/subscription'),
-	updateBillingSubscription: (data: { plan?: string; seats?: number; billing_email?: string }) =>
-		apiFetch<Subscription>('/billing/subscription', { method: 'PATCH', ...jsonBody(data) }),
+	updateBillingSubscription: (data: {
+		plan?: string;
+		seats?: number;
+		billing_email?: string;
+		billing_interval?: string;
+	}) => apiFetch<Subscription>('/billing/subscription', { method: 'PATCH', ...jsonBody(data) }),
 	billingCheckout: () => apiFetch<Subscription>('/billing/checkout', { method: 'POST' }),
 };
 
@@ -984,9 +988,16 @@ export type Subscription = {
 	gst_amount: number;
 	total_inr: number;
 	billing_email?: string | null;
+	billing_interval?: string;
 	current_period_end?: string | null;
 	checkout_url?: string | null;
-	plans?: Array<{ id: string; label: string; amount_inr: number; seats: number }>;
+	plans?: Array<{
+		id: string;
+		label: string;
+		amount_inr: number;
+		amount_annual_inr?: number;
+		seats: number;
+	}>;
 };
 
 export type HireCandidateResult = { candidate: Candidate; user: OrgUser };

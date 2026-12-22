@@ -3892,6 +3892,7 @@ function BillingSection() {
 		gst_rate: 18,
 		gst_amount: 17.82,
 		total_inr: 116.82,
+		billing_interval: 'monthly',
 		plans: [],
 	};
 	const { data } = useSafeQuery(['billing'], v2.billingSubscription, empty);
@@ -3900,6 +3901,8 @@ function BillingSection() {
 	const sub = data ?? empty;
 	const [email, setEmail] = useState('');
 	const [checkoutNote, setCheckoutNote] = useState<string | null>(null);
+	const [billingError, setBillingError] = useState('');
+	const interval = sub.billing_interval === 'annual' ? 'annual' : 'monthly';
 
 	return (
 		<div className="max-w-xl space-y-4 data-panel p-5">
@@ -3920,7 +3923,8 @@ function BillingSection() {
 					₹{Number(sub.total_inr).toLocaleString('en-IN')}
 				</span>
 				{' · '}
-				{sub.seats} seats
+				{sub.seats} {sub.seats === 1 ? 'seat' : 'seats'}
+				{` · ${interval === 'annual' ? 'annual' : 'monthly'}`}
 				{sub.current_period_end ? ` · period ends ${sub.current_period_end}` : ''}
 			</p>
 			{(sub.plans?.length ?? 0) > 0 ? (
@@ -3928,16 +3932,48 @@ function BillingSection() {
 					<Select
 						value={sub.plan}
 						disabled={!isOwner}
-						onChange={(e) => void update.mutateAsync({ plan: e.target.value })}
+						onChange={(e) => {
+							setBillingError('');
+							void update.mutateAsync({ plan: e.target.value }).catch((err: unknown) => {
+								setBillingError(apiErrorMessage(err, 'Could not change the plan'));
+							});
+						}}
 					>
-						{(sub.plans ?? []).map((p) => (
-							<option key={p.id} value={p.id}>
-								{p.label} · ₹{Number(p.amount_inr).toLocaleString('en-IN')} · {p.seats} {p.seats === 1 ? 'seat' : 'seats'}
-							</option>
-						))}
+						{(sub.plans ?? []).map((p) => {
+							const price = interval === 'annual' ? (p.amount_annual_inr ?? p.amount_inr) : p.amount_inr;
+							return (
+								<option key={p.id} value={p.id}>
+									{p.label} · ₹{Number(price).toLocaleString('en-IN')} · {p.seats}{' '}
+									{p.seats === 1 ? 'seat' : 'seats'}
+								</option>
+							);
+						})}
 					</Select>
 				</Field>
 			) : null}
+			<Field label="Billing">
+				<Select
+					value={interval}
+					disabled={!isOwner}
+					onChange={(e) => {
+						setBillingError('');
+						const next = e.target.value;
+						void update
+							.mutateAsync({ billing_interval: next })
+							.then((saved) => {
+								if ((saved.billing_interval || 'monthly') !== next) {
+									setBillingError('Annual billing is not available on this API yet.');
+								}
+							})
+							.catch((err: unknown) => {
+								setBillingError(apiErrorMessage(err, 'Could not change billing'));
+							});
+					}}
+				>
+					<option value="monthly">Monthly</option>
+					<option value="annual">Annual · about 2 months free</option>
+				</Select>
+			</Field>
 			<Field label="Billing email">
 				<Input
 					value={email || sub.billing_email || ''}
@@ -3945,6 +3981,7 @@ function BillingSection() {
 					placeholder="accounts@company.in"
 				/>
 			</Field>
+			{billingError ? <p className="text-sm text-red-800">{billingError}</p> : null}
 			{checkoutNote ? <p className="text-sm font-semibold text-warm">{checkoutNote}</p> : null}
 			<div className="flex flex-wrap gap-2">
 				{isOwner ? (
@@ -3986,6 +4023,18 @@ function BillingSection() {
 				>
 					{checkout.isPending ? 'Starting…' : 'Pay with Razorpay'}
 				</Button>
+				{sub.status === 'active' ? (
+					<Button
+						variant="ghost"
+						onClick={() =>
+							void openAuthenticatedDocument('/billing/invoice').catch((err: unknown) => {
+								setBillingError(apiErrorMessage(err, 'Could not open the subscription invoice'));
+							})
+						}
+					>
+						Download GST invoice
+					</Button>
+				) : null}
 				</>
 				) : (
 					<p className="text-xs text-muted">Only an owner can change billing.</p>

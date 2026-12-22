@@ -28,7 +28,7 @@ const faqs = [
 	},
 	{
 		q: 'What does EUP cost?',
-		a: 'Solo is ₹49/mo (1 seat), Team is ₹99/mo (up to 3 seats), and Studio is ₹249/mo (up to 10 seats), all +18% GST, paid to Undash. Every plan includes the full Work → Grow → Money → People loop — no module paywalls. 14-day trial; annual saves ~2 months.',
+		a: 'Solo is ₹49/mo (1 seat), Team is ₹99/mo (up to 3 seats), and Studio is ₹249/mo (up to 10 seats), all +18% GST, paid to Undash. Annual billing is Solo ₹490, Team ₹990, and Studio ₹2,490, chosen in Settings → Billing. Every plan includes the full Work → Grow → Money → People loop — no module paywalls. 14-day trial.',
 	},
 	{
 		q: 'Is there a mobile app?',
