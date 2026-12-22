@@ -35,17 +35,44 @@ const tiers = [
 		highlight: true,
 		cta: { to: '/app', label: 'Start free trial' },
 	},
+	{
+		name: 'Studio',
+		price: '₹249',
+		period: '/mo',
+		blurb: 'For a growing Pvt Ltd that needs more than three seats.',
+		points: [
+			'Up to 10 seats (Owner + Members)',
+			'Everything in Team',
+			'Projects, board & timesheets',
+			'Marketing lite + ATS hire handoff',
+			'INR + GST invoice for EUP itself',
+		],
+		cta: { to: '/app', label: 'Start free trial' },
+	},
+	{
+		name: 'Custom',
+		price: 'Custom',
+		period: '',
+		blurb: 'For a company that needs its own seat count and price.',
+		points: [
+			'Seats and monthly price set in Billing',
+			'Everything in Studio',
+			'Annual billing keeps about 2 months',
+			'INR + GST invoice for EUP itself',
+		],
+		cta: { to: '/app/settings', label: 'Set up in Billing' },
+	},
 ];
 
 const included = [
 	{ title: 'No module paywalls', body: 'Tasks, CRM lite, GST invoices, ATS, and AI assists ship on every plan — per product scope.' },
 	{ title: 'GST on the bill', body: 'Prices above are pre-GST. Your company gets an 18% GST invoice for the subscription.' },
 	{ title: '14-day trial', body: 'Self-serve onboarding with live workspace access. Card only when you choose a paid plan.' },
-	{ title: 'Annual option', body: 'Pay yearly and keep ~2 months — Solo ₹490/yr · Team ₹990/yr (pre-GST).' },
+	{ title: 'Annual option', body: 'Choose Annual in Settings → Billing and keep ~2 months — Solo ₹490/yr · Team ₹990/yr · Studio ₹2,490/yr (pre-GST).' },
 ];
 
 export function PricingPage() {
-	const mailto = `mailto:${product.salesEmail}?subject=${encodeURIComponent('EUP Suite seats beyond Team')}`;
+	const mailto = `mailto:${product.salesEmail}?subject=${encodeURIComponent('EUP Suite seats beyond Studio')}`;
 
 	return (
 		<>
@@ -57,16 +84,16 @@ export function PricingPage() {
 						animate={{ opacity: 1, y: 0 }}
 						className="display-lg mx-auto mt-4 max-w-3xl text-ink"
 					>
-						Two-digit INR pricing for micro Pvt Ltds
+						Fair INR pricing for micro Pvt Ltds
 					</motion.h1>
 					<p className="mx-auto mt-5 max-w-xl text-base text-muted md:text-lg">
-						₹49 Solo · ₹99 Team. Full founder loop on every plan — no feature ladder. GST invoiced. Self-serve.
+						₹49 Solo · ₹99 Team · ₹249 Studio · Custom. Full founder loop on every plan — no feature ladder. GST invoiced. Self-serve.
 					</p>
 				</div>
 			</section>
 
 			<section className="bg-canvas">
-				<div className="mx-auto grid max-w-4xl gap-5 px-4 py-14 md:grid-cols-2 md:gap-6 md:px-6 md:py-20">
+				<div className="mx-auto grid max-w-6xl gap-5 px-4 py-14 md:grid-cols-2 md:gap-6 md:px-6 md:py-20">
 					{tiers.map((tier, i) => (
 						<motion.article
 							key={tier.name}
@@ -88,7 +115,7 @@ export function PricingPage() {
 							<p className="font-display text-xl font-bold">{tier.name}</p>
 							<p className="mt-5 flex items-baseline gap-1">
 								<span className="font-display text-4xl font-extrabold tracking-tight">{tier.price}</span>
-								<span className="text-sm text-muted">{tier.period}</span>
+								{tier.period ? <span className="text-sm text-muted">{tier.period}</span> : null}
 							</p>
 							<p className="mt-1 text-xs font-semibold text-muted">+ 18% GST · billed in INR</p>
 							<p className="mt-3 text-sm leading-relaxed text-muted">{tier.blurb}</p>
@@ -135,18 +162,18 @@ export function PricingPage() {
 						))}
 					</div>
 					<p className="mt-10 text-sm text-muted">
-						Need more than 3 seats?{' '}
+						Custom seats and price can be set in Settings → Billing, or{' '}
 						<a href={mailto} className="font-semibold text-ink underline-offset-2 hover:underline">
-							Email sales
-						</a>{' '}
-						— rare for this product, so we keep it out of the price cards.
+							email sales
+						</a>
+						.
 					</p>
 				</div>
 			</section>
 
 			<MarketingCta
 				title="Start with the full OS"
-				body="Trial the same Work → Grow → Money → People loop you’ll keep on Solo or Team — no bait modules."
+				body="Trial the same Work → Grow → Money → People loop you’ll keep on Solo, Team, or Studio — no bait modules."
 			/>
 		</>
 	);

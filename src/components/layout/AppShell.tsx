@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { CommandPaletteProvider, CommandPaletteTrigger } from '@/components/app/CommandPalette';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { HelpChat } from '@/components/help/HelpChat';
 import { appNav, type NavItemExtra } from '@/config/product';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/cn';
@@ -167,6 +168,7 @@ export function AppShell() {
 					) : null}
 				</AnimatePresence>
 			</div>
+			<HelpChat signedIn accountEmail={auth.profile?.email} />
 		</CommandPaletteProvider>
 	);
 }

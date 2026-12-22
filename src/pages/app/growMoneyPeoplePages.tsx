@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
 import { ModulePage } from '@/components/ui/ModulePage';
+import { WhatsAppSetupGuide } from '@/components/app/WhatsAppSetupGuide';
 import { runtime } from '@/config/runtime';
 import {
 	apiErrorMessage,
@@ -24,6 +25,7 @@ import {
 	type SiteAnalytics,
 	type EinvoiceExport,
 	type Invoice,
+	type PurchaseBill,
 	type InvoiceDetail,
 	type InvoiceSeries,
 	type Job,
@@ -686,6 +688,7 @@ export function LeadsPage() {
 						<div className="mb-4 space-y-2 rounded-xl bg-mist px-3 py-3 text-sm">
 							<p className="font-semibold text-teal-deep">{draft.summary}</p>
 							<p className="whitespace-pre-wrap text-ink">{draft.message}</p>
+							<WhatsAppSendButton phone={timelineLead.phone} message={draft.message} />
 							{followUpActions(draft, timelineLead.phone).map((a) => (
 									<a
 										key={a.title}
@@ -1448,6 +1451,10 @@ export function MarketingPage() {
 									<div className="rounded-xl bg-mist px-3 py-2 text-sm">
 										<p className="font-semibold">{followUp.lead_name}</p>
 										<p className="mt-1 whitespace-pre-wrap">{followUp.message}</p>
+										<WhatsAppSendButton
+											phone={(leads.data ?? []).find((lead) => lead.id === followUp.lead_id)?.phone}
+											message={followUp.message}
+										/>
 										{followUp.whatsapp_url ? (
 											<a
 												href={followUp.whatsapp_url}
@@ -1590,6 +1597,9 @@ export function ClientsPage() {
 		phone: '',
 		state_code: '',
 		address_line1: '',
+		address_line2: '',
+		city: '',
+		pincode: '',
 	});
 	const [importBusy, setImportBusy] = useState(false);
 	const [importError, setImportError] = useState('');
@@ -1598,7 +1608,17 @@ export function ClientsPage() {
 
 	const startCreate = () => {
 		setEditing(null);
-		setForm({ name: '', gstin: '', email: '', phone: '', state_code: '', address_line1: '' });
+		setForm({
+			name: '',
+			gstin: '',
+			email: '',
+			phone: '',
+			state_code: '',
+			address_line1: '',
+			address_line2: '',
+			city: '',
+			pincode: '',
+		});
 		setOpen(true);
 	};
 	const startEdit = (client: Client) => {
@@ -1610,6 +1630,9 @@ export function ClientsPage() {
 			phone: client.phone ?? '',
 			state_code: client.state_code ?? '',
 			address_line1: client.address?.line1 ?? '',
+			address_line2: String(client.address?.line2 ?? ''),
+			city: String(client.address?.city ?? ''),
+			pincode: String(client.address?.pincode ?? ''),
 		});
 		setOpen(true);
 	};
@@ -1620,7 +1643,12 @@ export function ClientsPage() {
 		email: form.email || undefined,
 		phone: form.phone || undefined,
 		state_code: form.state_code || undefined,
-		address: form.address_line1 ? { line1: form.address_line1 } : {},
+		address: {
+			line1: form.address_line1,
+			line2: form.address_line2,
+			city: form.city,
+			pincode: form.pincode,
+		},
 	});
 
 	const onImportCsv = async (file: File | null) => {
@@ -1635,9 +1663,15 @@ export function ClientsPage() {
 					email: row.email || undefined,
 					phone: row.phone || undefined,
 					state_code: row.state_code || undefined,
-					address: row.address_line1 || row.address
-						? { line1: row.address_line1 || row.address }
-						: undefined,
+					address:
+						row.address_line1 || row.address || row.city || row.pincode
+							? {
+									line1: row.address_line1 || row.address,
+									line2: row.address_line2 || undefined,
+									city: row.city || undefined,
+									pincode: row.pincode || undefined,
+								}
+							: undefined,
 				}))
 				.filter((row) => row.name);
 			if (!rows.length) {
@@ -1765,6 +1799,20 @@ export function ClientsPage() {
 							onChange={(e) => setForm({ ...form, address_line1: e.target.value })}
 						/>
 					</Field>
+					<Field label="Address line 2">
+						<Input
+							value={form.address_line2}
+							onChange={(e) => setForm({ ...form, address_line2: e.target.value })}
+						/>
+					</Field>
+					<div className="grid gap-3 sm:grid-cols-2">
+						<Field label="City">
+							<Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+						</Field>
+						<Field label="PIN">
+							<Input value={form.pincode} onChange={(e) => setForm({ ...form, pincode: e.target.value })} />
+						</Field>
+					</div>
 					<Field label="Email">
 						<Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
 					</Field>
@@ -1832,8 +1880,41 @@ export function InvoicesPage() {
 	const [irnDraft, setIrnDraft] = useState('');
 	const [ackDraft, setAckDraft] = useState('');
 	const [irnError, setIrnError] = useState('');
+	const [irnBusy, setIrnBusy] = useState(false);
+	const [cancelReason, setCancelReason] = useState('2');
+	const [cancelRemark, setCancelRemark] = useState('');
 	const [invoiceNotice, setInvoiceNotice] = useState('');
+	const [einvoiceMonth, setEinvoiceMonth] = useState(() =>
+		new Intl.DateTimeFormat('en-CA', {
+			timeZone: 'Asia/Kolkata',
+			year: 'numeric',
+			month: '2-digit',
+		})
+			.format(new Date())
+			.slice(0, 7),
+	);
+	const purchases = useSafeQuery(['purchases', einvoiceMonth], () => v2.purchases(einvoiceMonth), [] as PurchaseBill[]);
+	const createPurchase = useApiMutation(v2.createPurchase, ['purchases']);
+	const updatePurchase = useApiMutation(
+		({ id, ...body }: { id: string } & Parameters<typeof v2.updatePurchase>[1]) => v2.updatePurchase(id, body),
+		['purchases'],
+	);
+	const removePurchase = useApiMutation((id: string) => v2.deletePurchase(id), ['purchases']);
+	const [purchaseOpen, setPurchaseOpen] = useState(false);
+	const [editingPurchase, setEditingPurchase] = useState<PurchaseBill | null>(null);
+	const [showAllMonths, setShowAllMonths] = useState(false);
+	const [vendorName, setVendorName] = useState('');
+	const [vendorGstin, setVendorGstin] = useState('');
+	const [vendorState, setVendorState] = useState('29');
+	const [billNumber, setBillNumber] = useState('');
+	const [billDate, setBillDate] = useState('');
+	const [purchaseTaxable, setPurchaseTaxable] = useState('');
+	const [purchaseRate, setPurchaseRate] = useState('18');
+	const [itcEligible, setItcEligible] = useState(true);
 
+	const visibleInvoices = showAllMonths
+		? data
+		: data.filter((inv) => inv.issue_date.startsWith(einvoiceMonth));
 	const taxSeries = (series.data ?? []).filter((s) => s.document_type === 'tax_invoice');
 	const defaultTaxSeries = taxSeries.find((s) => s.is_default) ?? taxSeries[0];
 	const seriesHint = defaultTaxSeries
@@ -1903,7 +1984,7 @@ export function InvoicesPage() {
 			<ModulePage
 				eyebrow="Money"
 				title="GST Invoices"
-				description="HSN/SAC lines with CGST/SGST/IGST breakup, credit notes that keep the tax split, e-invoice JSON for the CA, and print/PDF."
+				description="HSN/SAC lines with CGST/SGST/IGST breakup, credit notes, vendor bills for input tax credit, monthly GSTR-1 JSON for upload on gst.gov.in, a GSTR-3B summary, and print/PDF."
 				actionLabel="Create invoice"
 				onAction={() => void openCreate()}
 				toolbar={
@@ -1924,6 +2005,152 @@ export function InvoicesPage() {
 							}
 						>
 							Export lines
+						</Button>
+						<Button
+							variant="ghost"
+							onClick={() =>
+								void downloadAuthenticatedCsv(
+									`/exports/purchases.csv?month=${encodeURIComponent(einvoiceMonth)}`,
+									`purchases-${einvoiceMonth}.csv`,
+								)
+							}
+						>
+							Export purchases
+						</Button>
+						<Input
+							type="month"
+							aria-label="CA pack month"
+							value={einvoiceMonth}
+							onChange={(e) => {
+								setEinvoiceMonth(e.target.value);
+								setInvoiceNotice('');
+							}}
+							className="w-40"
+						/>
+						<label className="flex items-center gap-2 text-sm">
+							<input
+								type="checkbox"
+								checked={showAllMonths}
+								onChange={(e) => setShowAllMonths(e.target.checked)}
+							/>
+							Show all months
+						</label>
+						<Button
+							variant="ghost"
+							onClick={() => {
+								setInvoiceNotice('');
+								void v2
+									.einvoicePack(einvoiceMonth)
+									.then((pack) => {
+										downloadJsonFile(`einvoice-pack-${pack.month}.json`, pack);
+										setInvoiceNotice(
+											pack.count
+												? `${pack.ready} of ${pack.count} documents are ready for the CA. NIC filing stays with the CA or GSP.`
+												: 'No invoices or credit notes in that month.',
+										);
+									})
+									.catch((err: unknown) =>
+										setInvoiceNotice(apiErrorMessage(err, 'Could not download the e-invoice pack')),
+									);
+							}}
+						>
+							E-invoice pack
+						</Button>
+						<Button
+							variant="ghost"
+							onClick={() => {
+								setInvoiceNotice('');
+								void v2
+									.gstrPack(einvoiceMonth)
+									.then((pack) => {
+										downloadJsonFile(`gstr-pack-${pack.month}.json`, pack);
+										setInvoiceNotice(
+											pack.counts.documents || pack.purchases.length
+												? `${pack.counts.documents} documents · ${pack.purchases.length} purchase bill${pack.purchases.length === 1 ? '' : 's'} · cash payable IGST ₹${pack.gstr3b.cash_payable?.igst ?? '0.00'}. Filing stays with the CA.`
+												: 'No invoices, credit notes, or purchase bills in that month.',
+										);
+									})
+									.catch((err: unknown) =>
+										setInvoiceNotice(apiErrorMessage(err, 'Could not download the GSTR pack')),
+									);
+							}}
+						>
+							GSTR pack
+						</Button>
+						<Button
+							variant="ghost"
+							onClick={() => {
+								setInvoiceNotice('');
+								void v2
+									.gstr1Json(einvoiceMonth)
+									.then((result) => {
+										downloadJsonFile(result.filename, result.document);
+										const hasRows = Boolean(
+											result.document.b2b?.length || result.document.b2cl?.length || result.document.b2cs?.length,
+										);
+										if (!hasRows) {
+											setInvoiceNotice('No invoices or credit notes in that month.');
+											return;
+										}
+										setInvoiceNotice(
+											result.warnings.length
+												? `Downloaded ${result.filename}. ${result.warnings.length} warning${result.warnings.length === 1 ? '' : 's'}: ${result.warnings[0]}`
+												: `Downloaded ${result.filename}. Upload it on gst.gov.in under Prepare Offline. Filing stays with the company.`,
+										);
+									})
+									.catch((err: unknown) =>
+										setInvoiceNotice(apiErrorMessage(err, 'Could not download the GSTR-1 JSON')),
+									);
+							}}
+						>
+							GSTR-1 JSON
+						</Button>
+						<Button
+							variant="ghost"
+							onClick={() => {
+								setInvoiceNotice('');
+								void v2
+									.gstr3bOutward(einvoiceMonth)
+									.then((summary) => {
+										downloadJsonFile(`gstr3b-outward-${summary.month}.json`, summary);
+										const empty =
+											summary.table_3_1_a.taxable_value === '0.00' &&
+											summary.table_3_1_a.igst === '0.00' &&
+											summary.table_3_1_a.cgst === '0.00' &&
+											summary.table_3_1_a.sgst === '0.00' &&
+											summary.table_3_2.length === 0 &&
+											summary.table_4_a.igst === '0.00' &&
+											summary.table_4_a.cgst === '0.00' &&
+											summary.table_4_a.sgst === '0.00';
+										setInvoiceNotice(
+											empty
+												? 'No invoices, credit notes, or purchase bills in that month.'
+												: `GSTR-3B cash payable IGST ₹${summary.cash_payable.igst} · CGST ₹${summary.cash_payable.cgst} · SGST ₹${summary.cash_payable.sgst}. Credit carried IGST ₹${summary.credit_carried.igst} · CGST ₹${summary.credit_carried.cgst} · SGST ₹${summary.credit_carried.sgst}.`,
+										);
+									})
+									.catch((err: unknown) =>
+										setInvoiceNotice(apiErrorMessage(err, 'Could not download the GSTR-3B outward summary')),
+									);
+							}}
+						>
+							GSTR-3B summary
+						</Button>
+						<Button
+							variant="ghost"
+							onClick={() => {
+								setVendorName('');
+								setVendorGstin('');
+								setVendorState(org.data?.state_code || '29');
+								setBillNumber('');
+								setBillDate(indiaDateKey(new Date()));
+								setPurchaseTaxable('');
+								setPurchaseRate('18');
+								setItcEligible(true);
+								setEditingPurchase(null);
+								setPurchaseOpen(true);
+							}}
+						>
+							Add purchase bill
 						</Button>
 						<Button
 							variant="ghost"
@@ -1948,7 +2175,7 @@ export function InvoicesPage() {
 						<p className="text-xs text-muted">{seriesHint}</p>
 					</>
 				}
-				isEmpty={!isLoading && !data.length}
+				isEmpty={!isLoading && !data.length && !(purchases.data ?? []).length}
 				emptyTitle="No invoices yet"
 				emptyBody="Create a GST tax invoice — leave number blank to auto-assign from series."
 			>
@@ -1997,7 +2224,14 @@ export function InvoicesPage() {
 							</tr>
 						</thead>
 						<tbody>
-							{data.map((inv) => (
+							{visibleInvoices.length ? null : (
+								<tr className="border-t border-line">
+									<td className="px-4 py-3 text-sm text-muted" colSpan={7}>
+										No invoices or credit notes in {einvoiceMonth}.
+									</td>
+								</tr>
+							)}
+							{visibleInvoices.map((inv) => (
 								<tr key={inv.id} className="border-t border-line">
 									<td className="whitespace-nowrap px-4 py-3 font-medium">{inv.number}</td>
 									<td className="px-4 py-3 text-xs uppercase tracking-wide text-muted">
@@ -2178,7 +2412,166 @@ export function InvoicesPage() {
 						</tbody>
 					</table>
 				</div>
+				<div className="data-panel mt-4">
+					<div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+						<p className="text-sm font-semibold">Purchase bills for {einvoiceMonth}</p>
+						<p className="text-xs text-muted">Eligible bills feed input tax credit in the GSTR-3B summary.</p>
+					</div>
+					{purchases.isLoading ? (
+						<p className="px-4 pb-4 text-sm text-muted">Loading purchase bills…</p>
+					) : (purchases.data ?? []).length ? (
+						<table className="data-table">
+							<thead>
+								<tr>
+									<th className="px-4 py-3">Bill</th>
+									<th className="px-4 py-3">Vendor</th>
+									<th className="px-4 py-3">Taxable</th>
+									<th className="px-4 py-3">Tax</th>
+									<th className="px-4 py-3">ITC</th>
+									<th className="px-4 py-3">Date</th>
+									<th className="px-4 py-3" />
+								</tr>
+							</thead>
+							<tbody>
+								{(purchases.data ?? []).map((bill) => (
+									<tr key={bill.id} className="border-t border-line">
+										<td className="whitespace-nowrap px-4 py-3 font-medium">{bill.bill_number}</td>
+										<td className="px-4 py-3">
+											{bill.vendor_name}
+											{bill.vendor_gstin ? (
+												<span className="ml-2 text-xs text-muted">{bill.vendor_gstin}</span>
+											) : null}
+										</td>
+										<td className="whitespace-nowrap px-4 py-3">
+											₹{Number(bill.taxable_value).toLocaleString('en-IN')}
+										</td>
+										<td className="whitespace-nowrap px-4 py-3">
+											₹
+											{(
+												Number(bill.cgst_amount) +
+												Number(bill.sgst_amount) +
+												Number(bill.igst_amount)
+											).toLocaleString('en-IN')}
+										</td>
+										<td className="px-4 py-3">{bill.itc_eligible ? 'Eligible' : 'Blocked'}</td>
+										<td className="whitespace-nowrap px-4 py-3">{bill.bill_date}</td>
+										<td className="px-4 py-3">
+											<button
+												type="button"
+												className="link-action"
+												onClick={() => {
+													setEditingPurchase(bill);
+													setVendorName(bill.vendor_name);
+													setVendorGstin(bill.vendor_gstin ?? '');
+													setVendorState(bill.vendor_state);
+													setBillNumber(bill.bill_number);
+													setBillDate(bill.bill_date);
+													setPurchaseTaxable(String(bill.taxable_value));
+													setPurchaseRate(String(Number(bill.gst_rate)));
+													setItcEligible(bill.itc_eligible);
+													setPurchaseOpen(true);
+												}}
+											>
+												Edit
+											</button>
+											<button
+												type="button"
+												className="link-action"
+												onClick={() => {
+													setInvoiceNotice('');
+													void removePurchase
+														.mutateAsync(bill.id)
+														.then(() => setInvoiceNotice(`Removed ${bill.bill_number}`))
+														.catch((err: unknown) =>
+															setInvoiceNotice(apiErrorMessage(err, 'Could not remove this purchase bill')),
+														);
+												}}
+											>
+												Remove
+											</button>
+										</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					) : (
+						<p className="px-4 pb-4 text-sm text-muted">No purchase bills in this month.</p>
+					)}
+				</div>
 			</ModulePage>
+			{purchaseOpen ? (
+				<Modal
+					title={editingPurchase ? 'Edit purchase bill' : 'Add purchase bill'}
+					onClose={() => {
+						setPurchaseOpen(false);
+						setEditingPurchase(null);
+					}}
+					busy={createPurchase.isPending || updatePurchase.isPending}
+					onSubmit={async () => {
+						setInvoiceNotice('');
+						const payload = {
+							vendor_name: vendorName.trim(),
+							vendor_gstin: vendorGstin.trim() || undefined,
+							vendor_state: vendorState.trim(),
+							bill_number: billNumber.trim(),
+							bill_date: billDate,
+							taxable_value: Number(purchaseTaxable),
+							gst_rate: Number(purchaseRate),
+							itc_eligible: itcEligible,
+						};
+						try {
+							if (editingPurchase) {
+								await updatePurchase.mutateAsync({ id: editingPurchase.id, ...payload });
+								setInvoiceNotice(`Updated ${billNumber.trim()}`);
+							} else {
+								await createPurchase.mutateAsync(payload);
+								setInvoiceNotice(`Recorded ${billNumber.trim()}`);
+							}
+							setPurchaseOpen(false);
+							setEditingPurchase(null);
+						} catch (err) {
+							setInvoiceNotice(
+								apiErrorMessage(
+									err,
+									editingPurchase ? 'Could not update this purchase bill' : 'Could not record this purchase bill',
+								),
+							);
+						}
+					}}
+				>
+					<Field label="Vendor">
+						<Input value={vendorName} onChange={(e) => setVendorName(e.target.value)} />
+					</Field>
+					<Field label="Vendor GSTIN">
+						<Input value={vendorGstin} onChange={(e) => setVendorGstin(e.target.value)} />
+					</Field>
+					<Field label="Vendor state">
+						<Input value={vendorState} onChange={(e) => setVendorState(e.target.value)} />
+					</Field>
+					<Field label="Bill number">
+						<Input value={billNumber} onChange={(e) => setBillNumber(e.target.value)} />
+					</Field>
+					<Field label="Bill date">
+						<Input type="date" value={billDate} onChange={(e) => setBillDate(e.target.value)} />
+					</Field>
+					<Field label="Taxable value">
+						<Input value={purchaseTaxable} onChange={(e) => setPurchaseTaxable(e.target.value)} />
+					</Field>
+					<Field label="GST rate">
+						<Select value={purchaseRate} onChange={(e) => setPurchaseRate(e.target.value)}>
+							<option value="0">0%</option>
+							<option value="5">5%</option>
+							<option value="12">12%</option>
+							<option value="18">18%</option>
+							<option value="28">28%</option>
+						</Select>
+					</Field>
+					<label className="flex items-center gap-2 text-sm">
+						<input type="checkbox" checked={itcEligible} onChange={(e) => setItcEligible(e.target.checked)} />
+						Eligible for input tax credit
+					</label>
+				</Modal>
+			) : null}
 			{open ? (
 				<Modal
 					title="Create GST invoice"
@@ -2472,6 +2865,7 @@ export function InvoicesPage() {
 				>
 					<p className="text-sm font-semibold text-teal-deep">{invoiceDraft.summary}</p>
 					<p className="whitespace-pre-wrap text-sm">{invoiceDraft.message}</p>
+					<WhatsAppSendButton phone={invoiceDraftPhone} message={invoiceDraft.message} />
 					{followUpActions(invoiceDraft, invoiceDraftPhone).map((a) => (
 							<a
 								key={a.title}
@@ -2594,13 +2988,14 @@ export function InvoicesPage() {
 						<div className="space-y-2 rounded-xl border border-line px-3 py-3">
 							<p className="text-xs font-semibold text-muted">E-invoice / IRP</p>
 							<p className="text-xs text-muted">
-								Download the IRP-shaped JSON for your CA or GSP. This does not file with NIC. After they
-								return an IRN, record it here.
+								Generate the IRN on NIC when the company API user is saved in Settings, Connect. You can
+								still download the JSON or record an IRN returned by the CA.
 							</p>
 							{detail.irn ? (
 								<p className="break-all text-xs">
 									IRN {detail.irn}
 									{detail.irn_ack_no ? ` · Ack ${detail.irn_ack_no}` : ''}
+									{detail.irn_status === 'cancelled' ? ' · Cancelled' : ''}
 								</p>
 							) : (
 								<p className="text-xs text-muted">IRN not recorded yet.</p>
@@ -2623,6 +3018,62 @@ export function InvoicesPage() {
 								>
 									Download e-invoice JSON
 								</Button>
+								{!detail.irn ? (
+									<Button
+										variant="dark"
+										disabled={irnBusy}
+										onClick={async () => {
+											setIrnError('');
+											setIrnBusy(true);
+											try {
+												setDetail(await v2.generateIrn(detail.id));
+											} catch (err) {
+												setIrnError(apiErrorMessage(err, 'Could not generate the IRN'));
+											} finally {
+												setIrnBusy(false);
+											}
+										}}
+									>
+										{irnBusy ? 'Generating…' : 'Generate IRN'}
+									</Button>
+								) : null}
+								{detail.irn && detail.irn_status === 'registered' ? (
+									<>
+										<Select value={cancelReason} onChange={(e) => setCancelReason(e.target.value)}>
+											<option value="1">Duplicate</option>
+											<option value="2">Data entry mistake</option>
+											<option value="3">Order cancelled</option>
+											<option value="4">Others</option>
+										</Select>
+										<Input
+											value={cancelRemark}
+											onChange={(e) => setCancelRemark(e.target.value)}
+											placeholder="Cancel remark"
+										/>
+										<Button
+											variant="ghost"
+											disabled={irnBusy}
+											onClick={async () => {
+												setIrnError('');
+												setIrnBusy(true);
+												try {
+													setDetail(
+														await v2.cancelIrn(detail.id, {
+															reason: cancelReason,
+															remark: cancelRemark.trim() || undefined,
+														}),
+													);
+												} catch (err) {
+													setIrnError(apiErrorMessage(err, 'Could not cancel the IRN'));
+												} finally {
+													setIrnBusy(false);
+												}
+											}}
+										>
+											{irnBusy ? 'Cancelling…' : 'Cancel IRN'}
+										</Button>
+									</>
+								) : null}
 							</div>
 							<Field label="IRN">
 								<Input value={irnDraft} onChange={(e) => setIrnDraft(e.target.value)} placeholder="64-character IRN" />
@@ -2925,6 +3376,7 @@ export function AtsPage() {
 				>
 					<p className="text-sm font-semibold text-teal-deep">{candDraft.summary}</p>
 					<p className="whitespace-pre-wrap text-sm">{candDraft.message}</p>
+					<WhatsAppSendButton phone={candDraftPhone} message={candDraft.message} />
 					{followUpActions(candDraft, candDraftPhone).map((a) => (
 							<a
 								key={a.title}
@@ -3773,7 +4225,7 @@ function UsersSection() {
 			<div className="flex items-end justify-between gap-3">
 				<div>
 					<p className="text-xs font-semibold uppercase tracking-wide text-muted">Users</p>
-					<p className="mt-1 text-sm text-muted">Owner / Member seats for a 2–3 person team.</p>
+					<p className="mt-1 text-sm text-muted">Owner / Member seats follow the plan on Billing: Solo 1, Team 3, Studio 10, or the Custom seat count.</p>
 				</div>
 				{isOwner ? (
 					<Button variant="ghost" onClick={() => setOpen(true)}>
@@ -3892,6 +4344,7 @@ function BillingSection() {
 		gst_rate: 18,
 		gst_amount: 17.82,
 		total_inr: 116.82,
+		billing_interval: 'monthly',
 		plans: [],
 	};
 	const { data } = useSafeQuery(['billing'], v2.billingSubscription, empty);
@@ -3900,6 +4353,11 @@ function BillingSection() {
 	const sub = data ?? empty;
 	const [email, setEmail] = useState('');
 	const [checkoutNote, setCheckoutNote] = useState<string | null>(null);
+	const [billingError, setBillingError] = useState('');
+	const [customSeats, setCustomSeats] = useState('11');
+	const [customPrice, setCustomPrice] = useState('');
+	const [planChoice, setPlanChoice] = useState<string | null>(null);
+	const interval = sub.billing_interval === 'annual' ? 'annual' : 'monthly';
 
 	return (
 		<div className="max-w-xl space-y-4 data-panel p-5">
@@ -3920,24 +4378,111 @@ function BillingSection() {
 					₹{Number(sub.total_inr).toLocaleString('en-IN')}
 				</span>
 				{' · '}
-				{sub.seats} seats
+				{sub.seats} {sub.seats === 1 ? 'seat' : 'seats'}
+				{` · ${interval === 'annual' ? 'annual' : 'monthly'}`}
 				{sub.current_period_end ? ` · period ends ${sub.current_period_end}` : ''}
 			</p>
 			{(sub.plans?.length ?? 0) > 0 ? (
 				<Field label="Plan">
 					<Select
-						value={sub.plan}
+						value={planChoice ?? sub.plan}
 						disabled={!isOwner}
-						onChange={(e) => void update.mutateAsync({ plan: e.target.value })}
+						onChange={(e) => {
+							setBillingError('');
+							const next = e.target.value;
+							if (next === 'custom') {
+								setPlanChoice('custom');
+								return;
+							}
+							setPlanChoice(null);
+							void update.mutateAsync({ plan: next }).catch((err: unknown) => {
+								setBillingError(apiErrorMessage(err, 'Could not change the plan'));
+							});
+						}}
 					>
-						{(sub.plans ?? []).map((p) => (
-							<option key={p.id} value={p.id}>
-								{p.label} · ₹{Number(p.amount_inr).toLocaleString('en-IN')} · {p.seats} seats
-							</option>
-						))}
+						{[
+							...(sub.plans ?? []),
+							...((sub.plans ?? []).some((plan) => plan.id === 'custom')
+								? []
+								: [{ id: 'custom', label: 'Custom', amount_inr: 0, seats: 0 }]),
+						].map((p) => {
+							const price = interval === 'annual' ? (p.amount_annual_inr ?? p.amount_inr) : p.amount_inr;
+							const priceLabel = p.id === 'custom' ? '' : ` · ₹${Number(price).toLocaleString('en-IN')}`;
+							const seatLabel = p.id === 'custom' ? 'seats you set' : `${p.seats} ${p.seats === 1 ? 'seat' : 'seats'}`;
+							return (
+								<option key={p.id} value={p.id}>
+									{p.label}{priceLabel} · {seatLabel}
+								</option>
+							);
+						})}
 					</Select>
 				</Field>
 			) : null}
+			{(planChoice ?? sub.plan) === 'custom' ? (
+				<div className="grid gap-3 sm:grid-cols-2">
+					<Field label="Custom seats">
+						<Input
+							type="number"
+							min={1}
+							disabled={!isOwner}
+							value={customSeats}
+							onChange={(e) => setCustomSeats(e.target.value)}
+						/>
+					</Field>
+					<Field label="Custom monthly price">
+						<Input
+							type="number"
+							min={1}
+							disabled={!isOwner}
+							value={customPrice}
+							onChange={(e) => setCustomPrice(e.target.value)}
+						/>
+					</Field>
+					{isOwner ? (
+						<Button
+							variant="ghost"
+							disabled={update.isPending}
+							onClick={() => {
+								setBillingError('');
+								void update
+									.mutateAsync({
+										plan: 'custom',
+										seats: Number(customSeats),
+										amount_inr: Number(customPrice),
+									})
+									.catch((err: unknown) => {
+										setBillingError(apiErrorMessage(err, 'Could not save the custom plan'));
+									});
+							}}
+						>
+							Save custom plan
+						</Button>
+					) : null}
+				</div>
+			) : null}
+			<Field label="Billing">
+				<Select
+					value={interval}
+					disabled={!isOwner}
+					onChange={(e) => {
+						setBillingError('');
+						const next = e.target.value;
+						void update
+							.mutateAsync({ billing_interval: next })
+							.then((saved) => {
+								if ((saved.billing_interval || 'monthly') !== next) {
+									setBillingError('Annual billing is not available on this API yet.');
+								}
+							})
+							.catch((err: unknown) => {
+								setBillingError(apiErrorMessage(err, 'Could not change billing'));
+							});
+					}}
+				>
+					<option value="monthly">Monthly</option>
+					<option value="annual">Annual · about 2 months free</option>
+				</Select>
+			</Field>
 			<Field label="Billing email">
 				<Input
 					value={email || sub.billing_email || ''}
@@ -3945,6 +4490,7 @@ function BillingSection() {
 					placeholder="accounts@company.in"
 				/>
 			</Field>
+			{billingError ? <p className="text-sm text-red-800">{billingError}</p> : null}
 			{checkoutNote ? <p className="text-sm font-semibold text-warm">{checkoutNote}</p> : null}
 			<div className="flex flex-wrap gap-2">
 				{isOwner ? (
@@ -3986,6 +4532,18 @@ function BillingSection() {
 				>
 					{checkout.isPending ? 'Starting…' : 'Pay with Razorpay'}
 				</Button>
+				{sub.status === 'active' ? (
+					<Button
+						variant="ghost"
+						onClick={() =>
+							void openAuthenticatedDocument('/billing/invoice').catch((err: unknown) => {
+								setBillingError(apiErrorMessage(err, 'Could not open the subscription invoice'));
+							})
+						}
+					>
+						Download GST invoice
+					</Button>
+				) : null}
 				</>
 				) : (
 					<p className="text-xs text-muted">Only an owner can change billing.</p>
@@ -4355,6 +4913,127 @@ function syncLine(run: SyncRun | undefined) {
 	return `${run.status} · ${summary.events ?? 0} calendar events`;
 }
 
+function WhatsAppSendButton({ phone, message }: { phone?: string | null; message: string }) {
+	const api = useSafeQuery(['whatsapp-api'], v2.whatsappApi, {
+		enabled: false,
+		connected: false,
+		phone_number_id: '',
+		token_set: false,
+	});
+	const send = useApiMutation(v2.sendWhatsapp, []);
+	const [note, setNote] = useState('');
+	if (!api.data?.enabled) return null;
+	return (
+		<div className="mt-2">
+			<Button
+				variant="ghost"
+				disabled={send.isPending || !phone || !message.trim()}
+				onClick={() => {
+					setNote('');
+					void send
+						.mutateAsync({ phone: phone || '', message })
+						.then((result) =>
+							setNote(
+								result.channel === 'whatsapp_template'
+									? 'Sent with the follow-up template.'
+									: 'Sent on WhatsApp.',
+							),
+						)
+						.catch((err: unknown) => setNote(apiErrorMessage(err, 'Could not send this WhatsApp message')));
+				}}
+			>
+				{send.isPending ? 'Sending…' : 'Send on WhatsApp'}
+			</Button>
+			{note ? <p className="mt-1 text-xs text-muted">{note}</p> : null}
+		</div>
+	);
+}
+
+function EinvoiceConnect({ isOwner, onError }: { isOwner: boolean; onError: (message: string) => void }) {
+	const einvoiceApi = useSafeQuery(['einvoice-api'], v2.einvoiceApi, {
+		platform_ready: false,
+		environment: 'sandbox',
+		enabled: false,
+		connected: false,
+		username: '',
+		password_set: false,
+	});
+	const save = useApiMutation(v2.saveEinvoiceApi, ['einvoice-api']);
+	const [username, setUsername] = useState('');
+	const [password, setPassword] = useState('');
+	const [testNote, setTestNote] = useState('');
+	const [testing, setTesting] = useState(false);
+
+	return (
+		<div className="data-panel space-y-3 px-4 py-4">
+			<p className="text-sm font-semibold">NIC e-invoice</p>
+			<p className="text-xs text-muted">
+				{einvoiceApi.data?.platform_ready
+					? `Undash ERP credentials are configured for ${einvoiceApi.data.environment}. Save the API username and password this company created on the e-invoice portal for EUP.`
+					: 'NIC ERP registration is not finished on the server yet. After Undash receives the sandbox client ID, secret, and public key, this company can save its e-invoice API user here.'}
+			</p>
+			{isOwner ? (
+				<>
+					<Field label="API username">
+						<Input
+							value={username || einvoiceApi.data?.username || ''}
+							onChange={(e) => setUsername(e.target.value)}
+							autoComplete="off"
+						/>
+					</Field>
+					<Field label="API password">
+						<Input
+							type="password"
+							value={password}
+							onChange={(e) => setPassword(e.target.value)}
+							placeholder={einvoiceApi.data?.password_set ? 'Saved' : ''}
+							autoComplete="new-password"
+						/>
+					</Field>
+					<Button
+						variant="dark"
+						disabled={save.isPending}
+						onClick={() => {
+							onError('');
+							void save
+								.mutateAsync({
+									username: username || einvoiceApi.data?.username || '',
+									password: password || undefined,
+									enabled: true,
+								})
+								.then(() => setPassword(''))
+								.catch((err: unknown) => onError(apiErrorMessage(err, 'Could not save the e-invoice API user')));
+						}}
+					>
+						{save.isPending ? 'Saving…' : 'Save e-invoice API'}
+					</Button>
+					<Button
+						variant="ghost"
+						disabled={testing || !einvoiceApi.data?.connected}
+						onClick={() => {
+							onError('');
+							setTestNote('');
+							setTesting(true);
+							void v2
+								.testEinvoiceApi()
+								.then((result) =>
+									setTestNote(`NIC accepted the API user for ${result.gstin} on ${result.environment}.`),
+								)
+								.catch((err: unknown) => onError(apiErrorMessage(err, 'Could not test the e-invoice API user')))
+								.finally(() => setTesting(false));
+						}}
+					>
+						{testing ? 'Testing…' : 'Test connection'}
+					</Button>
+					{testNote ? <p className="text-xs text-teal-deep">{testNote}</p> : null}
+				</>
+			) : (
+				<p className="text-xs text-muted">Only an owner can save the e-invoice API user.</p>
+			)}
+		</div>
+	);
+}
+
 function ConnectSection() {
 	const isOwner = useIsOwner();
 	const hooks = useSafeQuery(['webhooks'], v2.webhooks, [] as OutboundWebhook[]);
@@ -4377,11 +5056,148 @@ function ConnectSection() {
 	const [url, setUrl] = useState('');
 	const [secret, setSecret] = useState<string | null>(null);
 	const [connectError, setConnectError] = useState('');
+	const whatsappApi = useSafeQuery(['whatsapp-api'], v2.whatsappApi, {
+		enabled: false,
+		connected: false,
+		phone_number_id: '',
+		token_set: false,
+		template_language: 'en',
+		invoice_template: '',
+		task_template: '',
+		interview_template: '',
+		followup_template: '',
+		auto_send_reminders: false,
+	});
+	const saveWhatsapp = useApiMutation(v2.saveWhatsappApi, ['whatsapp-api']);
+	const [waPhoneId, setWaPhoneId] = useState('');
+	const [waToken, setWaToken] = useState('');
+	const [invoiceTemplate, setInvoiceTemplate] = useState('');
+	const [taskTemplate, setTaskTemplate] = useState('');
+	const [interviewTemplate, setInterviewTemplate] = useState('');
+	const [followupTemplate, setFollowupTemplate] = useState('');
+	const [autoSendReminders, setAutoSendReminders] = useState<boolean | null>(null);
+	const [templateLanguage, setTemplateLanguage] = useState('');
 	const latest = sync.data?.latest ?? {};
 
 	return (
 		<div className="space-y-4">
 			{connectError ? <p className="text-sm text-red-800">{connectError}</p> : null}
+			<div className="data-panel space-y-3 px-4 py-4">
+				<p className="text-sm font-semibold">WhatsApp Cloud API</p>
+				<p className="text-xs text-muted">
+					Save this company’s WhatsApp phone number id and access token. Follow-up texts need an open
+					24-hour chat. Approved templates can send invoice, task, and interview reminders after that
+					window. The token is not shown again.
+				</p>
+				<details className="rounded-xl border border-line bg-canvas px-3 py-2">
+					<summary className="cursor-pointer text-sm font-semibold">How to create the API token</summary>
+					<div className="mt-3">
+						<WhatsAppSetupGuide compact />
+					</div>
+				</details>
+				<p className="text-xs text-muted">
+					{whatsappApi.data?.connected
+						? `Connected${whatsappApi.data.phone_number_id ? ` · ${whatsappApi.data.phone_number_id}` : ''}`
+						: 'Not connected. Drafts still open WhatsApp.'}
+				</p>
+				{isOwner ? (
+					<>
+						<Field label="Phone number id">
+							<Input
+								value={waPhoneId || whatsappApi.data?.phone_number_id || ''}
+								onChange={(e) => setWaPhoneId(e.target.value)}
+							/>
+						</Field>
+						<Field label="Access token">
+							<Input
+								type="password"
+								value={waToken}
+								onChange={(e) => setWaToken(e.target.value)}
+								placeholder={whatsappApi.data?.token_set ? 'Saved' : 'Paste the Cloud API token'}
+							/>
+						</Field>
+						<p className="text-xs text-muted">
+							Create these templates in Meta and wait until they are approved. Invoice body:
+							company, invoice number, amount due. Task body: company, task title. Interview body:
+							candidate name, company. Language is usually en.
+						</p>
+						<Field label="Template language">
+							<Input
+								value={templateLanguage || whatsappApi.data?.template_language || 'en'}
+								onChange={(e) => setTemplateLanguage(e.target.value)}
+							/>
+						</Field>
+						<Field label="Invoice reminder template">
+							<Input
+								value={invoiceTemplate || whatsappApi.data?.invoice_template || ''}
+								onChange={(e) => setInvoiceTemplate(e.target.value)}
+								placeholder="eup_invoice_reminder"
+							/>
+						</Field>
+						<Field label="Task reminder template">
+							<Input
+								value={taskTemplate || whatsappApi.data?.task_template || ''}
+								onChange={(e) => setTaskTemplate(e.target.value)}
+								placeholder="eup_task_reminder"
+							/>
+						</Field>
+						<Field label="Interview reminder template">
+							<Input
+								value={interviewTemplate || whatsappApi.data?.interview_template || ''}
+								onChange={(e) => setInterviewTemplate(e.target.value)}
+								placeholder="eup_interview_reminder"
+							/>
+						</Field>
+						<Field label="Follow-up template">
+							<Input
+								value={followupTemplate || whatsappApi.data?.followup_template || ''}
+								onChange={(e) => setFollowupTemplate(e.target.value)}
+								placeholder="eup_follow_up"
+							/>
+						</Field>
+						<p className="text-xs text-muted">
+							The follow-up template body should be {'{{1}}'}. EUP puts the draft message in that
+							slot when the 24-hour chat window is closed.
+						</p>
+						<label className="flex items-center gap-2 text-sm">
+							<input
+								type="checkbox"
+								checked={autoSendReminders ?? Boolean(whatsappApi.data?.auto_send_reminders)}
+								onChange={(e) => setAutoSendReminders(e.target.checked)}
+							/>
+							Send due reminders automatically every 15 minutes
+						</label>
+						<Button
+							variant="dark"
+							disabled={saveWhatsapp.isPending}
+							onClick={() => {
+								setConnectError('');
+								void saveWhatsapp
+									.mutateAsync({
+										phone_number_id: waPhoneId || whatsappApi.data?.phone_number_id || '',
+										access_token: waToken || undefined,
+										enabled: true,
+										template_language: templateLanguage || whatsappApi.data?.template_language || 'en',
+										invoice_template: invoiceTemplate || whatsappApi.data?.invoice_template || '',
+										task_template: taskTemplate || whatsappApi.data?.task_template || '',
+										interview_template: interviewTemplate || whatsappApi.data?.interview_template || '',
+										followup_template: followupTemplate || whatsappApi.data?.followup_template || '',
+										auto_send_reminders: autoSendReminders ?? Boolean(whatsappApi.data?.auto_send_reminders),
+									})
+									.then(() => setWaToken(''))
+									.catch((err: unknown) =>
+										setConnectError(apiErrorMessage(err, 'Could not save WhatsApp API')),
+									);
+							}}
+						>
+							{saveWhatsapp.isPending ? 'Saving…' : 'Save WhatsApp API'}
+						</Button>
+					</>
+				) : (
+					<p className="text-xs text-muted">Only an owner can connect WhatsApp.</p>
+				)}
+			</div>
+			<EinvoiceConnect isOwner={isOwner} onError={setConnectError} />
 			<div className="data-panel space-y-3 px-4 py-4">
 				<p className="text-sm font-semibold">Sync named connectors</p>
 				<p className="text-xs text-muted">

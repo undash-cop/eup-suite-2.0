@@ -55,7 +55,7 @@ These are the product surfaces that ship in the nav.
 |--------|----------|-------|
 | **Clients** | Bill-to parties, GSTIN, address | Shared with delivery context |
 | **Estimates** | Multi-line GST quotations → convert to tax invoice | Zoho Books–lite |
-| **GST Invoices** | Invoice series, HSN/SAC, CGST/SGST/IGST, PDF, payment status, credit notes (basic) | India-first |
+| **GST Invoices** | Invoice series, HSN/SAC, CGST/SGST/IGST, PDF, payment status, credit notes (basic), vendor bills for input tax credit, monthly GSTR-1 JSON and GSTR-3B summary | India-first. Filing stays with the company or CA. |
 
 ### People
 
@@ -71,8 +71,8 @@ These are the product surfaces that ship in the nav.
 | Area | Includes |
 |------|----------|
 | **Company profile** | Legal name, CIN, GSTIN, address/state, logo, bank/UPI, signatory (shipping) |
-| **Users** | Owner / Member (2–3 seats); thin roles. Owners change company, payments, seats, billing, privacy, series, and connectors. |
-| **Billing** | EUP subscription (INR + GST invoice to the customer) |
+| **Users** | Owner / Member seats follow the plan: Solo 1, Team 3, Studio 10, Custom the saved seat count. Thin roles. Owners change company, payments, seats, billing, privacy, series, and connectors. |
+| **Billing** | EUP subscription (INR + GST invoice to the customer): Solo ₹49, Team ₹99, Studio ₹249 per month, pre-GST, plus Custom |
 | **Custom fields** | Advanced; available but not a heavy top-level “admin suite” |
 
 ### AI layer (not a nav module)
@@ -85,6 +85,7 @@ Embedded across Home, Tasks, CRM lite, Projects/Timesheets, Invoices, ATS:
 - Unpaid invoice reminders
 - Timesheet → invoice line suggestions
 - Project risk / overdue signals
+- Help chat on the public site and in the signed-in app, for product questions
 
 ---
 
@@ -119,7 +120,7 @@ Required to compete and operate in the **2027 India** market. Ship as platform c
 ## Explicitly out of scope (until scope file changes)
 
 - Full MailBox (Inbox/Draft/Trash product)
-- Helpdesk / call center / FAQ bot suite
+- Helpdesk / call center suite. A product help chat for EUP customers is in scope; a tenant support desk for their own customers is not.
 - E-commerce / inventory / sellers
 - Payroll / PF / ESI / assets register
 - DNS / website builder / gallery hosting (form **embed plugin** under Grow → Forms is in scope; full site builder is not)
@@ -178,7 +179,9 @@ Not a website builder. Lite capture + measurement for sites the founder already 
 
 - Deals pipeline (shipping): one board on top of leads with stages qualified, proposal, negotiation, won, lost
 - Deeper GST (shipping): extra invoice series with a default, credit notes that keep the GST split and cannot exceed the remaining total, IRP-shaped e-invoice JSON, and recording an IRN after the CA or GSP files it. NIC filing stays out.
-- Integration sync jobs (shipping): on-demand refresh for payment merchants, WhatsApp reminder scan, and the Google Calendar subscribe feed. No Zapier marketplace, WhatsApp send API, or Google OAuth.
+- Integration sync jobs (shipping): on-demand refresh for payment merchants, WhatsApp reminder scan, and the Google Calendar subscribe feed. No Zapier marketplace or Google OAuth.
+- WhatsApp Cloud API (shipping): each company can save its own phone number id and access token, then send a follow-up from the draft. Without those credentials, follow-ups still open a WhatsApp draft.
+- Billing plans: Solo, Team, Studio, and Custom. Custom uses the seat count and monthly price saved on the subscription.
 
 Still deferred: MailBox UI, helpdesk suite, payroll / PF / ESI, attribution / ad platforms.
 
@@ -223,7 +226,7 @@ Settings
 | Blog & SEO | Lite public posts, canonical/OG tags, sitemap of posts and forms |
 | Schedule | Phase 1b: Calendly-lite booking → CRM/ATS pipeline |
 | Marketing lite | Lists, tags, nurture notes, and per-lead follow-up prompts |
-| Clients + Estimates + GST Invoices | Phase 1 multi-line invoices; Phase 2a estimates → convert; clients CSV; multi-series, GST credit notes, e-invoice JSON |
+| Clients + Estimates + GST Invoices | Multi-line invoices, estimates, credit notes, vendor bills, monthly GSTR-1 JSON, GSTR-3B cash payable, and CA packs. Filing stays with the company or CA. |
 | ATS | Implemented (pipeline + hire → team user) |
 | AI layer | Implemented (home brief, follow-ups, summarize, project risk, reminders) |
 | Platform must-haves (WhatsApp, Razorpay, DPDP, onboarding, INR billing) | Implemented in Settings + invoice flows |

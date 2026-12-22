@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { MarketingCta, MarketingHero, MarketingSection } from '@/components/marketing/MarketingChrome';
 import { WhatsAppThreadDemo } from '@/components/marketing/WhatsAppThreadDemo';
 import { Button } from '@/components/ui/Button';
+import { WhatsAppSetupGuide } from '@/components/app/WhatsAppSetupGuide';
 
 const uses = [
 	{
@@ -43,6 +44,11 @@ export function WhatsAppPage() {
 							AI drafts
 						</Button>
 					</Link>
+					<a href="#setup">
+						<Button variant="ghost" size="lg">
+							API token setup
+						</Button>
+					</a>
 				</div>
 			</MarketingHero>
 
@@ -85,6 +91,20 @@ export function WhatsAppPage() {
 					))}
 				</div>
 			</MarketingSection>
+
+			<section id="setup" className="border-t border-line bg-paper section-pad">
+				<div className="mx-auto max-w-3xl px-4 md:px-6">
+					<p className="eyebrow text-teal-deep">Cloud API</p>
+					<h2 className="display-lg mt-3 text-ink">Create the WhatsApp API token</h2>
+					<p className="mt-4 text-base text-muted">
+						Each company uses its own Meta app. EUP stores the phone number id and token, then sends
+						from the follow-up draft.
+					</p>
+					<div className="mt-8">
+						<WhatsAppSetupGuide />
+					</div>
+				</div>
+			</section>
 
 			<section className="border-t border-line bg-canvas section-pad">
 				<div className="mx-auto max-w-6xl px-4 md:px-6">

@@ -32,7 +32,7 @@ const connectors = [
 	{
 		name: 'Exports',
 		where: 'Invoices · Leads · Timesheets',
-		body: 'Excel/PDF packs your CA can open, plus e-invoice JSON. NIC filing stays with the CA or GSP.',
+		body: 'Excel/PDF packs your CA can open, plus e-invoice JSON. NIC IRN generation starts after ERP registration and the company saves its e-invoice API user.',
 	},
 	{
 		name: 'OpenRouter AI',

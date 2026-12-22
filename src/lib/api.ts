@@ -77,6 +77,13 @@ function jsonBody(data: unknown): RequestInit {
 export const v2 = {
 	home: () => apiFetch<HomeSummary>('/home'),
 	aiBrief: () => apiFetch<AiBrief>('/ai/brief'),
+	helpChat: (messages: { role: 'user' | 'assistant'; content: string }[], signedIn: boolean) =>
+		apiFetch<{
+			reply: string;
+			source: 'model' | 'guide';
+			links: { title: string; href: string }[];
+			resolved?: boolean;
+		}>(signedIn ? '/ai/help-chat' : '/public/help-chat', { method: 'POST', ...jsonBody({ messages }) }),
 
 	tasks: () => apiFetch<Task[]>('/tasks'),
 	createTask: (data: Partial<Task> & { title: string }) =>
@@ -332,8 +339,96 @@ export const v2 = {
 	creditNote: (id: string, data: { amount: number; reason?: string; issue_date?: string; series_id?: string }) =>
 		apiFetch<Invoice>(`/invoices/${id}/credit-notes`, { method: 'POST', ...jsonBody(data) }),
 	einvoice: (id: string) => apiFetch<EinvoiceExport>(`/invoices/${id}/einvoice`),
+	einvoicePack: (month: string) =>
+		apiFetch<{
+			month: string;
+			count: number;
+			ready: number;
+			not_ready: number;
+			documents: { number: string; ready: boolean; warnings: string[]; payload: Record<string, unknown> }[];
+		}>(`/exports/einvoice-pack?month=${encodeURIComponent(month)}`),
+	gstrPack: (month: string) =>
+		apiFetch<{
+			month: string;
+			counts: { documents: number; b2b: number; b2cl: number; b2cs: number; cdnr: number; cdnur: number };
+			totals: { net: { taxable_value: string; total: string } };
+			warnings: string[];
+			purchases: { bill_number: string }[];
+			gstr3b: { cash_payable?: { igst: string; cgst: string; sgst: string } };
+		}>(`/exports/gstr-pack?month=${encodeURIComponent(month)}`),
+	gstr1Json: (month: string) =>
+		apiFetch<{
+			filename: string;
+			warnings: string[];
+			document: { gstin: string; fp: string; b2b?: unknown[]; b2cl?: unknown[]; b2cs?: unknown[] };
+		}>(`/exports/gstr1-json?month=${encodeURIComponent(month)}`),
+	gstr3bOutward: (month: string) =>
+		apiFetch<{
+			month: string;
+			note: string;
+			table_3_1_a: { taxable_value: string; igst: string; cgst: string; sgst: string };
+			table_3_2: { pos: string; taxable_value: string; igst: string }[];
+			table_4_a: { igst: string; cgst: string; sgst: string };
+			net_tax: { igst: string; cgst: string; sgst: string };
+			cash_payable: { igst: string; cgst: string; sgst: string };
+			credit_carried: { igst: string; cgst: string; sgst: string };
+		}>(`/exports/gstr3b-outward?month=${encodeURIComponent(month)}`),
+	purchases: (month: string) =>
+		apiFetch<PurchaseBill[]>(`/purchases?month=${encodeURIComponent(month)}`),
+	createPurchase: (data: {
+		vendor_name: string;
+		vendor_gstin?: string;
+		vendor_state: string;
+		bill_number: string;
+		bill_date: string;
+		taxable_value: number;
+		gst_rate: number;
+		itc_eligible: boolean;
+		notes?: string;
+	}) => apiFetch<PurchaseBill>('/purchases', { method: 'POST', ...jsonBody(data) }),
+	updatePurchase: (
+		id: string,
+		data: {
+			vendor_name: string;
+			vendor_gstin?: string;
+			vendor_state: string;
+			bill_number: string;
+			bill_date: string;
+			taxable_value: number;
+			gst_rate: number;
+			itc_eligible: boolean;
+			notes?: string;
+		},
+	) => apiFetch<PurchaseBill>(`/purchases/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deletePurchase: (id: string) => apiFetch<void>(`/purchases/${id}`, { method: 'DELETE' }),
 	recordIrn: (id: string, data: { irn: string; ack_no?: string; ack_date?: string }) =>
 		apiFetch<Invoice>(`/invoices/${id}/irn`, { method: 'POST', ...jsonBody(data) }),
+	generateIrn: (id: string) =>
+		apiFetch<InvoiceDetail>(`/invoices/${id}/einvoice/generate`, { method: 'POST' }),
+	cancelIrn: (id: string, data: { reason: string; remark?: string }) =>
+		apiFetch<InvoiceDetail>(`/invoices/${id}/einvoice/cancel`, { method: 'POST', ...jsonBody(data) }),
+	einvoiceApi: () =>
+		apiFetch<{
+			platform_ready: boolean;
+			environment: string;
+			enabled: boolean;
+			connected: boolean;
+			username: string;
+			password_set: boolean;
+		}>('/organization/einvoice-api'),
+	saveEinvoiceApi: (data: { username?: string; password?: string; enabled?: boolean }) =>
+		apiFetch<{
+			platform_ready: boolean;
+			environment: string;
+			enabled: boolean;
+			connected: boolean;
+			username: string;
+			password_set: boolean;
+		}>('/organization/einvoice-api', { method: 'PUT', ...jsonBody(data) }),
+	testEinvoiceApi: () =>
+		apiFetch<{ ok: boolean; environment: string; gstin: string }>('/organization/einvoice-api/test', {
+			method: 'POST',
+		}),
 	paymentLink: (id: string) => apiFetch<PaymentLink>(`/invoices/${id}/payment-link`, { method: 'POST' }),
 
 	paymentIntegrations: () => apiFetch<PaymentIntegrations>('/organization/payment-integrations'),
@@ -378,6 +473,10 @@ export const v2 = {
 	scanReminders: () => apiFetch<ReminderScan>('/reminders/scan', { method: 'POST' }),
 	sendReminder: (id: string) =>
 		apiFetch<Reminder>(`/reminders/${id}/send`, { method: 'POST' }),
+	sendDueReminders: () =>
+		apiFetch<{ sent: number; failed: { id: string; detail: string }[] }>('/reminders/send-due', {
+			method: 'POST',
+		}),
 
 	aiFollowUp: (data: { entity: string; entity_id?: string; tone?: string }) =>
 		apiFetch<AiFollowUp>('/ai/follow-up', { method: 'POST', ...jsonBody(data) }),
@@ -434,8 +533,54 @@ export const v2 = {
 		}),
 
 	billingSubscription: () => apiFetch<Subscription>('/billing/subscription'),
-	updateBillingSubscription: (data: { plan?: string; seats?: number; billing_email?: string }) =>
-		apiFetch<Subscription>('/billing/subscription', { method: 'PATCH', ...jsonBody(data) }),
+	updateBillingSubscription: (data: {
+		plan?: string;
+		seats?: number;
+		billing_email?: string;
+		billing_interval?: string;
+		amount_inr?: number;
+	}) => apiFetch<Subscription>('/billing/subscription', { method: 'PATCH', ...jsonBody(data) }),
+	whatsappApi: () =>
+		apiFetch<{
+			enabled: boolean;
+			connected: boolean;
+			phone_number_id: string;
+			token_set: boolean;
+			template_language?: string;
+			invoice_template?: string;
+			task_template?: string;
+			interview_template?: string;
+			followup_template?: string;
+			auto_send_reminders?: boolean;
+		}>('/organization/whatsapp-api'),
+	saveWhatsappApi: (data: {
+		phone_number_id?: string;
+		access_token?: string;
+		enabled?: boolean;
+		template_language?: string;
+		invoice_template?: string;
+		task_template?: string;
+		interview_template?: string;
+		followup_template?: string;
+		auto_send_reminders?: boolean;
+	}) =>
+		apiFetch<{
+			enabled: boolean;
+			connected: boolean;
+			phone_number_id: string;
+			token_set: boolean;
+			template_language?: string;
+			invoice_template?: string;
+			task_template?: string;
+			interview_template?: string;
+			followup_template?: string;
+			auto_send_reminders?: boolean;
+		}>('/organization/whatsapp-api', { method: 'PUT', ...jsonBody(data) }),
+	sendWhatsapp: (data: { phone: string; message: string }) =>
+		apiFetch<{ status: string; to: string; channel?: string }>('/whatsapp/send', {
+			method: 'POST',
+			...jsonBody(data),
+		}),
 	billingCheckout: () => apiFetch<Subscription>('/billing/checkout', { method: 'POST' }),
 };
 
@@ -688,6 +833,22 @@ export type Estimate = {
 	}>;
 };
 
+export type PurchaseBill = {
+	id: string;
+	vendor_name: string;
+	vendor_gstin?: string | null;
+	vendor_state: string;
+	bill_number: string;
+	bill_date: string;
+	taxable_value: number;
+	gst_rate: number;
+	cgst_amount: number;
+	sgst_amount: number;
+	igst_amount: number;
+	total: number;
+	itc_eligible: boolean;
+	notes?: string | null;
+};
 export type Invoice = {
 	id: string;
 	number: string;
@@ -717,6 +878,7 @@ export type InvoiceDetail = Invoice & {
 	credit_of_invoice_number?: string | null;
 	irn_ack_no?: string | null;
 	irn_ack_date?: string | null;
+	irn_signed_qr?: string | null;
 	notes?: string | null;
 	credits?: Array<{ id: string; number: string; total: number; issue_date: string }>;
 	lines: Array<{
@@ -984,9 +1146,16 @@ export type Subscription = {
 	gst_amount: number;
 	total_inr: number;
 	billing_email?: string | null;
+	billing_interval?: string;
 	current_period_end?: string | null;
 	checkout_url?: string | null;
-	plans?: Array<{ id: string; label: string; amount_inr: number; seats: number }>;
+	plans?: Array<{
+		id: string;
+		label: string;
+		amount_inr: number;
+		amount_annual_inr?: number;
+		seats: number;
+	}>;
 };
 
 export type HireCandidateResult = { candidate: Candidate; user: OrgUser };

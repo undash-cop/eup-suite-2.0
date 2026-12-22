@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { HelpChat } from '@/components/help/HelpChat';
 import { product } from '@/config/product';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
@@ -32,6 +33,7 @@ const footerColumns = [
 		title: 'Resources',
 		links: [
 			{ to: '/customers', label: 'Customers' },
+			{ to: '/knowledge', label: 'Knowledge base' },
 			{ to: '/faq', label: 'FAQ' },
 			{ to: '/security', label: 'Security' },
 			{ to: '/changelog', label: 'Changelog' },
@@ -112,6 +114,7 @@ export function MarketingShell() {
 								{ to: '/gst', label: 'GST' },
 								{ to: '/compare', label: 'Compare' },
 								{ to: '/faq', label: 'FAQ' },
+								{ to: '/knowledge', label: 'Knowledge base' },
 								{ to: '/about', label: 'About' },
 								{ to: '/contact', label: 'Contact' },
 							].map((link) => (
@@ -198,6 +201,7 @@ export function MarketingShell() {
 					</div>
 				</div>
 			</footer>
+			<HelpChat />
 		</div>
 	);
 }
