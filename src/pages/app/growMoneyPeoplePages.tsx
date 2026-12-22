@@ -47,7 +47,7 @@ import {
 import { useApiMutation, useSafeQuery } from '@/lib/query';
 import { cn } from '@/lib/cn';
 import { invoiceAmountDue, invoiceDisplayStatus, supplyDefaults } from '@/lib/gst';
-import { followUpActions, indiaDateKey } from '@/lib/indiaDate';
+import { followUpActions, indiaDateKey, shiftIndiaDate } from '@/lib/indiaDate';
 
 const LEAD_STAGES = ['new', 'contacted', 'qualified', 'won', 'lost'];
 const ATS_STAGES = ['applied', 'screening', 'interview', 'offer', 'hired', 'rejected'];
@@ -1285,6 +1285,7 @@ export function MarketingPage() {
 	const [nurtureNote, setNurtureNote] = useState('');
 	const [followUpPrompt, setFollowUpPrompt] = useState('');
 	const [followUp, setFollowUp] = useState<MarketingFollowUp | null>(null);
+	const [listError, setListError] = useState('');
 
 	const selectedList = data.find((l) => l.id === selectedListId) ?? null;
 	const members = useSafeQuery(
@@ -1305,6 +1306,7 @@ export function MarketingPage() {
 				emptyTitle="No lists yet"
 				emptyBody="Create a list and add leads for light nurture follow-ups."
 			>
+				{listError ? <p className="mb-3 text-sm text-red-800">{listError}</p> : null}
 				<div className="space-y-4">
 					<div className="grid gap-3 sm:grid-cols-2">
 						{data.map((list) => (
@@ -1401,17 +1403,22 @@ export function MarketingPage() {
 								<Button
 									variant="dark"
 									disabled={saveList.isPending}
-									onClick={() =>
-										void saveList.mutateAsync({
-											id: selectedList.id,
-											tags: tagsText
-												.split(',')
-												.map((tag) => tag.trim())
-												.filter(Boolean),
-											nurture_note: nurtureNote,
-											follow_up_prompt: followUpPrompt,
-										})
-									}
+									onClick={() => {
+										setListError('');
+										void saveList
+											.mutateAsync({
+												id: selectedList.id,
+												tags: tagsText
+													.split(',')
+													.map((tag) => tag.trim())
+													.filter(Boolean),
+												nurture_note: nurtureNote,
+												follow_up_prompt: followUpPrompt,
+											})
+											.catch((err: unknown) =>
+												setListError(apiErrorMessage(err, 'Could not save this list')),
+											);
+									}}
 								>
 									Save list
 								</Button>
@@ -1454,7 +1461,12 @@ export function MarketingPage() {
 															type="button"
 															className="link-action"
 															onClick={() =>
-																void v2.marketingFollowUp(selectedList.id, m.id).then(setFollowUp)
+																void v2
+																	.marketingFollowUp(selectedList.id, m.id)
+																	.then(setFollowUp)
+																	.catch((err: unknown) =>
+																		setListError(apiErrorMessage(err, 'Could not draft this follow-up')),
+																	)
 															}
 														>
 															Draft follow-up
@@ -1491,11 +1503,17 @@ export function MarketingPage() {
 					onClose={() => setOpen(false)}
 					busy={create.isPending}
 					onSubmit={async () => {
-						await create.mutateAsync({ name });
-						setOpen(false);
-						setName('');
+						setListError('');
+						try {
+							await create.mutateAsync({ name });
+							setOpen(false);
+							setName('');
+						} catch (err) {
+							setListError(apiErrorMessage(err, 'Could not create this list'));
+						}
 					}}
 				>
+					{listError ? <p className="text-sm text-red-800">{listError}</p> : null}
 					<Field label="List name">
 						<Input value={name} onChange={(e) => setName(e.target.value)} />
 					</Field>
@@ -1507,10 +1525,16 @@ export function MarketingPage() {
 					onClose={() => setMemberOpen(null)}
 					busy={addMember.isPending}
 					onSubmit={async () => {
-						await addMember.mutateAsync({ listId: memberOpen, lead_id: leadId });
-						setMemberOpen(null);
+						setListError('');
+						try {
+							await addMember.mutateAsync({ listId: memberOpen, lead_id: leadId });
+							setMemberOpen(null);
+						} catch (err) {
+							setListError(apiErrorMessage(err, 'Could not add this lead'));
+						}
 					}}
 				>
+					{listError ? <p className="text-sm text-red-800">{listError}</p> : null}
 					<Field label="Lead">
 						<Select value={leadId} onChange={(e) => setLeadId(e.target.value)}>
 							{(leads.data ?? []).map((lead) => (
@@ -1833,7 +1857,7 @@ export function InvoicesPage() {
 		setClientId(clients.data?.[0]?.id ?? '');
 		setSeriesId(initialSeries);
 		setIssueDate(today());
-		setDueDate('');
+		setDueDate(shiftIndiaDate(today(), 15));
 		setNotes('');
 		setLines([blankInvoiceLine()]);
 		applyClientTax(clients.data?.[0]?.id ?? '');
@@ -3956,13 +3980,17 @@ function PrivacySection() {
 	const [consentPurpose, setConsentPurpose] = useState('marketing');
 	const [consentGranted, setConsentGranted] = useState('true');
 	const [exportResult, setExportResult] = useState<Record<string, unknown> | null>(null);
+	const [privacyError, setPrivacyError] = useState('');
 	const [busy, setBusy] = useState(false);
 
 	const runExport = async () => {
 		setBusy(true);
+		setPrivacyError('');
 		try {
 			const result = await v2.privacyExport({ subject_type: subjectType, subject_id: subjectId });
 			setExportResult(result.data);
+		} catch (err) {
+			setPrivacyError(apiErrorMessage(err, 'Could not export this subject'));
 		} finally {
 			setBusy(false);
 		}
@@ -3971,9 +3999,12 @@ function PrivacySection() {
 	const runDelete = async () => {
 		if (!window.confirm('Anonymize this subject? This cannot be undone.')) return;
 		setBusy(true);
+		setPrivacyError('');
 		try {
 			await v2.privacyDelete({ subject_type: subjectType, subject_id: subjectId });
 			setExportResult(null);
+		} catch (err) {
+			setPrivacyError(apiErrorMessage(err, 'Could not anonymize this subject'));
 		} finally {
 			setBusy(false);
 		}
@@ -4021,14 +4052,19 @@ function PrivacySection() {
 				<Button
 					variant="dark"
 					disabled={recordConsent.isPending || !subjectId.trim() || !consentPurpose.trim()}
-					onClick={() =>
-						void recordConsent.mutateAsync({
-							subject_type: subjectType,
-							subject_id: subjectId.trim(),
-							purpose: consentPurpose.trim(),
-							granted: consentGranted === 'true',
-						})
-					}
+					onClick={() => {
+						setPrivacyError('');
+						void recordConsent
+							.mutateAsync({
+								subject_type: subjectType,
+								subject_id: subjectId.trim(),
+								purpose: consentPurpose.trim(),
+								granted: consentGranted === 'true',
+							})
+							.catch((err: unknown) =>
+								setPrivacyError(apiErrorMessage(err, 'Could not save this consent')),
+							);
+					}}
 				>
 					{recordConsent.isPending ? 'Saving…' : 'Save consent'}
 				</Button>
@@ -4069,6 +4105,7 @@ function PrivacySection() {
 				) : (
 					<p className="text-xs text-muted">Only an owner can export or anonymize a subject.</p>
 				)}
+				{privacyError ? <p className="text-sm text-red-800">{privacyError}</p> : null}
 				{exportResult ? (
 					<pre className="overflow-auto rounded-xl bg-mist px-3 py-2 text-xs text-ink">
 						{JSON.stringify(exportResult, null, 2)}
@@ -4309,10 +4346,12 @@ function ConnectSection() {
 	]);
 	const [url, setUrl] = useState('');
 	const [secret, setSecret] = useState<string | null>(null);
+	const [connectError, setConnectError] = useState('');
 	const latest = sync.data?.latest ?? {};
 
 	return (
 		<div className="space-y-4">
+			{connectError ? <p className="text-sm text-red-800">{connectError}</p> : null}
 			<div className="data-panel space-y-3 px-4 py-4">
 				<p className="text-sm font-semibold">Sync named connectors</p>
 				<p className="text-xs text-muted">
@@ -4320,19 +4359,51 @@ function ConnectSection() {
 					feed. This does not send WhatsApp messages or sign in to Google.
 				</p>
 				<div className="flex flex-wrap gap-2">
-					<Button variant="dark" disabled={runSync.isPending} onClick={() => void runSync.mutateAsync('all')}>
+					<Button
+						variant="dark"
+						disabled={runSync.isPending}
+						onClick={() => {
+							setConnectError('');
+							void runSync.mutateAsync('all').catch((err: unknown) =>
+								setConnectError(apiErrorMessage(err, 'Could not sync connectors')),
+							);
+						}}
+					>
 						Sync all
 					</Button>
-					<Button variant="ghost" disabled={runSync.isPending} onClick={() => void runSync.mutateAsync('payments')}>
+					<Button
+						variant="ghost"
+						disabled={runSync.isPending}
+						onClick={() => {
+							setConnectError('');
+							void runSync.mutateAsync('payments').catch((err: unknown) =>
+								setConnectError(apiErrorMessage(err, 'Could not sync payments')),
+							);
+						}}
+					>
 						Payments
 					</Button>
-					<Button variant="ghost" disabled={runSync.isPending} onClick={() => void runSync.mutateAsync('whatsapp')}>
+					<Button
+						variant="ghost"
+						disabled={runSync.isPending}
+						onClick={() => {
+							setConnectError('');
+							void runSync.mutateAsync('whatsapp').catch((err: unknown) =>
+								setConnectError(apiErrorMessage(err, 'Could not sync WhatsApp reminders')),
+							);
+						}}
+					>
 						WhatsApp
 					</Button>
 					<Button
 						variant="ghost"
 						disabled={runSync.isPending}
-						onClick={() => void runSync.mutateAsync('google_calendar')}
+						onClick={() => {
+							setConnectError('');
+							void runSync.mutateAsync('google_calendar').catch((err: unknown) =>
+								setConnectError(apiErrorMessage(err, 'Could not sync the calendar feed')),
+							);
+						}}
 					>
 						Google Calendar
 					</Button>
@@ -4364,7 +4435,16 @@ function ConnectSection() {
 						Copy feed URL
 					</Button>
 					{isOwner ? (
-					<Button variant="ghost" onClick={() => void rotate.mutateAsync()}>
+					<Button
+						variant="ghost"
+						onClick={() => {
+							if (!window.confirm('Rotate the calendar feed URL? The old link will stop working.')) return;
+							setConnectError('');
+							void rotate.mutateAsync().catch((err: unknown) =>
+								setConnectError(apiErrorMessage(err, 'Could not rotate the calendar feed')),
+							);
+						}}
+					>
 						Rotate URL
 					</Button>
 					) : null}
@@ -4386,12 +4466,18 @@ function ConnectSection() {
 					<Button
 						variant="ghost"
 						disabled={!url.trim() || create.isPending}
-						onClick={() =>
-							void create.mutateAsync(url.trim()).then((row) => {
-								setSecret(row.secret ?? null);
-								setUrl('');
-							})
-						}
+						onClick={() => {
+							setConnectError('');
+							void create
+								.mutateAsync(url.trim())
+								.then((row) => {
+									setSecret(row.secret ?? null);
+									setUrl('');
+								})
+								.catch((err: unknown) =>
+									setConnectError(apiErrorMessage(err, 'Could not add this webhook')),
+								);
+						}}
 					>
 						Add webhook
 					</Button>
@@ -4409,7 +4495,17 @@ function ConnectSection() {
 								{hook.last_error ? ` · ${hook.last_error}` : ''}
 							</span>
 							{isOwner ? (
-							<button type="button" className="link-danger" onClick={() => void remove.mutateAsync(hook.id)}>
+							<button
+								type="button"
+								className="link-danger"
+								onClick={() => {
+									if (!window.confirm(`Delete webhook ${hook.url}?`)) return;
+									setConnectError('');
+									void remove.mutateAsync(hook.id).catch((err: unknown) =>
+										setConnectError(apiErrorMessage(err, 'Could not delete this webhook')),
+									);
+								}}
+							>
 								Delete
 							</button>
 							) : null}
