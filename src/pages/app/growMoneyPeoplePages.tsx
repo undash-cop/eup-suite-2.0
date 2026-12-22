@@ -1449,6 +1449,10 @@ export function MarketingPage() {
 									<div className="rounded-xl bg-mist px-3 py-2 text-sm">
 										<p className="font-semibold">{followUp.lead_name}</p>
 										<p className="mt-1 whitespace-pre-wrap">{followUp.message}</p>
+										<WhatsAppSendButton
+											phone={(leads.data ?? []).find((lead) => lead.id === followUp.lead_id)?.phone}
+											message={followUp.message}
+										/>
 										{followUp.whatsapp_url ? (
 											<a
 												href={followUp.whatsapp_url}
@@ -3951,7 +3955,12 @@ function BillingSection() {
 							});
 						}}
 					>
-						{(sub.plans ?? []).map((p) => {
+						{[
+							...(sub.plans ?? []),
+							...((sub.plans ?? []).some((plan) => plan.id === 'custom')
+								? []
+								: [{ id: 'custom', label: 'Custom', amount_inr: 0, seats: 0 }]),
+						].map((p) => {
 							const price = interval === 'annual' ? (p.amount_annual_inr ?? p.amount_inr) : p.amount_inr;
 							const priceLabel = p.id === 'custom' ? 'Custom' : `₹${Number(price).toLocaleString('en-IN')}`;
 							const seatLabel = p.id === 'custom' ? 'seats you set' : `${p.seats} ${p.seats === 1 ? 'seat' : 'seats'}`;
