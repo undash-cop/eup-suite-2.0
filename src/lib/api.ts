@@ -830,6 +830,8 @@ export type Organization = {
 	logo_url?: string | null;
 	contact_email?: string | null;
 	contact_phone?: string | null;
+	signatory_name?: string | null;
+	signatory_title?: string | null;
 	payment_integrations?: PaymentIntegrations;
 };
 export type OrgUser = {

@@ -1698,6 +1698,14 @@ export function InvoicesPage() {
 						>
 							Export CSV
 						</Button>
+						<Button
+							variant="ghost"
+							onClick={() =>
+								void downloadAuthenticatedCsv('/exports/invoice-lines.csv', 'invoice-lines.csv')
+							}
+						>
+							Export lines
+						</Button>
 						<Button variant="ghost" onClick={() => void runRecurring.mutateAsync()}>
 							Issue due recurring
 						</Button>
@@ -2724,6 +2732,8 @@ export function SettingsPage() {
 		logo_url: '',
 		contact_email: '',
 		contact_phone: '',
+		signatory_name: '',
+		signatory_title: '',
 	};
 	const { data } = useSafeQuery(['organization'], v2.organization, empty);
 	const update = useApiMutation(v2.updateOrganization, ['organization']);
@@ -2864,6 +2874,19 @@ export function SettingsPage() {
 							onChange={(e) =>
 								setForm({ ...current, bank_upi: { ...bank, ifsc: e.target.value } })
 							}
+						/>
+					</Field>
+					<Field label="Signatory name">
+						<Input
+							value={current.signatory_name ?? ''}
+							onChange={(e) => setForm({ ...current, signatory_name: e.target.value })}
+						/>
+					</Field>
+					<Field label="Signatory title">
+						<Input
+							value={current.signatory_title ?? ''}
+							onChange={(e) => setForm({ ...current, signatory_title: e.target.value })}
+							placeholder="Director"
 						/>
 					</Field>
 					<Field label="WhatsApp business number">
