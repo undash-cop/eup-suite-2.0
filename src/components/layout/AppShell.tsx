@@ -168,7 +168,7 @@ export function AppShell() {
 					) : null}
 				</AnimatePresence>
 			</div>
-			<HelpChat signedIn />
+			<HelpChat signedIn accountEmail={auth.profile?.email} />
 		</CommandPaletteProvider>
 	);
 }

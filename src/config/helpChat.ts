@@ -4,6 +4,7 @@ export type HelpChatReply = {
 	reply: string;
 	source: 'model' | 'guide';
 	links: HelpLink[];
+	resolved: boolean;
 };
 
 const answers: { keys: string[]; reply: string; links: HelpLink[] }[] = [
@@ -58,15 +59,32 @@ const answers: { keys: string[]; reply: string; links: HelpLink[] }[] = [
 export function localHelpAnswer(question: string): HelpChatReply {
 	const text = question.toLowerCase();
 	const match = answers.find((item) => item.keys.some((key) => text.includes(key)));
-	if (match) return { reply: match.reply, source: 'guide', links: match.links };
+	if (match) return { reply: match.reply, source: 'guide', links: match.links, resolved: true };
 	return {
-		reply: 'I am Mira. I can help with signup, GST invoices, pricing, WhatsApp setup, payments, and where each module lives. Ask one of those, or open the knowledge base and FAQ.',
+		reply: 'I am Mira. I could not answer that from the product guide. You can email this chat export to support.',
 		source: 'guide',
 		links: [
 			{ title: 'Knowledge base', href: '/knowledge' },
 			{ title: 'FAQ', href: '/faq' },
 		],
+		resolved: false,
 	};
+}
+
+export function chatExportText(
+	messages: { role: 'user' | 'assistant'; content: string }[],
+	details: { page: string; signedIn: boolean; email?: string },
+) {
+	return [
+		'EUP Suite chat export',
+		`Page: ${details.page}`,
+		`Signed in: ${details.signedIn ? 'yes' : 'no'}`,
+		details.email ? `Account: ${details.email}` : '',
+		'',
+		...messages.map((message) => `${message.role === 'user' ? 'Customer' : 'Mira'}: ${message.content}`),
+	]
+		.filter((line, index, lines) => line !== '' || lines[index - 1] !== '')
+		.join('\n');
 }
 
 export const helpSuggestions = [

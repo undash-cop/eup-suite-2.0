@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MiraAvatar } from '@/components/help/MiraAvatar';
-import { helpSuggestions, localHelpAnswer, type HelpChatReply } from '@/config/helpChat';
+import { chatExportText, helpSuggestions, localHelpAnswer, type HelpChatReply } from '@/config/helpChat';
+import { product } from '@/config/product';
 import { v2 } from '@/lib/api';
 import { cn } from '@/lib/cn';
 
@@ -9,23 +10,58 @@ type ChatMessage = {
 	role: 'user' | 'assistant';
 	content: string;
 	links?: HelpChatReply['links'];
+	resolved?: boolean;
 };
 
-export function HelpChat({ signedIn = false }: { signedIn?: boolean }) {
+function downloadExport(text: string) {
+	const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+	const url = URL.createObjectURL(blob);
+	const link = document.createElement('a');
+	link.href = url;
+	link.download = 'eup-mira-chat-export.txt';
+	link.click();
+	URL.revokeObjectURL(url);
+}
+
+export function HelpChat({ signedIn = false, accountEmail }: { signedIn?: boolean; accountEmail?: string }) {
 	const [open, setOpen] = useState(false);
 	const [draft, setDraft] = useState('');
 	const [pending, setPending] = useState(false);
+	const [needsSupport, setNeedsSupport] = useState(false);
 	const [messages, setMessages] = useState<ChatMessage[]>([
 		{
 			role: 'assistant',
 			content: 'Hi, I am Mira. Ask about signup, GST invoices, pricing, WhatsApp, or payments, and I will point you to the right screen.',
+			resolved: true,
 		},
 	]);
 	const endRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
 		endRef.current?.scrollIntoView({ block: 'end' });
-	}, [messages, open, pending]);
+	}, [messages, open, pending, needsSupport]);
+
+	function exportText(current: ChatMessage[]) {
+		return chatExportText(current, {
+			page: window.location.href,
+			signedIn,
+			email: accountEmail,
+		});
+	}
+
+	function emailSupport(current: ChatMessage[]) {
+		const exported = exportText(current);
+		downloadExport(exported);
+		const subject = encodeURIComponent(`${product.shortName} support · Mira chat`);
+		const body = encodeURIComponent(
+			[
+				'Please help with this question. The chat export is attached as eup-mira-chat-export.txt.',
+				'',
+				exported,
+			].join('\n'),
+		);
+		window.location.href = `mailto:${product.salesEmail}?subject=${subject}&body=${body}`;
+	}
 
 	async function ask(question: string) {
 		const text = question.trim();
@@ -34,16 +70,27 @@ export function HelpChat({ signedIn = false }: { signedIn?: boolean }) {
 		setMessages(nextMessages);
 		setDraft('');
 		setPending(true);
+		setNeedsSupport(false);
 		let answer: HelpChatReply;
 		try {
-			answer = await v2.helpChat(
+			const response = await v2.helpChat(
 				nextMessages.map((item) => ({ role: item.role, content: item.content })),
 				signedIn,
 			);
+			answer = {
+				reply: response.reply,
+				source: response.source,
+				links: response.links,
+				resolved: response.resolved ?? !response.reply.includes('could not answer'),
+			};
 		} catch {
 			answer = localHelpAnswer(text);
 		}
-		setMessages((current) => [...current, { role: 'assistant', content: answer.reply, links: answer.links }]);
+		setMessages((current) => [
+			...current,
+			{ role: 'assistant', content: answer.reply, links: answer.links, resolved: answer.resolved },
+		]);
+		setNeedsSupport(!answer.resolved);
 		setPending(false);
 	}
 
@@ -79,25 +126,47 @@ export function HelpChat({ signedIn = false }: { signedIn?: boolean }) {
 										message.role === 'user' ? 'bg-ink text-paper' : 'bg-canvas text-ink',
 									)}
 								>
-								<p>{message.content}</p>
-								{message.links?.length ? (
-									<div className="mt-2 flex flex-wrap gap-2">
-										{message.links.map((link) => (
-											<Link
-												key={link.href}
-												to={link.href}
-												className="text-xs font-semibold text-teal-deep underline"
-												onClick={() => setOpen(false)}
-											>
-												{link.title}
-											</Link>
-										))}
-									</div>
-								) : null}
+									<p>{message.content}</p>
+									{message.links?.length ? (
+										<div className="mt-2 flex flex-wrap gap-2">
+											{message.links.map((link) => (
+												<Link
+													key={link.href}
+													to={link.href}
+													className="text-xs font-semibold text-teal-deep underline"
+													onClick={() => setOpen(false)}
+												>
+													{link.title}
+												</Link>
+											))}
+										</div>
+									) : null}
 								</div>
 							</div>
 						))}
 						{pending ? <p className="text-xs text-muted">Looking that up…</p> : null}
+						{needsSupport ? (
+							<div className="rounded-2xl border border-line bg-canvas px-3 py-3">
+								<p className="text-sm text-ink">Mira could not answer this. Email the chat export to support.</p>
+								<div className="mt-2 flex flex-wrap gap-2">
+									<button
+										type="button"
+										className="rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-paper"
+										onClick={() => emailSupport(messages)}
+									>
+										Email support
+									</button>
+									<button
+										type="button"
+										className="rounded-full border border-line px-3 py-1.5 text-xs font-semibold"
+										onClick={() => downloadExport(exportText(messages))}
+									>
+										Download chat export
+									</button>
+								</div>
+								<p className="mt-2 text-xs text-muted">Support: {product.salesEmail}</p>
+							</div>
+						) : null}
 						<div ref={endRef} />
 					</div>
 					<div className="flex flex-wrap gap-2 border-t border-line px-4 py-2">
