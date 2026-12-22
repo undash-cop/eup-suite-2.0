@@ -43,27 +43,41 @@ function parseTagsInput(value: string): string[] {
 		.filter(Boolean);
 }
 
-function startOfDay(d: Date) {
-	const x = new Date(d);
-	x.setHours(0, 0, 0, 0);
-	return x;
+function indiaDateKey(value: Date) {
+	return value.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 }
 
-function endOfWeek(d: Date) {
-	const x = startOfDay(d);
-	const day = x.getDay();
-	const diff = day === 0 ? 0 : 7 - day;
-	x.setDate(x.getDate() + diff);
-	x.setHours(23, 59, 59, 999);
-	return x;
+function indiaClock(value: Date) {
+	const parts = new Intl.DateTimeFormat('en-GB', {
+		timeZone: 'Asia/Kolkata',
+		hour: '2-digit',
+		minute: '2-digit',
+		hourCycle: 'h23',
+	}).formatToParts(value);
+	const hour = parts.find((part) => part.type === 'hour')?.value ?? '00';
+	const minute = parts.find((part) => part.type === 'minute')?.value ?? '00';
+	return `${hour}:${minute}`;
+}
+
+function indiaDayStart(now = new Date()) {
+	return new Date(`${indiaDateKey(now)}T00:00:00+05:30`);
+}
+
+function indiaWeekEnd(now = new Date()) {
+	const weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(now);
+	const order = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+	const index = Math.max(0, order.indexOf(weekday));
+	const [year, month, day] = indiaDateKey(now).split('-').map(Number);
+	const endKey = new Date(Date.UTC(year, month - 1, day + (6 - index))).toISOString().slice(0, 10);
+	return new Date(`${endKey}T23:59:59.999+05:30`);
 }
 
 function taskDueBucket(task: Task, now = new Date()): 'overdue' | 'this_week' | 'later' | 'none' {
 	if (!task.due_at) return 'none';
 	const due = new Date(task.due_at);
 	if (Number.isNaN(due.getTime())) return 'none';
-	if (due < startOfDay(now) && task.status !== 'done' && task.status !== 'cancelled') return 'overdue';
-	if (due <= endOfWeek(now)) return 'this_week';
+	if (due < indiaDayStart(now) && task.status !== 'done' && task.status !== 'cancelled') return 'overdue';
+	if (due <= indiaWeekEnd(now)) return 'this_week';
 	return 'later';
 }
 
@@ -72,13 +86,17 @@ function pad2(value: number) {
 }
 
 function localDateKey(value: Date) {
-	return `${value.getFullYear()}-${pad2(value.getMonth() + 1)}-${pad2(value.getDate())}`;
+	return indiaDateKey(value);
 }
 
 function toDatetimeLocal(iso: string) {
 	const value = new Date(iso);
 	if (Number.isNaN(value.getTime())) return '';
-	return `${localDateKey(value)}T${pad2(value.getHours())}:${pad2(value.getMinutes())}`;
+	return `${indiaDateKey(value)}T${indiaClock(value)}`;
+}
+
+function formatIndiaDue(iso: string) {
+	return new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
 }
 
 function dueAtTen(day: Date) {
@@ -207,7 +225,7 @@ function TaskCalendar({
 						if (!day) {
 							return <div key={`empty-${index}`} className="min-h-16 bg-paper md:min-h-24" />;
 						}
-						const key = localDateKey(day);
+						const key = `${day.getFullYear()}-${pad2(day.getMonth() + 1)}-${pad2(day.getDate())}`;
 						const dayTasks = byDay.get(key) ?? [];
 						return (
 							<div
@@ -333,7 +351,7 @@ export function TasksPage() {
 			title,
 			status,
 			description: description || undefined,
-			due_at: due ? new Date(due).toISOString() : undefined,
+			due_at: due ? new Date(`${due}:00+05:30`).toISOString() : undefined,
 			tags: parseTagsInput(tags),
 			owner_user_id: ownerId || null,
 		};
@@ -390,6 +408,9 @@ export function TasksPage() {
 				emptyTitle="No tasks yet"
 				emptyBody="Add your first task to keep delivery moving."
 			>
+				{view === 'list' ? (
+					<p className="mb-2 text-xs text-muted md:hidden">Swipe the table sideways to see due dates and actions.</p>
+				) : null}
 				{view === 'calendar' ? (
 					<TaskCalendar
 						month={month}
@@ -415,7 +436,7 @@ export function TasksPage() {
 						<tbody>
 							{filtered.map((task) => (
 								<tr key={task.id} className="border-t border-line">
-									<td className="px-4 py-3 font-medium">{task.title}</td>
+									<td className="whitespace-nowrap px-4 py-3 font-medium">{task.title}</td>
 									<td className="px-4 py-3">
 										<span
 											className="status-chip"
@@ -429,7 +450,7 @@ export function TasksPage() {
 										{(task.tags ?? []).length ? (
 											<div className="flex flex-wrap gap-1">
 												{(task.tags ?? []).map((tag) => (
-													<span key={tag} className="status-chip" data-tone="neutral">
+													<span key={tag} className="status-chip normal-case" data-tone="neutral">
 														{tag}
 													</span>
 												))}
@@ -439,12 +460,15 @@ export function TasksPage() {
 										)}
 									</td>
 									<td className="px-4 py-3">
-										{task.due_at ? new Date(task.due_at).toLocaleString() : '—'}
+										{task.due_at ? formatIndiaDue(task.due_at) : '—'}
 									</td>
 									<td className="px-4 py-3">
 										<RowActions
 											onEdit={() => startEdit(task)}
-											onDelete={() => void remove.mutateAsync(task.id)}
+											onDelete={() => {
+												if (!window.confirm(`Delete task “${task.title}”?`)) return;
+												void remove.mutateAsync(task.id);
+											}}
 										/>
 									</td>
 								</tr>
@@ -904,7 +928,12 @@ export function TimesheetsPage() {
 									</td>
 									<td className="px-4 py-3">{row.note ?? '—'}</td>
 									<td className="px-4 py-3">
-										<RowActions onDelete={() => void remove.mutateAsync(row.id)} />
+										<RowActions
+											onDelete={() => {
+												if (!window.confirm('Delete this timesheet entry?')) return;
+												void remove.mutateAsync(row.id);
+											}}
+										/>
 									</td>
 								</tr>
 							))}

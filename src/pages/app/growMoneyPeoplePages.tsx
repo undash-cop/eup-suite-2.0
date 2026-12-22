@@ -471,6 +471,7 @@ export function LeadsPage() {
 				emptyBody="Add a lead or publish a form — inbound interest shows up here."
 			>
 				<PipelineBookingBanner target="lead" />
+				<p className="mb-2 text-xs text-muted md:hidden">Swipe the table sideways to see stage and actions.</p>
 				<div className="mb-3 flex flex-wrap gap-2">
 					{LEAD_KIND_FILTERS.map((filter) => (
 						<button
@@ -553,7 +554,10 @@ export function LeadsPage() {
 											<button
 												type="button"
 												className="link-danger"
-												onClick={() => void remove.mutateAsync(lead.id)}
+												onClick={() => {
+													if (!window.confirm(`Delete lead “${lead.name}”?`)) return;
+													void remove.mutateAsync(lead.id);
+												}}
 											>
 												Delete
 											</button>
@@ -1073,7 +1077,13 @@ export function FormsPage() {
 								>
 									{form.is_published ? 'Unpublish' : 'Publish'}
 								</Button>
-								<Button variant="ghost" onClick={() => void remove.mutateAsync(form.id)}>
+								<Button
+									variant="ghost"
+									onClick={() => {
+										if (!window.confirm(`Delete form “${form.title}”?`)) return;
+										void remove.mutateAsync(form.id);
+									}}
+								>
 									Delete
 								</Button>
 							</div>
@@ -1622,7 +1632,10 @@ export function ClientsPage() {
 											<button
 												type="button"
 												className="link-danger"
-												onClick={() => void remove.mutateAsync(client.id)}
+												onClick={() => {
+													if (!window.confirm(`Delete client “${client.name}”?`)) return;
+													void remove.mutateAsync(client.id);
+												}}
 											>
 												Delete
 											</button>

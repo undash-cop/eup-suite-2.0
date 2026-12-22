@@ -81,7 +81,10 @@ export function DealsPage() {
 										<button
 											type="button"
 											className="link-danger mt-2 text-xs"
-											onClick={() => void remove.mutateAsync(deal.id)}
+											onClick={() => {
+												if (!window.confirm(`Delete deal “${deal.title}”?`)) return;
+												void remove.mutateAsync(deal.id);
+											}}
 										>
 											Delete
 										</button>

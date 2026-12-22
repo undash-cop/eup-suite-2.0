@@ -169,7 +169,10 @@ export function SchedulePage() {
 										<button
 											type="button"
 											className="link-danger"
-											onClick={() => void cancel.mutateAsync(b.id)}
+											onClick={() => {
+												if (!window.confirm(`Cancel the booking for ${b.guest_name}?`)) return;
+												void cancel.mutateAsync(b.id);
+											}}
 										>
 											Cancel
 										</button>

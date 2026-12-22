@@ -173,7 +173,10 @@ export function EstimatesPage() {
 												<button
 													type="button"
 													className="link-danger"
-													onClick={() => void remove.mutateAsync(est.id)}
+													onClick={() => {
+														if (!window.confirm(`Delete estimate ${est.number}?`)) return;
+														void remove.mutateAsync(est.id);
+													}}
 												>
 													Delete
 												</button>
