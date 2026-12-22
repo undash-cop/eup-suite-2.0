@@ -10,7 +10,7 @@ export function KnowledgePage() {
 			<MarketingHero
 				eyebrow="Knowledge base"
 				title="From signup to the daily company loop"
-				body="Short videos for each module. Watch them here, or on YouTube once each video is uploaded and its link is added."
+				body="Short videos with voiceovers for each module. Watch them here, or on YouTube once each video is uploaded and its link is added."
 				align="center"
 			/>
 			<section className="bg-canvas section-pad">
