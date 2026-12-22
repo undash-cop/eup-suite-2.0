@@ -439,7 +439,19 @@ export const v2 = {
 		seats?: number;
 		billing_email?: string;
 		billing_interval?: string;
+		amount_inr?: number;
 	}) => apiFetch<Subscription>('/billing/subscription', { method: 'PATCH', ...jsonBody(data) }),
+	whatsappApi: () =>
+		apiFetch<{ enabled: boolean; connected: boolean; phone_number_id: string; token_set: boolean }>(
+			'/organization/whatsapp-api',
+		),
+	saveWhatsappApi: (data: { phone_number_id?: string; access_token?: string; enabled?: boolean }) =>
+		apiFetch<{ enabled: boolean; connected: boolean; phone_number_id: string; token_set: boolean }>(
+			'/organization/whatsapp-api',
+			{ method: 'PUT', ...jsonBody(data) },
+		),
+	sendWhatsapp: (data: { phone: string; message: string }) =>
+		apiFetch<{ status: string; to: string }>('/whatsapp/send', { method: 'POST', ...jsonBody(data) }),
 	billingCheckout: () => apiFetch<Subscription>('/billing/checkout', { method: 'POST' }),
 };
 

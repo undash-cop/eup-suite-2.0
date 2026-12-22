@@ -686,6 +686,7 @@ export function LeadsPage() {
 						<div className="mb-4 space-y-2 rounded-xl bg-mist px-3 py-3 text-sm">
 							<p className="font-semibold text-teal-deep">{draft.summary}</p>
 							<p className="whitespace-pre-wrap text-ink">{draft.message}</p>
+							<WhatsAppSendButton phone={timelineLead.phone} message={draft.message} />
 							{followUpActions(draft, timelineLead.phone).map((a) => (
 									<a
 										key={a.title}
@@ -2472,6 +2473,7 @@ export function InvoicesPage() {
 				>
 					<p className="text-sm font-semibold text-teal-deep">{invoiceDraft.summary}</p>
 					<p className="whitespace-pre-wrap text-sm">{invoiceDraft.message}</p>
+					<WhatsAppSendButton phone={invoiceDraftPhone} message={invoiceDraft.message} />
 					{followUpActions(invoiceDraft, invoiceDraftPhone).map((a) => (
 							<a
 								key={a.title}
@@ -2925,6 +2927,7 @@ export function AtsPage() {
 				>
 					<p className="text-sm font-semibold text-teal-deep">{candDraft.summary}</p>
 					<p className="whitespace-pre-wrap text-sm">{candDraft.message}</p>
+					<WhatsAppSendButton phone={candDraftPhone} message={candDraft.message} />
 					{followUpActions(candDraft, candDraftPhone).map((a) => (
 							<a
 								key={a.title}
@@ -3773,7 +3776,7 @@ function UsersSection() {
 			<div className="flex items-end justify-between gap-3">
 				<div>
 					<p className="text-xs font-semibold uppercase tracking-wide text-muted">Users</p>
-					<p className="mt-1 text-sm text-muted">Owner / Member seats follow the plan on Billing: Solo 1, Team 3, Studio 10.</p>
+					<p className="mt-1 text-sm text-muted">Owner / Member seats follow the plan on Billing: Solo 1, Team 3, Studio 10, or the Custom seat count.</p>
 				</div>
 				{isOwner ? (
 					<Button variant="ghost" onClick={() => setOpen(true)}>
@@ -3902,6 +3905,9 @@ function BillingSection() {
 	const [email, setEmail] = useState('');
 	const [checkoutNote, setCheckoutNote] = useState<string | null>(null);
 	const [billingError, setBillingError] = useState('');
+	const [customSeats, setCustomSeats] = useState('11');
+	const [customPrice, setCustomPrice] = useState('');
+	const [planChoice, setPlanChoice] = useState<string | null>(null);
 	const interval = sub.billing_interval === 'annual' ? 'annual' : 'monthly';
 
 	return (
@@ -3930,26 +3936,75 @@ function BillingSection() {
 			{(sub.plans?.length ?? 0) > 0 ? (
 				<Field label="Plan">
 					<Select
-						value={sub.plan}
+						value={planChoice ?? sub.plan}
 						disabled={!isOwner}
 						onChange={(e) => {
 							setBillingError('');
-							void update.mutateAsync({ plan: e.target.value }).catch((err: unknown) => {
+							const next = e.target.value;
+							if (next === 'custom') {
+								setPlanChoice('custom');
+								return;
+							}
+							setPlanChoice(null);
+							void update.mutateAsync({ plan: next }).catch((err: unknown) => {
 								setBillingError(apiErrorMessage(err, 'Could not change the plan'));
 							});
 						}}
 					>
 						{(sub.plans ?? []).map((p) => {
 							const price = interval === 'annual' ? (p.amount_annual_inr ?? p.amount_inr) : p.amount_inr;
+							const priceLabel = p.id === 'custom' ? 'Custom' : `₹${Number(price).toLocaleString('en-IN')}`;
+							const seatLabel = p.id === 'custom' ? 'seats you set' : `${p.seats} ${p.seats === 1 ? 'seat' : 'seats'}`;
 							return (
 								<option key={p.id} value={p.id}>
-									{p.label} · ₹{Number(price).toLocaleString('en-IN')} · {p.seats}{' '}
-									{p.seats === 1 ? 'seat' : 'seats'}
+									{p.label} · {priceLabel} · {seatLabel}
 								</option>
 							);
 						})}
 					</Select>
 				</Field>
+			) : null}
+			{(planChoice ?? sub.plan) === 'custom' ? (
+				<div className="grid gap-3 sm:grid-cols-2">
+					<Field label="Custom seats">
+						<Input
+							type="number"
+							min={1}
+							disabled={!isOwner}
+							value={customSeats}
+							onChange={(e) => setCustomSeats(e.target.value)}
+						/>
+					</Field>
+					<Field label="Custom monthly price">
+						<Input
+							type="number"
+							min={1}
+							disabled={!isOwner}
+							value={customPrice}
+							onChange={(e) => setCustomPrice(e.target.value)}
+						/>
+					</Field>
+					{isOwner ? (
+						<Button
+							variant="ghost"
+							disabled={update.isPending}
+							onClick={() => {
+								setBillingError('');
+								void update
+									.mutateAsync({
+										plan: 'custom',
+										seats: Number(customSeats),
+										amount_inr: Number(customPrice),
+									})
+									.catch((err: unknown) => {
+										setBillingError(apiErrorMessage(err, 'Could not save the custom plan'));
+									});
+							}}
+						>
+							Save custom plan
+						</Button>
+					) : null}
+				</div>
 			) : null}
 			<Field label="Billing">
 				<Select
@@ -4404,6 +4459,36 @@ function syncLine(run: SyncRun | undefined) {
 	return `${run.status} · ${summary.events ?? 0} calendar events`;
 }
 
+function WhatsAppSendButton({ phone, message }: { phone?: string | null; message: string }) {
+	const api = useSafeQuery(['whatsapp-api'], v2.whatsappApi, {
+		enabled: false,
+		connected: false,
+		phone_number_id: '',
+		token_set: false,
+	});
+	const send = useApiMutation(v2.sendWhatsapp, []);
+	const [note, setNote] = useState('');
+	if (!api.data?.enabled) return null;
+	return (
+		<div className="mt-2">
+			<Button
+				variant="ghost"
+				disabled={send.isPending || !phone || !message.trim()}
+				onClick={() => {
+					setNote('');
+					void send
+						.mutateAsync({ phone: phone || '', message })
+						.then(() => setNote('Sent on WhatsApp.'))
+						.catch((err: unknown) => setNote(apiErrorMessage(err, 'Could not send this WhatsApp message')));
+				}}
+			>
+				{send.isPending ? 'Sending…' : 'Send on WhatsApp'}
+			</Button>
+			{note ? <p className="mt-1 text-xs text-muted">{note}</p> : null}
+		</div>
+	);
+}
+
 function ConnectSection() {
 	const isOwner = useIsOwner();
 	const hooks = useSafeQuery(['webhooks'], v2.webhooks, [] as OutboundWebhook[]);
@@ -4426,11 +4511,71 @@ function ConnectSection() {
 	const [url, setUrl] = useState('');
 	const [secret, setSecret] = useState<string | null>(null);
 	const [connectError, setConnectError] = useState('');
+	const whatsappApi = useSafeQuery(['whatsapp-api'], v2.whatsappApi, {
+		enabled: false,
+		connected: false,
+		phone_number_id: '',
+		token_set: false,
+	});
+	const saveWhatsapp = useApiMutation(v2.saveWhatsappApi, ['whatsapp-api']);
+	const [waPhoneId, setWaPhoneId] = useState('');
+	const [waToken, setWaToken] = useState('');
 	const latest = sync.data?.latest ?? {};
 
 	return (
 		<div className="space-y-4">
 			{connectError ? <p className="text-sm text-red-800">{connectError}</p> : null}
+			<div className="data-panel space-y-3 px-4 py-4">
+				<p className="text-sm font-semibold">WhatsApp Cloud API</p>
+				<p className="text-xs text-muted">
+					Save this company’s WhatsApp phone number id and access token. Follow-ups can then be sent
+					from the draft. Text messages need an open customer chat window. The token is not shown again.
+				</p>
+				<p className="text-xs text-muted">
+					{whatsappApi.data?.connected
+						? `Connected${whatsappApi.data.phone_number_id ? ` · ${whatsappApi.data.phone_number_id}` : ''}`
+						: 'Not connected. Drafts still open WhatsApp.'}
+				</p>
+				{isOwner ? (
+					<>
+						<Field label="Phone number id">
+							<Input
+								value={waPhoneId || whatsappApi.data?.phone_number_id || ''}
+								onChange={(e) => setWaPhoneId(e.target.value)}
+							/>
+						</Field>
+						<Field label="Access token">
+							<Input
+								type="password"
+								value={waToken}
+								onChange={(e) => setWaToken(e.target.value)}
+								placeholder={whatsappApi.data?.token_set ? 'Saved' : 'Paste the Cloud API token'}
+							/>
+						</Field>
+						<Button
+							variant="dark"
+							disabled={saveWhatsapp.isPending}
+							onClick={() => {
+								setConnectError('');
+								void saveWhatsapp
+									.mutateAsync({
+										phone_number_id: waPhoneId || whatsappApi.data?.phone_number_id || '',
+										access_token: waToken || undefined,
+										enabled: true,
+									})
+									.then(() => setWaToken(''))
+									.catch((err: unknown) =>
+										setConnectError(apiErrorMessage(err, 'Could not save WhatsApp API')),
+									);
+							}}
+						>
+							{saveWhatsapp.isPending ? 'Saving…' : 'Save WhatsApp API'}
+						</Button>
+					</>
+				) : (
+					<p className="text-xs text-muted">Only an owner can connect WhatsApp.</p>
+				)}
+			</div>
 			<div className="data-panel space-y-3 px-4 py-4">
 				<p className="text-sm font-semibold">Sync named connectors</p>
 				<p className="text-xs text-muted">

@@ -49,6 +49,19 @@ const tiers = [
 		],
 		cta: { to: '/app', label: 'Start free trial' },
 	},
+	{
+		name: 'Custom',
+		price: 'Custom',
+		period: '',
+		blurb: 'For a company that needs its own seat count and price.',
+		points: [
+			'Seats and monthly price set in Billing',
+			'Everything in Studio',
+			'Annual billing keeps about 2 months',
+			'INR + GST invoice for EUP itself',
+		],
+		cta: { to: '/app/settings', label: 'Set up in Billing' },
+	},
 ];
 
 const included = [
@@ -74,13 +87,13 @@ export function PricingPage() {
 						Fair INR pricing for micro Pvt Ltds
 					</motion.h1>
 					<p className="mx-auto mt-5 max-w-xl text-base text-muted md:text-lg">
-						₹49 Solo · ₹99 Team · ₹249 Studio. Full founder loop on every plan — no feature ladder. GST invoiced. Self-serve.
+						₹49 Solo · ₹99 Team · ₹249 Studio · Custom. Full founder loop on every plan — no feature ladder. GST invoiced. Self-serve.
 					</p>
 				</div>
 			</section>
 
 			<section className="bg-canvas">
-				<div className="mx-auto grid max-w-6xl gap-5 px-4 py-14 md:grid-cols-3 md:gap-6 md:px-6 md:py-20">
+				<div className="mx-auto grid max-w-6xl gap-5 px-4 py-14 md:grid-cols-2 md:gap-6 md:px-6 md:py-20">
 					{tiers.map((tier, i) => (
 						<motion.article
 							key={tier.name}
@@ -102,7 +115,7 @@ export function PricingPage() {
 							<p className="font-display text-xl font-bold">{tier.name}</p>
 							<p className="mt-5 flex items-baseline gap-1">
 								<span className="font-display text-4xl font-extrabold tracking-tight">{tier.price}</span>
-								<span className="text-sm text-muted">{tier.period}</span>
+								{tier.period ? <span className="text-sm text-muted">{tier.period}</span> : null}
 							</p>
 							<p className="mt-1 text-xs font-semibold text-muted">+ 18% GST · billed in INR</p>
 							<p className="mt-3 text-sm leading-relaxed text-muted">{tier.blurb}</p>
@@ -149,9 +162,9 @@ export function PricingPage() {
 						))}
 					</div>
 					<p className="mt-10 text-sm text-muted">
-						Need more than 10 seats?{' '}
+						Custom seats and price can be set in Settings → Billing, or{' '}
 						<a href={mailto} className="font-semibold text-ink underline-offset-2 hover:underline">
-							Email sales
+							email sales
 						</a>
 						.
 					</p>
