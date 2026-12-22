@@ -3773,7 +3773,7 @@ function UsersSection() {
 			<div className="flex items-end justify-between gap-3">
 				<div>
 					<p className="text-xs font-semibold uppercase tracking-wide text-muted">Users</p>
-					<p className="mt-1 text-sm text-muted">Owner / Member seats for a 2–3 person team.</p>
+					<p className="mt-1 text-sm text-muted">Owner / Member seats follow the plan on Billing: Solo 1, Team 3, Studio 10.</p>
 				</div>
 				{isOwner ? (
 					<Button variant="ghost" onClick={() => setOpen(true)}>
@@ -3932,7 +3932,7 @@ function BillingSection() {
 					>
 						{(sub.plans ?? []).map((p) => (
 							<option key={p.id} value={p.id}>
-								{p.label} · ₹{Number(p.amount_inr).toLocaleString('en-IN')} · {p.seats} seats
+								{p.label} · ₹{Number(p.amount_inr).toLocaleString('en-IN')} · {p.seats} {p.seats === 1 ? 'seat' : 'seats'}
 							</option>
 						))}
 					</Select>
