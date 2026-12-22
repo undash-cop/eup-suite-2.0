@@ -6,6 +6,7 @@ import { Modal } from '@/components/ui/Modal';
 import { ModulePage } from '@/components/ui/ModulePage';
 import { runtime } from '@/config/runtime';
 import {
+	apiErrorMessage,
 	downloadAuthenticatedCsv,
 	downloadJsonFile,
 	openAuthenticatedDocument,
@@ -45,6 +46,8 @@ import {
 } from '@/lib/api';
 import { useApiMutation, useSafeQuery } from '@/lib/query';
 import { cn } from '@/lib/cn';
+import { invoiceAmountDue, invoiceDisplayStatus, supplyDefaults } from '@/lib/gst';
+import { followUpActions, indiaDateKey, shiftIndiaDate } from '@/lib/indiaDate';
 
 const LEAD_STAGES = ['new', 'contacted', 'qualified', 'won', 'lost'];
 const ATS_STAGES = ['applied', 'screening', 'interview', 'offer', 'hired', 'rejected'];
@@ -178,7 +181,21 @@ function openPayuHostedForm(action: string, params: Record<string, string>) {
 }
 
 function today() {
-	return new Date().toISOString().slice(0, 10);
+	return indiaDateKey();
+}
+
+function readableSource(source: string | null | undefined) {
+	const value = (source ?? '').trim();
+	if (value.startsWith('form:')) return value.slice(5).trim();
+	if (value.startsWith('booking:')) return value.slice(8).trim();
+	return value;
+}
+
+function readableNote(note: string) {
+	if (!note.startsWith('Form fields: {')) return note;
+	const pairs = [...note.matchAll(/'([^']+)': '([^']*)'/g)];
+	if (!pairs.length) return note;
+	return pairs.map(([, key, value]) => `${key.replace(/_/g, ' ')}: ${value}`).join(' · ');
 }
 
 function formatActivity(event: ActivityEvent) {
@@ -188,11 +205,11 @@ function formatActivity(event: ActivityEvent) {
 		return `Stage ${from} → ${to}`;
 	}
 	if (event.action === 'created') {
-		const source = event.payload.source ? ` via ${String(event.payload.source)}` : '';
-		return `Lead created${source}`;
+		const source = readableSource(event.payload.source ? String(event.payload.source) : '');
+		return source ? `Lead created via ${source}` : 'Lead created';
 	}
 	if (event.action === 'note' || event.action === 'note_added') {
-		return String(event.payload.note ?? event.payload.body ?? 'Note added');
+		return readableNote(String(event.payload.note ?? event.payload.body ?? 'Note added'));
 	}
 	if (event.action === 'email') {
 		const direction = event.payload.direction === 'in' ? 'Received' : 'Sent';
@@ -244,7 +261,7 @@ function PipelineBookingBanner({ target }: { target: 'lead' | 'candidate' }) {
 }
 
 export function LeadsPage() {
-	const { data = [] } = useSafeQuery(['leads'], v2.leads, [] as Lead[]);
+	const { data = [], isLoading } = useSafeQuery(['leads'], v2.leads, [] as Lead[]);
 	const create = useApiMutation(v2.createLead, ['leads', 'home']);
 	const update = useApiMutation(
 		({ id, ...body }: { id: string } & Partial<Lead>) => v2.updateLead(id, body),
@@ -278,6 +295,8 @@ export function LeadsPage() {
 	const [summary, setSummary] = useState<{ lead: Lead; result: AiSummarize } | null>(null);
 	const [summaryBusy, setSummaryBusy] = useState(false);
 	const [importBusy, setImportBusy] = useState(false);
+	const [importError, setImportError] = useState('');
+	const [leadError, setLeadError] = useState('');
 	const importInputRef = useRef<HTMLInputElement>(null);
 
 	const filtered = useMemo(() => {
@@ -309,7 +328,7 @@ export function LeadsPage() {
 			email: lead.email ?? '',
 			phone: lead.phone ?? '',
 			stage: lead.stage,
-			source: lead.source ?? '',
+			source: readableSource(lead.source),
 			company_name: lead.company_name ?? '',
 			kind: lead.kind === 'contact' ? 'contact' : 'lead',
 			tags: (lead.tags ?? []).join(', '),
@@ -332,11 +351,15 @@ export function LeadsPage() {
 	};
 
 	const draftWhatsApp = async (lead: Lead) => {
-		const result = await v2.aiFollowUp({ entity: 'lead', entity_id: lead.id });
-		setDraft(result);
-		if (!timelineLead || timelineLead.id !== lead.id) {
-			await openTimeline(lead);
+		try {
+			const result = await v2.aiFollowUp({ entity: 'lead', entity_id: lead.id });
 			setDraft(result);
+			if (!timelineLead || timelineLead.id !== lead.id) {
+				await openTimeline(lead);
+				setDraft(result);
+			}
+		} catch (err) {
+			setImportError(apiErrorMessage(err, 'Could not draft the WhatsApp follow-up'));
 		}
 	};
 
@@ -396,8 +419,14 @@ export function LeadsPage() {
 					kind: (row.kind === 'contact' ? 'contact' : 'lead') as Lead['kind'],
 				}))
 				.filter((row) => row.name);
-			if (!rows.length) return;
+			if (!rows.length) {
+				setImportError('The CSV needs a header row and at least one name.');
+				return;
+			}
 			await importRows.mutateAsync(rows);
+			setImportError('');
+		} catch (err) {
+			setImportError(apiErrorMessage(err, 'Could not import this CSV'));
 		} finally {
 			setImportBusy(false);
 		}
@@ -450,11 +479,14 @@ export function LeadsPage() {
 						</Button>
 					</>
 				}
-				isEmpty={!data.length}
+				isEmpty={!isLoading && !data.length}
 				emptyTitle="No leads yet"
 				emptyBody="Add a lead or publish a form — inbound interest shows up here."
 			>
 				<PipelineBookingBanner target="lead" />
+				{importError ? <p className="mb-3 text-sm text-red-800">{importError}</p> : null}
+				{leadError ? <p className="mb-3 text-sm text-red-800">{leadError}</p> : null}
+				<p className="mb-2 text-xs text-muted md:hidden">Swipe the table sideways to see stage and actions.</p>
 				<div className="mb-3 flex flex-wrap gap-2">
 					{LEAD_KIND_FILTERS.map((filter) => (
 						<button
@@ -488,13 +520,20 @@ export function LeadsPage() {
 						<tbody>
 							{filtered.map((lead) => (
 								<tr key={lead.id} className="border-t border-line">
-									<td className="px-4 py-3 font-medium">{lead.name}</td>
+									<td className="whitespace-nowrap px-4 py-3 font-medium">{lead.name}</td>
 									<td className="px-4 py-3 capitalize">{lead.kind ?? 'lead'}</td>
 									<td className="px-4 py-3">{lead.company_name ?? '—'}</td>
 									<td className="px-4 py-3">
 										<Select
 											value={lead.stage}
-											onChange={(e) => void update.mutateAsync({ id: lead.id, stage: e.target.value })}
+											onChange={(e) => {
+												setLeadError('');
+												void update
+													.mutateAsync({ id: lead.id, stage: e.target.value })
+													.catch((err: unknown) =>
+														setLeadError(apiErrorMessage(err, 'Could not update this lead')),
+													);
+											}}
 										>
 											{LEAD_STAGES.map((s) => (
 												<option key={s} value={s}>
@@ -537,7 +576,10 @@ export function LeadsPage() {
 											<button
 												type="button"
 												className="link-danger"
-												onClick={() => void remove.mutateAsync(lead.id)}
+												onClick={() => {
+													if (!window.confirm(`Delete lead “${lead.name}”?`)) return;
+													void remove.mutateAsync(lead.id);
+												}}
 											>
 												Delete
 											</button>
@@ -556,11 +598,17 @@ export function LeadsPage() {
 					busy={create.isPending || update.isPending}
 					onSubmit={async () => {
 						const payload = toPayload();
-						if (editing) await update.mutateAsync({ id: editing.id, ...payload });
-						else await create.mutateAsync(payload);
-						setOpen(false);
+						setLeadError('');
+						try {
+							if (editing) await update.mutateAsync({ id: editing.id, ...payload });
+							else await create.mutateAsync(payload);
+							setOpen(false);
+						} catch (err) {
+							setLeadError(apiErrorMessage(err, 'Could not save this lead'));
+						}
 					}}
 				>
+					{leadError ? <p className="text-sm text-red-800">{leadError}</p> : null}
 					<Field label="Name">
 						<Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
 					</Field>
@@ -638,9 +686,7 @@ export function LeadsPage() {
 						<div className="mb-4 space-y-2 rounded-xl bg-mist px-3 py-3 text-sm">
 							<p className="font-semibold text-teal-deep">{draft.summary}</p>
 							<p className="whitespace-pre-wrap text-ink">{draft.message}</p>
-							{draft.actions
-								.filter((a) => a.href && a.href !== '#')
-								.map((a) => (
+							{followUpActions(draft, timelineLead.phone).map((a) => (
 									<a
 										key={a.title}
 										href={a.href}
@@ -868,7 +914,7 @@ function formEmbedSnippet(formId: string, mode: 'iframe' | 'inline' = 'iframe'):
 }
 
 export function FormsPage() {
-	const { data = [] } = useSafeQuery(['forms'], v2.forms, [] as FormDef[]);
+	const { data = [], isLoading } = useSafeQuery(['forms'], v2.forms, [] as FormDef[]);
 	const analytics = useSafeQuery(['analytics'], () => v2.analytics(14), {
 		days: 14,
 		page_views: 0,
@@ -899,11 +945,14 @@ export function FormsPage() {
 	const [responses, setResponses] = useState<FormSubmission[]>([]);
 	const [responsesBusy, setResponsesBusy] = useState(false);
 	const [embedCopied, setEmbedCopied] = useState<string | null>(null);
+	const [formError, setFormError] = useState('');
+	const [publishError, setPublishError] = useState('');
 
 	const openCreate = () => {
 		setEditingForm(null);
 		setTitle('');
 		setFieldDrafts(toFieldDrafts(DEFAULT_FIELDS));
+		setFormError('');
 		setOpen(true);
 	};
 
@@ -911,6 +960,7 @@ export function FormsPage() {
 		setEditingForm(form);
 		setTitle(form.title);
 		setFieldDrafts(toFieldDrafts(form.fields));
+		setFormError('');
 		setOpen(true);
 	};
 
@@ -939,7 +989,7 @@ export function FormsPage() {
 				description="Publish a public link or website embed plugin — every submission becomes a lead."
 				actionLabel="New form"
 				onAction={openCreate}
-				isEmpty={!data.length}
+				isEmpty={!isLoading && !data.length}
 				emptyTitle="No forms yet"
 				emptyBody="Create a capture form, publish it, then share /f/{id} or paste the website plugin snippet."
 			>
@@ -949,7 +999,7 @@ export function FormsPage() {
 							<p className="text-sm font-semibold">Lead generation · last 14 days</p>
 							<p className="text-xs text-muted">
 								{analytics.data?.form_views ?? 0} form views · {analytics.data?.form_submits ?? 0} submits ·{' '}
-								{analytics.data?.conversion ?? 0}% conversion · source is the form title
+								{analytics.data?.conversion ?? 0}% conversion
 							</p>
 						</div>
 						{org.data?.id ? (
@@ -971,13 +1021,14 @@ export function FormsPage() {
 								<li key={row.form_id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
 									<span className="font-semibold">{row.title}</span>
 									<span className="text-xs text-muted">
-										{row.views} views · {row.submits} leads · {row.conversion}% · {row.source}
+										{row.views} views · {row.submits} leads · {row.conversion}%
 									</span>
 								</li>
 							))}
 						</ul>
 					) : null}
 				</div>
+				{publishError ? <p className="text-sm text-red-800">{publishError}</p> : null}
 				<div className="space-y-3">
 					{data.map((form) => (
 						<div
@@ -1051,13 +1102,24 @@ export function FormsPage() {
 								</Button>
 								<Button
 									variant="ghost"
-									onClick={() =>
-										void update.mutateAsync({ id: form.id, is_published: !form.is_published })
-									}
+									onClick={() => {
+										setPublishError('');
+										void update
+											.mutateAsync({ id: form.id, is_published: !form.is_published })
+											.catch((err: unknown) =>
+												setPublishError(apiErrorMessage(err, 'Could not update this form')),
+											);
+									}}
 								>
 									{form.is_published ? 'Unpublish' : 'Publish'}
 								</Button>
-								<Button variant="ghost" onClick={() => void remove.mutateAsync(form.id)}>
+								<Button
+									variant="ghost"
+									onClick={() => {
+										if (!window.confirm(`Delete form “${form.title}”?`)) return;
+										void remove.mutateAsync(form.id);
+									}}
+								>
 									Delete
 								</Button>
 							</div>
@@ -1073,25 +1135,35 @@ export function FormsPage() {
 					busy={create.isPending || update.isPending}
 					onSubmit={async () => {
 						const fields = draftsToFields(fieldDrafts);
-						if (editingForm) {
-							await update.mutateAsync({
-								id: editingForm.id,
-								title: title.trim() || editingForm.title,
-								fields,
-							});
-						} else {
-							await create.mutateAsync({
-								title,
-								is_published: false,
-								fields,
-							});
+						if (!fields.length) {
+							setFormError('Add at least one field with a label.');
+							return;
 						}
-						setOpen(false);
+						try {
+							if (editingForm) {
+								await update.mutateAsync({
+									id: editingForm.id,
+									title: title.trim() || editingForm.title,
+									fields,
+								});
+							} else {
+								await create.mutateAsync({
+									title,
+									is_published: false,
+									fields,
+								});
+							}
+							setFormError('');
+							setOpen(false);
+						} catch (err) {
+							setFormError(apiErrorMessage(err, 'Could not save this form'));
+						}
 					}}
 				>
 					<Field label="Title">
 						<Input value={title} onChange={(e) => setTitle(e.target.value)} />
 					</Field>
+					{formError ? <p className="text-sm text-red-800">{formError}</p> : null}
 					<p className="text-xs font-semibold text-muted">Fields</p>
 					<FormFieldBuilder fields={fieldDrafts} onChange={setFieldDrafts} />
 				</Modal>
@@ -1209,7 +1281,7 @@ export function FormsPage() {
 }
 
 export function MarketingPage() {
-	const { data = [] } = useSafeQuery(['marketing'], v2.marketingLists, [] as MarketingList[]);
+	const { data = [], isLoading } = useSafeQuery(['marketing'], v2.marketingLists, [] as MarketingList[]);
 	const leads = useSafeQuery(['leads'], v2.leads, [] as Lead[]);
 	const create = useApiMutation(v2.createMarketingList, ['marketing']);
 	const saveList = useApiMutation(
@@ -1235,6 +1307,7 @@ export function MarketingPage() {
 	const [nurtureNote, setNurtureNote] = useState('');
 	const [followUpPrompt, setFollowUpPrompt] = useState('');
 	const [followUp, setFollowUp] = useState<MarketingFollowUp | null>(null);
+	const [listError, setListError] = useState('');
 
 	const selectedList = data.find((l) => l.id === selectedListId) ?? null;
 	const members = useSafeQuery(
@@ -1251,10 +1324,11 @@ export function MarketingPage() {
 				description="Simple lists for nurture — add leads, not an ad platform."
 				actionLabel="New list"
 				onAction={() => setOpen(true)}
-				isEmpty={!data.length}
+				isEmpty={!isLoading && !data.length}
 				emptyTitle="No lists yet"
 				emptyBody="Create a list and add leads for light nurture follow-ups."
 			>
+				{listError ? <p className="mb-3 text-sm text-red-800">{listError}</p> : null}
 				<div className="space-y-4">
 					<div className="grid gap-3 sm:grid-cols-2">
 						{data.map((list) => (
@@ -1351,17 +1425,22 @@ export function MarketingPage() {
 								<Button
 									variant="dark"
 									disabled={saveList.isPending}
-									onClick={() =>
-										void saveList.mutateAsync({
-											id: selectedList.id,
-											tags: tagsText
-												.split(',')
-												.map((tag) => tag.trim())
-												.filter(Boolean),
-											nurture_note: nurtureNote,
-											follow_up_prompt: followUpPrompt,
-										})
-									}
+									onClick={() => {
+										setListError('');
+										void saveList
+											.mutateAsync({
+												id: selectedList.id,
+												tags: tagsText
+													.split(',')
+													.map((tag) => tag.trim())
+													.filter(Boolean),
+												nurture_note: nurtureNote,
+												follow_up_prompt: followUpPrompt,
+											})
+											.catch((err: unknown) =>
+												setListError(apiErrorMessage(err, 'Could not save this list')),
+											);
+									}}
 								>
 									Save list
 								</Button>
@@ -1404,7 +1483,12 @@ export function MarketingPage() {
 															type="button"
 															className="link-action"
 															onClick={() =>
-																void v2.marketingFollowUp(selectedList.id, m.id).then(setFollowUp)
+																void v2
+																	.marketingFollowUp(selectedList.id, m.id)
+																	.then(setFollowUp)
+																	.catch((err: unknown) =>
+																		setListError(apiErrorMessage(err, 'Could not draft this follow-up')),
+																	)
 															}
 														>
 															Draft follow-up
@@ -1412,12 +1496,13 @@ export function MarketingPage() {
 														<button
 															type="button"
 															className="link-danger"
-															onClick={() =>
+															onClick={() => {
+																if (!window.confirm(`Remove ${m.lead_name} from this list?`)) return;
 																void removeMember.mutateAsync({
 																	listId: selectedList.id,
 																	memberId: m.id,
-																})
-															}
+																});
+															}}
 														>
 															Remove
 														</button>
@@ -1440,11 +1525,17 @@ export function MarketingPage() {
 					onClose={() => setOpen(false)}
 					busy={create.isPending}
 					onSubmit={async () => {
-						await create.mutateAsync({ name });
-						setOpen(false);
-						setName('');
+						setListError('');
+						try {
+							await create.mutateAsync({ name });
+							setOpen(false);
+							setName('');
+						} catch (err) {
+							setListError(apiErrorMessage(err, 'Could not create this list'));
+						}
 					}}
 				>
+					{listError ? <p className="text-sm text-red-800">{listError}</p> : null}
 					<Field label="List name">
 						<Input value={name} onChange={(e) => setName(e.target.value)} />
 					</Field>
@@ -1456,10 +1547,16 @@ export function MarketingPage() {
 					onClose={() => setMemberOpen(null)}
 					busy={addMember.isPending}
 					onSubmit={async () => {
-						await addMember.mutateAsync({ listId: memberOpen, lead_id: leadId });
-						setMemberOpen(null);
+						setListError('');
+						try {
+							await addMember.mutateAsync({ listId: memberOpen, lead_id: leadId });
+							setMemberOpen(null);
+						} catch (err) {
+							setListError(apiErrorMessage(err, 'Could not add this lead'));
+						}
 					}}
 				>
+					{listError ? <p className="text-sm text-red-800">{listError}</p> : null}
 					<Field label="Lead">
 						<Select value={leadId} onChange={(e) => setLeadId(e.target.value)}>
 							{(leads.data ?? []).map((lead) => (
@@ -1476,7 +1573,7 @@ export function MarketingPage() {
 }
 
 export function ClientsPage() {
-	const { data = [] } = useSafeQuery(['clients'], v2.clients, [] as Client[]);
+	const { data = [], isLoading } = useSafeQuery(['clients'], v2.clients, [] as Client[]);
 	const create = useApiMutation(v2.createClient, ['clients']);
 	const update = useApiMutation(
 		({ id, ...body }: { id: string } & Partial<Client>) => v2.updateClient(id, body),
@@ -1495,6 +1592,8 @@ export function ClientsPage() {
 		address_line1: '',
 	});
 	const [importBusy, setImportBusy] = useState(false);
+	const [importError, setImportError] = useState('');
+	const [clientError, setClientError] = useState('');
 	const importInputRef = useRef<HTMLInputElement>(null);
 
 	const startCreate = () => {
@@ -1541,8 +1640,14 @@ export function ClientsPage() {
 						: undefined,
 				}))
 				.filter((row) => row.name);
-			if (!rows.length) return;
+			if (!rows.length) {
+				setImportError('The CSV needs a header row and at least one name.');
+				return;
+			}
 			await importRows.mutateAsync(rows);
+			setImportError('');
+		} catch (err) {
+			setImportError(apiErrorMessage(err, 'Could not import this CSV'));
 		} finally {
 			setImportBusy(false);
 		}
@@ -1578,10 +1683,12 @@ export function ClientsPage() {
 						</Button>
 					</>
 				}
-				isEmpty={!data.length}
+				isEmpty={!isLoading && !data.length}
 				emptyTitle="No clients yet"
 				emptyBody="Add a bill-to party with GSTIN before creating invoices."
 			>
+				{importError ? <p className="mb-3 text-sm text-red-800">{importError}</p> : null}
+				{clientError ? <p className="mb-3 text-sm text-red-800">{clientError}</p> : null}
 				<div className="data-panel">
 					<table className="data-table">
 						<thead>
@@ -1606,7 +1713,10 @@ export function ClientsPage() {
 											<button
 												type="button"
 												className="link-danger"
-												onClick={() => void remove.mutateAsync(client.id)}
+												onClick={() => {
+													if (!window.confirm(`Delete client “${client.name}”?`)) return;
+													void remove.mutateAsync(client.id);
+												}}
 											>
 												Delete
 											</button>
@@ -1625,11 +1735,17 @@ export function ClientsPage() {
 					busy={create.isPending || update.isPending}
 					onSubmit={async () => {
 						const payload = toPayload();
-						if (editing) await update.mutateAsync({ id: editing.id, ...payload });
-						else await create.mutateAsync(payload);
-						setOpen(false);
+						setClientError('');
+						try {
+							if (editing) await update.mutateAsync({ id: editing.id, ...payload });
+							else await create.mutateAsync(payload);
+							setOpen(false);
+						} catch (err) {
+							setClientError(apiErrorMessage(err, 'Could not save this client'));
+						}
 					}}
 				>
+					{clientError ? <p className="text-sm text-red-800">{clientError}</p> : null}
 					<Field label="Name">
 						<Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
 					</Field>
@@ -1663,8 +1779,9 @@ export function ClientsPage() {
 
 export function InvoicesPage() {
 	const clients = useSafeQuery(['clients'], v2.clients, [] as Client[]);
+	const org = useSafeQuery(['organization'], v2.organization, null as Organization | null);
 	const series = useSafeQuery(['invoice-series'], v2.invoiceSeries, [] as InvoiceSeries[]);
-	const { data = [] } = useSafeQuery(['invoices'], v2.invoices, [] as Invoice[]);
+	const { data = [], isLoading } = useSafeQuery(['invoices'], v2.invoices, [] as Invoice[]);
 	const recurring = useSafeQuery(['recurring-invoices'], v2.recurringInvoices, [] as RecurringInvoice[]);
 	const repeat = useApiMutation((invoiceId: string) => v2.repeatInvoice(invoiceId), ['recurring-invoices']);
 	const runRecurring = useApiMutation(() => v2.runRecurringInvoices(), [
@@ -1708,11 +1825,13 @@ export function InvoicesPage() {
 	const [creditReason, setCreditReason] = useState('');
 	const [payLink, setPayLink] = useState<PaymentLink | null>(null);
 	const [invoiceDraft, setInvoiceDraft] = useState<AiFollowUp | null>(null);
+	const [invoiceDraftPhone, setInvoiceDraftPhone] = useState<string | null>(null);
 	const [detail, setDetail] = useState<InvoiceDetail | null>(null);
 	const [detailBusy, setDetailBusy] = useState(false);
 	const [einvoice, setEinvoice] = useState<EinvoiceExport | null>(null);
 	const [irnDraft, setIrnDraft] = useState('');
 	const [ackDraft, setAckDraft] = useState('');
+	const [irnError, setIrnError] = useState('');
 	const [invoiceNotice, setInvoiceNotice] = useState('');
 
 	const taxSeries = (series.data ?? []).filter((s) => s.document_type === 'tax_invoice');
@@ -1722,6 +1841,12 @@ export function InvoicesPage() {
 		: 'Series auto-assigned on create';
 	const creditRemaining = (inv: Invoice) =>
 		Math.max(0, Number(inv.credit_remaining ?? Number(inv.total) - Number(inv.amount_credited ?? 0)));
+	const applyClientTax = (id: string) => {
+		const client = (clients.data ?? []).find((row) => row.id === id);
+		const next = supplyDefaults(org.data?.state_code, client?.state_code);
+		setPlace(next.place);
+		setSameState(next.sameState);
+	};
 
 	const linePreview = useMemo(() => {
 		const computed = lines.map((line) => {
@@ -1740,10 +1865,7 @@ export function InvoicesPage() {
 		return { rows: computed, value, cgst, sgst, igst, total: value + cgst + sgst + igst };
 	}, [lines, sameState]);
 
-	const dueAmount = (inv: Invoice) => {
-		const remaining = inv.credit_remaining != null ? Number(inv.credit_remaining) : Number(inv.total);
-		return Math.max(0, remaining - Number(inv.amount_paid ?? 0));
-	};
+	const dueAmount = (inv: Invoice) => invoiceAmountDue(inv);
 	const isCredit = (inv: Invoice) => (inv.document_type ?? 'tax_invoice') === 'credit_note';
 
 	const updateLine = (index: number, patch: Partial<InvoiceDraftLine>) => {
@@ -1765,13 +1887,13 @@ export function InvoicesPage() {
 		setClientId(clients.data?.[0]?.id ?? '');
 		setSeriesId(initialSeries);
 		setIssueDate(today());
-		setDueDate('');
+		setDueDate(shiftIndiaDate(today(), 15));
 		setNotes('');
 		setLines([blankInvoiceLine()]);
-		setPlace('29');
-		setSameState(true);
+		applyClientTax(clients.data?.[0]?.id ?? '');
 		setNumber('');
 		setNextHint('');
+		setInvoiceNotice('');
 		setOpen(true);
 		await previewSeries(initialSeries);
 	};
@@ -1803,13 +1925,30 @@ export function InvoicesPage() {
 						>
 							Export lines
 						</Button>
-						<Button variant="ghost" onClick={() => void runRecurring.mutateAsync()}>
+						<Button
+							variant="ghost"
+							onClick={() => {
+								setInvoiceNotice('');
+								void runRecurring
+									.mutateAsync()
+									.then((result) =>
+										setInvoiceNotice(
+											result.created
+												? `Issued ${result.numbers.join(', ')}`
+												: 'No recurring invoices are due.',
+										),
+									)
+									.catch((err: unknown) =>
+										setInvoiceNotice(apiErrorMessage(err, 'Could not issue recurring invoices')),
+									);
+							}}
+						>
 							Issue due recurring
 						</Button>
 						<p className="text-xs text-muted">{seriesHint}</p>
 					</>
 				}
-				isEmpty={!data.length}
+				isEmpty={!isLoading && !data.length}
 				emptyTitle="No invoices yet"
 				emptyBody="Create a GST tax invoice — leave number blank to auto-assign from series."
 			>
@@ -1826,7 +1965,14 @@ export function InvoicesPage() {
 									<button
 										type="button"
 										className="link-action"
-										onClick={() => void toggleRecurring.mutateAsync({ id: row.id, active: !row.active })}
+										onClick={() => {
+											setInvoiceNotice('');
+											void toggleRecurring
+												.mutateAsync({ id: row.id, active: !row.active })
+												.catch((err: unknown) =>
+													setInvoiceNotice(apiErrorMessage(err, 'Could not update this schedule')),
+												);
+										}}
 									>
 										{row.active ? 'Pause' : 'Resume'}
 									</button>
@@ -1857,23 +2003,23 @@ export function InvoicesPage() {
 									<td className="px-4 py-3 text-xs uppercase tracking-wide text-muted">
 										{isCredit(inv) ? 'Credit' : 'Tax'}
 									</td>
-									<td className="px-4 py-3">{inv.client_name}</td>
-									<td className="px-4 py-3">₹{Number(inv.total).toLocaleString('en-IN')}</td>
+									<td className="whitespace-nowrap px-4 py-3">{inv.client_name}</td>
+									<td className="whitespace-nowrap px-4 py-3">₹{Number(inv.total).toLocaleString('en-IN')}</td>
 									<td className="px-4 py-3">
 										<span
 											className="status-chip"
 											data-tone={
-												inv.payment_status === 'paid'
+												invoiceDisplayStatus(inv) === 'paid'
 													? 'ok'
-													: inv.payment_status === 'credited'
+													: invoiceDisplayStatus(inv) === 'credited'
 														? 'warn'
 														: 'bad'
 											}
 										>
-											{inv.payment_status}
+											{invoiceDisplayStatus(inv)}
 										</span>
 									</td>
-									<td className="px-4 py-3">{inv.issue_date}</td>
+									<td className="whitespace-nowrap px-4 py-3">{inv.issue_date}</td>
 									<td className="px-4 py-3">
 										<div className="flex flex-wrap gap-2">
 											<button
@@ -1931,7 +2077,7 @@ export function InvoicesPage() {
 													Repeat monthly
 												</button>
 											) : null}
-											{!isCredit(inv) && inv.payment_status !== 'paid' ? (
+											{!isCredit(inv) && dueAmount(inv) > 0 ? (
 												<>
 													<button
 														type="button"
@@ -1967,7 +2113,12 @@ export function InvoicesPage() {
 														className="link-action"
 														onClick={async () => {
 															setInvoiceDraft(null);
-															setPayLink(await v2.paymentLink(inv.id));
+															setInvoiceNotice('');
+															try {
+																setPayLink(await v2.paymentLink(inv.id));
+															} catch (err) {
+																setInvoiceNotice(apiErrorMessage(err, 'Could not create a pay link'));
+															}
 														}}
 													>
 														Pay link
@@ -1977,9 +2128,19 @@ export function InvoicesPage() {
 														className="link-action"
 														onClick={async () => {
 															setPayLink(null);
-															setInvoiceDraft(
-																await v2.aiFollowUp({ entity: 'invoice', entity_id: inv.id }),
-															);
+															setInvoiceNotice('');
+															try {
+																const detailRow = await v2.invoice(inv.id);
+																setInvoiceDraftPhone(
+																	(clients.data ?? []).find((client) => client.id === detailRow.client_id)
+																		?.phone ?? null,
+																);
+																setInvoiceDraft(
+																	await v2.aiFollowUp({ entity: 'invoice', entity_id: inv.id }),
+																);
+															} catch (err) {
+																setInvoiceNotice(apiErrorMessage(err, 'Could not draft the WhatsApp reminder'));
+															}
 														}}
 													>
 														WhatsApp
@@ -2025,6 +2186,8 @@ export function InvoicesPage() {
 					busy={create.isPending}
 					onSubmit={async () => {
 						const trimmed = number.trim();
+						setInvoiceNotice('');
+						try {
 						await create.mutateAsync({
 							client_id: clientId,
 							...(seriesId ? { series_id: seriesId } : {}),
@@ -2051,10 +2214,20 @@ export function InvoicesPage() {
 							}),
 						});
 						setOpen(false);
+						} catch (err) {
+							setInvoiceNotice(apiErrorMessage(err, 'Could not create this invoice'));
+						}
 					}}
 				>
+					{invoiceNotice ? <p className="text-sm text-red-700">{invoiceNotice}</p> : null}
 					<Field label="Client">
-						<Select value={clientId} onChange={(e) => setClientId(e.target.value)}>
+						<Select
+							value={clientId}
+							onChange={(e) => {
+								setClientId(e.target.value);
+								applyClientTax(e.target.value);
+							}}
+						>
 							{(clients.data ?? []).map((c) => (
 								<option key={c.id} value={c.id}>
 									{c.name}
@@ -2187,15 +2360,21 @@ export function InvoicesPage() {
 					busy={credit.isPending}
 					submitLabel="Issue credit note"
 					onSubmit={async () => {
-						await credit.mutateAsync({
-							id: creditFor.id,
-							amount: Number(creditAmount),
-							reason: creditReason || undefined,
-							issue_date: today(),
-						});
-						setCreditFor(null);
+						setInvoiceNotice('');
+						try {
+							await credit.mutateAsync({
+								id: creditFor.id,
+								amount: Number(creditAmount),
+								reason: creditReason || undefined,
+								issue_date: today(),
+							});
+							setCreditFor(null);
+						} catch (err) {
+							setInvoiceNotice(apiErrorMessage(err, 'Could not issue this credit note'));
+						}
 					}}
 				>
+					{invoiceNotice ? <p className="text-sm text-red-700">{invoiceNotice}</p> : null}
 					<p className="text-xs text-muted">
 						Amount is the tax-inclusive total. The credit note copies the original CGST, SGST, or IGST
 						split. Remaining to credit: ₹{creditRemaining(creditFor).toLocaleString('en-IN')}.
@@ -2234,7 +2413,7 @@ export function InvoicesPage() {
 						₹{Number(payLink.amount).toLocaleString('en-IN')}
 					</p>
 					<p className="text-xs text-muted">
-						Rail: tenant {payLink.provider || 'upi'} · mark paid after the transfer clears
+						{(payLink.provider || 'upi').toUpperCase()} · mark paid after the transfer clears
 					</p>
 					<div className="mt-3 flex flex-wrap gap-3 text-sm">
 						{payLink.checkout_url && payLink.provider === 'payu' && payLink.form_params ? (
@@ -2293,9 +2472,7 @@ export function InvoicesPage() {
 				>
 					<p className="text-sm font-semibold text-teal-deep">{invoiceDraft.summary}</p>
 					<p className="whitespace-pre-wrap text-sm">{invoiceDraft.message}</p>
-					{invoiceDraft.actions
-						.filter((a) => a.href && a.href !== '#')
-						.map((a) => (
+					{followUpActions(invoiceDraft, invoiceDraftPhone).map((a) => (
 							<a
 								key={a.title}
 								href={a.href}
@@ -2314,20 +2491,21 @@ export function InvoicesPage() {
 					onClose={() => setDetail(null)}
 					submitLabel="Close"
 					onSubmit={() => setDetail(null)}
+					size="lg"
 				>
 					<div className="space-y-3 text-sm">
 						<div className="flex flex-wrap items-center gap-2">
 							<span
 								className="status-chip"
 								data-tone={
-									detail.payment_status === 'paid'
+									invoiceDisplayStatus(detail) === 'paid'
 										? 'ok'
-										: detail.payment_status === 'credited'
+										: invoiceDisplayStatus(detail) === 'credited'
 											? 'warn'
 											: 'bad'
 								}
 							>
-								{detail.payment_status}
+								{invoiceDisplayStatus(detail)}
 							</span>
 							<span className="text-muted">
 								{(detail.document_type ?? 'tax_invoice') === 'credit_note' ? 'Credit note' : 'Tax invoice'} ·{' '}
@@ -2350,7 +2528,7 @@ export function InvoicesPage() {
 								<span className="ml-2 text-xs text-muted">{detail.client_gstin}</span>
 							) : null}
 						</p>
-						<div className="data-panel overflow-hidden">
+						<div className="data-panel overflow-x-auto">
 							<table className="data-table">
 								<thead>
 									<tr>
@@ -2398,7 +2576,8 @@ export function InvoicesPage() {
 						</p>
 						{(detail.document_type ?? 'tax_invoice') !== 'credit_note' ? (
 							<p className="text-xs text-muted">
-								Credited ₹{Number(detail.amount_credited ?? 0).toLocaleString('en-IN')} · remaining ₹
+								Credited ₹{Number(detail.amount_credited ?? 0).toLocaleString('en-IN')} · still due ₹
+								{invoiceAmountDue(detail).toLocaleString('en-IN')} · left to credit ₹
 								{Number(detail.credit_remaining ?? detail.total).toLocaleString('en-IN')}
 							</p>
 						) : null}
@@ -2455,18 +2634,24 @@ export function InvoicesPage() {
 								variant="dark"
 								disabled={recordIrn.isPending || irnDraft.trim().length !== 64}
 								onClick={async () => {
-									await recordIrn.mutateAsync({
-										id: detail.id,
-										irn: irnDraft.trim(),
-										ack_no: ackDraft.trim() || undefined,
-									});
-									setDetail(await v2.invoice(detail.id));
-									setIrnDraft('');
-									setAckDraft('');
+									setIrnError('');
+									try {
+										await recordIrn.mutateAsync({
+											id: detail.id,
+											irn: irnDraft.trim(),
+											ack_no: ackDraft.trim() || undefined,
+										});
+										setDetail(await v2.invoice(detail.id));
+										setIrnDraft('');
+										setAckDraft('');
+									} catch (err) {
+										setIrnError(apiErrorMessage(err, 'Could not save this IRN'));
+									}
 								}}
 							>
 								Save IRN
 							</Button>
+							{irnError ? <p className="text-sm text-red-800">{irnError}</p> : null}
 						</div>
 					</div>
 				</Modal>
@@ -2502,6 +2687,7 @@ export function AtsPage() {
 	const [hireEmail, setHireEmail] = useState('');
 	const [hireRole, setHireRole] = useState('member');
 	const [candDraft, setCandDraft] = useState<AiFollowUp | null>(null);
+	const [candDraftPhone, setCandDraftPhone] = useState<string | null>(null);
 	const [summary, setSummary] = useState<{ candidate: Candidate; result: AiSummarize } | null>(null);
 	const [summaryBusy, setSummaryBusy] = useState(false);
 	const [jobTitle, setJobTitle] = useState('');
@@ -2568,7 +2754,7 @@ export function AtsPage() {
 						Add candidate
 					</Button>
 				}
-				isEmpty={!hasContent}
+				isEmpty={!jobs.isLoading && !candidates.isLoading && !hasContent}
 				emptyTitle="No openings yet"
 				emptyBody="Post a role and add candidates — hire converts them into team seats."
 			>
@@ -2684,6 +2870,7 @@ export function AtsPage() {
 														type="button"
 														className="link-action"
 														onClick={async () => {
+															setCandDraftPhone(c.phone ?? null);
 															setCandDraft(
 																await v2.aiFollowUp({ entity: 'candidate', entity_id: c.id }),
 															);
@@ -2738,9 +2925,7 @@ export function AtsPage() {
 				>
 					<p className="text-sm font-semibold text-teal-deep">{candDraft.summary}</p>
 					<p className="whitespace-pre-wrap text-sm">{candDraft.message}</p>
-					{candDraft.actions
-						.filter((a) => a.href && a.href !== '#')
-						.map((a) => (
+					{followUpActions(candDraft, candDraftPhone).map((a) => (
 							<a
 								key={a.title}
 								href={a.href}
@@ -2875,6 +3060,8 @@ export function SettingsPage() {
 	const me = useSafeQuery(['me'], v2.me, { id: '', email: '', name: '', role: 'member', status: 'active' } as OrgUser);
 	const isOwner = (me.data?.role ?? 'member') === 'owner';
 	const [form, setForm] = useState<Organization | null>(null);
+	const [saveError, setSaveError] = useState('');
+	const [saveNote, setSaveNote] = useState('');
 	const [tab, setTab] = useState<(typeof SETTINGS_TABS)[number]>('Company');
 	const current = form ?? data ?? empty;
 	const bank = current.bank_upi ?? {};
@@ -2963,6 +3150,9 @@ export function SettingsPage() {
 							}
 						/>
 					</Field>
+					{address.line1 ? null : (
+						<p className="text-xs text-muted">Add the street address so the CA e-invoice export is complete.</p>
+					)}
 					<Field label="Address line 2">
 						<Input
 							value={address.line2 ?? ''}
@@ -3038,11 +3228,22 @@ export function SettingsPage() {
 					<p className="text-xs text-muted">
 						UPI ID and payment gateways live under the Payments tab — used for GST invoice collect.
 					</p>
+					{saveError ? <p className="text-sm text-red-700">{saveError}</p> : null}
+					{saveNote ? <p className="text-sm text-teal-deep">{saveNote}</p> : null}
 					{isOwner ? (
 						<Button
 							variant="dark"
 							disabled={update.isPending}
-							onClick={() => void update.mutateAsync(current)}
+							onClick={() => {
+								setSaveError('');
+								setSaveNote('');
+								void update
+									.mutateAsync(current)
+									.then(() => setSaveNote('Company profile saved.'))
+									.catch((err: unknown) => {
+										setSaveError(apiErrorMessage(err, 'Could not save the company profile'));
+									});
+							}}
 						>
 							{update.isPending ? 'Saving…' : 'Save company profile'}
 						</Button>
@@ -3565,6 +3766,7 @@ function UsersSection() {
 	const remove = useApiMutation(v2.deleteUser, ['users']);
 	const [open, setOpen] = useState(false);
 	const [form, setForm] = useState({ name: '', email: '', role: 'member' });
+	const [userError, setUserError] = useState('');
 
 	return (
 		<div className="max-w-xl space-y-3">
@@ -3581,6 +3783,7 @@ function UsersSection() {
 					<p className="text-xs text-muted">Only an owner can invite or change seats.</p>
 				)}
 			</div>
+			{userError ? <p className="text-sm text-red-800">{userError}</p> : null}
 			{data.length ? (
 				<div className="data-panel">
 					<table className="data-table">
@@ -3600,7 +3803,14 @@ function UsersSection() {
 										{isOwner ? (
 											<Select
 												value={user.role}
-												onChange={(e) => void update.mutateAsync({ id: user.id, role: e.target.value })}
+												onChange={(e) => {
+													setUserError('');
+													void update
+														.mutateAsync({ id: user.id, role: e.target.value })
+														.catch((err: unknown) =>
+															setUserError(apiErrorMessage(err, 'Could not change this role')),
+														);
+												}}
 											>
 												<option value="owner">owner</option>
 												<option value="member">member</option>
@@ -3615,7 +3825,13 @@ function UsersSection() {
 											<button
 												type="button"
 												className="link-danger"
-												onClick={() => void remove.mutateAsync(user.id)}
+												onClick={() => {
+													if (!window.confirm(`Remove ${user.name} from the team?`)) return;
+													setUserError('');
+													void remove.mutateAsync(user.id).catch((err: unknown) =>
+														setUserError(apiErrorMessage(err, 'Could not remove this seat')),
+													);
+												}}
 											>
 												Remove
 											</button>
@@ -3637,11 +3853,17 @@ function UsersSection() {
 					onClose={() => setOpen(false)}
 					busy={create.isPending}
 					onSubmit={async () => {
-						await create.mutateAsync(form);
-						setOpen(false);
-						setForm({ name: '', email: '', role: 'member' });
+						setUserError('');
+						try {
+							await create.mutateAsync(form);
+							setOpen(false);
+							setForm({ name: '', email: '', role: 'member' });
+						} catch (err) {
+							setUserError(apiErrorMessage(err, 'Could not invite this seat'));
+						}
 					}}
 				>
+					{userError ? <p className="text-sm text-red-800">{userError}</p> : null}
 					<Field label="Name">
 						<Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
 					</Field>
@@ -3688,7 +3910,7 @@ function BillingSection() {
 			</p>
 			<div className="flex flex-wrap items-center gap-2">
 				<span className="status-chip" data-tone={sub.status === 'active' ? 'ok' : 'warn'}>
-					{sub.status}
+					{sub.status === 'past_due' ? 'Past due' : sub.status === 'trialing' ? 'Trial' : sub.status}
 				</span>
 				<p className="font-display text-xl font-bold capitalize">{sub.plan} plan</p>
 			</div>
@@ -3776,19 +3998,29 @@ function BillingSection() {
 function PrivacySection() {
 	const isOwner = useIsOwner();
 	const { data = [] } = useSafeQuery(['consents'], v2.privacyConsents, [] as ConsentRecord[]);
+	const leads = useSafeQuery(['leads'], v2.leads, [] as Lead[]);
+	const candidates = useSafeQuery(['candidates'], v2.candidates, [] as Candidate[]);
 	const recordConsent = useApiMutation(v2.privacyConsent, ['consents']);
 	const [subjectType, setSubjectType] = useState('lead');
 	const [subjectId, setSubjectId] = useState('');
+	const subjects =
+		subjectType === 'candidate'
+			? (candidates.data ?? []).map((row) => ({ id: row.id, label: row.name }))
+			: (leads.data ?? []).map((row) => ({ id: row.id, label: row.email ? `${row.name} · ${row.email}` : row.name }));
 	const [consentPurpose, setConsentPurpose] = useState('marketing');
 	const [consentGranted, setConsentGranted] = useState('true');
 	const [exportResult, setExportResult] = useState<Record<string, unknown> | null>(null);
+	const [privacyError, setPrivacyError] = useState('');
 	const [busy, setBusy] = useState(false);
 
 	const runExport = async () => {
 		setBusy(true);
+		setPrivacyError('');
 		try {
 			const result = await v2.privacyExport({ subject_type: subjectType, subject_id: subjectId });
 			setExportResult(result.data);
+		} catch (err) {
+			setPrivacyError(apiErrorMessage(err, 'Could not export this subject'));
 		} finally {
 			setBusy(false);
 		}
@@ -3797,9 +4029,12 @@ function PrivacySection() {
 	const runDelete = async () => {
 		if (!window.confirm('Anonymize this subject? This cannot be undone.')) return;
 		setBusy(true);
+		setPrivacyError('');
 		try {
 			await v2.privacyDelete({ subject_type: subjectType, subject_id: subjectId });
 			setExportResult(null);
+		} catch (err) {
+			setPrivacyError(apiErrorMessage(err, 'Could not anonymize this subject'));
 		} finally {
 			setBusy(false);
 		}
@@ -3810,13 +4045,26 @@ function PrivacySection() {
 			<div className="max-w-xl space-y-3 data-panel p-5">
 				<p className="text-xs font-semibold uppercase tracking-wide text-muted">Record consent</p>
 				<Field label="Subject type">
-					<Select value={subjectType} onChange={(e) => setSubjectType(e.target.value)}>
-						<option value="lead">lead</option>
-						<option value="candidate">candidate</option>
+					<Select
+						value={subjectType}
+						onChange={(e) => {
+							setSubjectType(e.target.value);
+							setSubjectId('');
+						}}
+					>
+						<option value="lead">Lead</option>
+						<option value="candidate">Candidate</option>
 					</Select>
 				</Field>
-				<Field label="Subject id">
-					<Input value={subjectId} onChange={(e) => setSubjectId(e.target.value)} placeholder="UUID" />
+				<Field label="Person">
+					<Select value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
+						<option value="">Choose a person</option>
+						{subjects.map((row) => (
+							<option key={row.id} value={row.id}>
+								{row.label}
+							</option>
+						))}
+					</Select>
 				</Field>
 				<Field label="Purpose">
 					<Input
@@ -3834,14 +4082,19 @@ function PrivacySection() {
 				<Button
 					variant="dark"
 					disabled={recordConsent.isPending || !subjectId.trim() || !consentPurpose.trim()}
-					onClick={() =>
-						void recordConsent.mutateAsync({
-							subject_type: subjectType,
-							subject_id: subjectId.trim(),
-							purpose: consentPurpose.trim(),
-							granted: consentGranted === 'true',
-						})
-					}
+					onClick={() => {
+						setPrivacyError('');
+						void recordConsent
+							.mutateAsync({
+								subject_type: subjectType,
+								subject_id: subjectId.trim(),
+								purpose: consentPurpose.trim(),
+								granted: consentGranted === 'true',
+							})
+							.catch((err: unknown) =>
+								setPrivacyError(apiErrorMessage(err, 'Could not save this consent')),
+							);
+					}}
 				>
 					{recordConsent.isPending ? 'Saving…' : 'Save consent'}
 				</Button>
@@ -3849,13 +4102,26 @@ function PrivacySection() {
 			<div className="max-w-xl space-y-3 data-panel p-5">
 				<p className="text-xs font-semibold uppercase tracking-wide text-muted">Data subject request</p>
 				<Field label="Subject type">
-					<Select value={subjectType} onChange={(e) => setSubjectType(e.target.value)}>
-						<option value="lead">lead</option>
-						<option value="candidate">candidate</option>
+					<Select
+						value={subjectType}
+						onChange={(e) => {
+							setSubjectType(e.target.value);
+							setSubjectId('');
+						}}
+					>
+						<option value="lead">Lead</option>
+						<option value="candidate">Candidate</option>
 					</Select>
 				</Field>
-				<Field label="Subject id">
-					<Input value={subjectId} onChange={(e) => setSubjectId(e.target.value)} placeholder="UUID" />
+				<Field label="Person">
+					<Select value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
+						<option value="">Choose a person</option>
+						{subjects.map((row) => (
+							<option key={row.id} value={row.id}>
+								{row.label}
+							</option>
+						))}
+					</Select>
 				</Field>
 				{isOwner ? (
 				<div className="flex flex-wrap gap-2">
@@ -3869,6 +4135,7 @@ function PrivacySection() {
 				) : (
 					<p className="text-xs text-muted">Only an owner can export or anonymize a subject.</p>
 				)}
+				{privacyError ? <p className="text-sm text-red-800">{privacyError}</p> : null}
 				{exportResult ? (
 					<pre className="overflow-auto rounded-xl bg-mist px-3 py-2 text-xs text-ink">
 						{JSON.stringify(exportResult, null, 2)}
@@ -3927,6 +4194,7 @@ function SeriesSection() {
 	const [drafts, setDrafts] = useState<Record<string, Partial<InvoiceSeries>>>({});
 	const [newType, setNewType] = useState('tax_invoice');
 	const [newPrefix, setNewPrefix] = useState('');
+	const [seriesError, setSeriesError] = useState('');
 
 	return (
 		<div className="max-w-xl space-y-3">
@@ -3952,17 +4220,22 @@ function SeriesSection() {
 				<Button
 					variant="dark"
 					disabled={create.isPending || !newPrefix.trim()}
-					onClick={() =>
-						void create.mutateAsync({ document_type: newType, prefix: newPrefix.trim() }).then(() => {
-							setNewPrefix('');
-						})
-					}
+					onClick={() => {
+						setSeriesError('');
+						void create
+							.mutateAsync({ document_type: newType, prefix: newPrefix.trim() })
+							.then(() => {
+								setNewPrefix('');
+							})
+							.catch((err: unknown) => setSeriesError(apiErrorMessage(err, 'Could not add this series')));
+					}}
 				>
 					Add series
 				</Button>
 				) : (
 					<p className="text-xs text-muted">Only an owner can add an invoice series.</p>
 				)}
+				{seriesError ? <p className="text-sm text-red-800">{seriesError}</p> : null}
 			</div>
 			{data.length ? (
 				data.map((row) => {
@@ -4027,18 +4300,24 @@ function SeriesSection() {
 								<Button
 									variant="dark"
 									disabled={update.isPending}
-									onClick={() =>
-										void update.mutateAsync({
-											id: row.id,
-											prefix,
-											next_seq: Number(next),
-											pad_width: Number(pad),
-											fy_aware: fyAware,
-										})
-									}
+									onClick={() => {
+										setSeriesError('');
+										void update
+											.mutateAsync({
+												id: row.id,
+												prefix,
+												next_seq: Number(next),
+												pad_width: Number(pad),
+												fy_aware: fyAware,
+											})
+											.catch((err: unknown) =>
+												setSeriesError(apiErrorMessage(err, 'Could not save this series')),
+											);
+									}}
 								>
 									Save series
 								</Button>
+								{seriesError ? <p className="text-sm text-red-800">{seriesError}</p> : null}
 								{row.is_default ? null : (
 									<Button
 										variant="ghost"
@@ -4097,10 +4376,12 @@ function ConnectSection() {
 	]);
 	const [url, setUrl] = useState('');
 	const [secret, setSecret] = useState<string | null>(null);
+	const [connectError, setConnectError] = useState('');
 	const latest = sync.data?.latest ?? {};
 
 	return (
 		<div className="space-y-4">
+			{connectError ? <p className="text-sm text-red-800">{connectError}</p> : null}
 			<div className="data-panel space-y-3 px-4 py-4">
 				<p className="text-sm font-semibold">Sync named connectors</p>
 				<p className="text-xs text-muted">
@@ -4108,19 +4389,51 @@ function ConnectSection() {
 					feed. This does not send WhatsApp messages or sign in to Google.
 				</p>
 				<div className="flex flex-wrap gap-2">
-					<Button variant="dark" disabled={runSync.isPending} onClick={() => void runSync.mutateAsync('all')}>
+					<Button
+						variant="dark"
+						disabled={runSync.isPending}
+						onClick={() => {
+							setConnectError('');
+							void runSync.mutateAsync('all').catch((err: unknown) =>
+								setConnectError(apiErrorMessage(err, 'Could not sync connectors')),
+							);
+						}}
+					>
 						Sync all
 					</Button>
-					<Button variant="ghost" disabled={runSync.isPending} onClick={() => void runSync.mutateAsync('payments')}>
+					<Button
+						variant="ghost"
+						disabled={runSync.isPending}
+						onClick={() => {
+							setConnectError('');
+							void runSync.mutateAsync('payments').catch((err: unknown) =>
+								setConnectError(apiErrorMessage(err, 'Could not sync payments')),
+							);
+						}}
+					>
 						Payments
 					</Button>
-					<Button variant="ghost" disabled={runSync.isPending} onClick={() => void runSync.mutateAsync('whatsapp')}>
+					<Button
+						variant="ghost"
+						disabled={runSync.isPending}
+						onClick={() => {
+							setConnectError('');
+							void runSync.mutateAsync('whatsapp').catch((err: unknown) =>
+								setConnectError(apiErrorMessage(err, 'Could not sync WhatsApp reminders')),
+							);
+						}}
+					>
 						WhatsApp
 					</Button>
 					<Button
 						variant="ghost"
 						disabled={runSync.isPending}
-						onClick={() => void runSync.mutateAsync('google_calendar')}
+						onClick={() => {
+							setConnectError('');
+							void runSync.mutateAsync('google_calendar').catch((err: unknown) =>
+								setConnectError(apiErrorMessage(err, 'Could not sync the calendar feed')),
+							);
+						}}
 					>
 						Google Calendar
 					</Button>
@@ -4152,7 +4465,16 @@ function ConnectSection() {
 						Copy feed URL
 					</Button>
 					{isOwner ? (
-					<Button variant="ghost" onClick={() => void rotate.mutateAsync()}>
+					<Button
+						variant="ghost"
+						onClick={() => {
+							if (!window.confirm('Rotate the calendar feed URL? The old link will stop working.')) return;
+							setConnectError('');
+							void rotate.mutateAsync().catch((err: unknown) =>
+								setConnectError(apiErrorMessage(err, 'Could not rotate the calendar feed')),
+							);
+						}}
+					>
 						Rotate URL
 					</Button>
 					) : null}
@@ -4174,12 +4496,18 @@ function ConnectSection() {
 					<Button
 						variant="ghost"
 						disabled={!url.trim() || create.isPending}
-						onClick={() =>
-							void create.mutateAsync(url.trim()).then((row) => {
-								setSecret(row.secret ?? null);
-								setUrl('');
-							})
-						}
+						onClick={() => {
+							setConnectError('');
+							void create
+								.mutateAsync(url.trim())
+								.then((row) => {
+									setSecret(row.secret ?? null);
+									setUrl('');
+								})
+								.catch((err: unknown) =>
+									setConnectError(apiErrorMessage(err, 'Could not add this webhook')),
+								);
+						}}
 					>
 						Add webhook
 					</Button>
@@ -4197,7 +4525,17 @@ function ConnectSection() {
 								{hook.last_error ? ` · ${hook.last_error}` : ''}
 							</span>
 							{isOwner ? (
-							<button type="button" className="link-danger" onClick={() => void remove.mutateAsync(hook.id)}>
+							<button
+								type="button"
+								className="link-danger"
+								onClick={() => {
+									if (!window.confirm(`Delete webhook ${hook.url}?`)) return;
+									setConnectError('');
+									void remove.mutateAsync(hook.id).catch((err: unknown) =>
+										setConnectError(apiErrorMessage(err, 'Could not delete this webhook')),
+									);
+								}}
+							>
 								Delete
 							</button>
 							) : null}

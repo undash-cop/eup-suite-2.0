@@ -4,7 +4,7 @@ import { Field, Input, Textarea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
 import { ModulePage } from '@/components/ui/ModulePage';
 import { runtime } from '@/config/runtime';
-import { v2, type BlogPost, type Organization } from '@/lib/api';
+import { apiErrorMessage, v2, type BlogPost, type Organization } from '@/lib/api';
 import { useApiMutation, useSafeQuery } from '@/lib/query';
 
 function pixelSnippet(orgId: string): string {
@@ -12,7 +12,7 @@ function pixelSnippet(orgId: string): string {
 }
 
 export function BlogPage() {
-	const { data = [] } = useSafeQuery(['blog-posts'], v2.blogPosts, [] as BlogPost[]);
+	const { data = [], isLoading } = useSafeQuery(['blog-posts'], v2.blogPosts, [] as BlogPost[]);
 	const org = useSafeQuery(['organization'], v2.organization, { legal_name: '' } as Organization);
 	const create = useApiMutation(v2.createBlogPost, ['blog-posts']);
 	const update = useApiMutation(
@@ -27,6 +27,7 @@ export function BlogPage() {
 	const [excerpt, setExcerpt] = useState('');
 	const [body, setBody] = useState('');
 	const [copied, setCopied] = useState<string | null>(null);
+	const [blogError, setBlogError] = useState('');
 
 	const orgId = org.data?.id;
 	const sitemapUrl = orgId ? `${runtime.apiRoot()}/public/sites/${orgId}/sitemap.xml` : '';
@@ -91,10 +92,11 @@ export function BlogPage() {
 				actionLabel="New post"
 				onAction={openCreate}
 				toolbar={toolbar}
-				isEmpty={!data.length}
+				isEmpty={!isLoading && !data.length}
 				emptyTitle="No posts yet"
 				emptyBody="Write a post, publish it, then share /blog/{org}/{slug}."
 			>
+				{blogError ? <p className="mb-3 text-sm text-red-800">{blogError}</p> : null}
 				<div className="space-y-3">
 					{data.map((post) => (
 						<div
@@ -124,16 +126,30 @@ export function BlogPage() {
 								</Button>
 								<Button
 									variant="ghost"
-									onClick={() =>
-										void update.mutateAsync({
-											id: post.id,
-											status: post.status === 'published' ? 'draft' : 'published',
-										})
-									}
+									onClick={() => {
+										setBlogError('');
+										void update
+											.mutateAsync({
+												id: post.id,
+												status: post.status === 'published' ? 'draft' : 'published',
+											})
+											.catch((err: unknown) =>
+												setBlogError(apiErrorMessage(err, 'Could not update this post')),
+											);
+									}}
 								>
 									{post.status === 'published' ? 'Unpublish' : 'Publish'}
 								</Button>
-								<Button variant="ghost" onClick={() => void remove.mutateAsync(post.id)}>
+								<Button
+									variant="ghost"
+									onClick={() => {
+										if (!window.confirm(`Delete post “${post.title}”?`)) return;
+										setBlogError('');
+										void remove.mutateAsync(post.id).catch((err: unknown) =>
+											setBlogError(apiErrorMessage(err, 'Could not delete this post')),
+										);
+									}}
+								>
 									Delete
 								</Button>
 							</div>
@@ -156,12 +172,18 @@ export function BlogPage() {
 							status: editing?.status ?? 'draft',
 						};
 						if (!payload.title) return;
-						if (editing) await update.mutateAsync({ id: editing.id, ...payload });
-						else await create.mutateAsync(payload);
-						setOpen(false);
+						setBlogError('');
+						try {
+							if (editing) await update.mutateAsync({ id: editing.id, ...payload });
+							else await create.mutateAsync(payload);
+							setOpen(false);
+						} catch (err) {
+							setBlogError(apiErrorMessage(err, 'Could not save this post'));
+						}
 					}}
 				>
 					<div className="space-y-3">
+						{blogError ? <p className="text-sm text-red-800">{blogError}</p> : null}
 						<Field label="Title">
 							<Input value={title} onChange={(e) => setTitle(e.target.value)} required />
 						</Field>

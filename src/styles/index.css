@@ -250,6 +250,10 @@
 		text-transform: capitalize;
 	}
 
+	.status-chip.normal-case {
+		text-transform: none;
+	}
+
 	.status-chip[data-tone='ok'] {
 		background: var(--chip-ok-bg);
 		color: var(--accent-deep);

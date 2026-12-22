@@ -15,6 +15,7 @@ function formatDay(iso: string, timeZone: string) {
 		weekday: 'short',
 		day: 'numeric',
 		month: 'short',
+		year: 'numeric',
 	});
 }
 

@@ -5,6 +5,7 @@ import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
 import { ModulePage } from '@/components/ui/ModulePage';
 import {
+	apiErrorMessage,
 	v2,
 	type AvailabilityWindow,
 	type Booking,
@@ -69,6 +70,7 @@ export function SchedulePage() {
 	const [inboxFor, setInboxFor] = useState<BookingPage | null>(null);
 	const [inboxRows, setInboxRows] = useState<Booking[]>([]);
 	const [inboxBusy, setInboxBusy] = useState(false);
+	const [scheduleError, setScheduleError] = useState('');
 
 	const upcoming = useMemo(
 		() =>
@@ -141,10 +143,11 @@ export function SchedulePage() {
 				description="Calendly-style booking links that drop guests into Leads or ATS and create a meeting task."
 				actionLabel="New booking page"
 				onAction={openCreate}
-				isEmpty={!pages.data?.length}
+				isEmpty={!pages.isLoading && !pages.data?.length}
 				emptyTitle="No booking pages yet"
 				emptyBody="Publish a discovery or interview link — guests pick a slot and land in your pipeline."
 			>
+				{scheduleError ? <p className="mb-3 text-sm text-red-800">{scheduleError}</p> : null}
 				{upcoming.length ? (
 					<div className="mb-6 data-panel p-4">
 						<p className="text-xs font-semibold uppercase tracking-wide text-muted">Upcoming</p>
@@ -169,7 +172,13 @@ export function SchedulePage() {
 										<button
 											type="button"
 											className="link-danger"
-											onClick={() => void cancel.mutateAsync(b.id)}
+											onClick={() => {
+												if (!window.confirm(`Cancel the booking for ${b.guest_name}?`)) return;
+												setScheduleError('');
+												void cancel.mutateAsync(b.id).catch((err: unknown) =>
+													setScheduleError(apiErrorMessage(err, 'Could not cancel this booking')),
+												);
+											}}
 										>
 											Cancel
 										</button>
@@ -214,13 +223,27 @@ export function SchedulePage() {
 								</Button>
 								<Button
 									variant="ghost"
-									onClick={() =>
-										void update.mutateAsync({ id: page.id, is_published: !page.is_published })
-									}
+									onClick={() => {
+										setScheduleError('');
+										void update
+											.mutateAsync({ id: page.id, is_published: !page.is_published })
+											.catch((err: unknown) =>
+												setScheduleError(apiErrorMessage(err, 'Could not update this booking page')),
+											);
+									}}
 								>
 									{page.is_published ? 'Unpublish' : 'Publish'}
 								</Button>
-								<Button variant="ghost" onClick={() => void remove.mutateAsync(page.id)}>
+								<Button
+									variant="ghost"
+									onClick={() => {
+										if (!window.confirm(`Delete booking page “${page.title}” and its bookings?`)) return;
+										setScheduleError('');
+										void remove.mutateAsync(page.id).catch((err: unknown) =>
+											setScheduleError(apiErrorMessage(err, 'Could not delete this booking page')),
+										);
+									}}
+								>
 									Delete
 								</Button>
 							</div>
@@ -246,14 +269,20 @@ export function SchedulePage() {
 							job_id: pipelineTarget === 'candidate' ? jobId || undefined : undefined,
 							availability: buildAvailability(),
 						};
-						if (editing) {
-							await update.mutateAsync({ id: editing.id, ...body });
-						} else {
-							await create.mutateAsync({ ...body, is_published: false });
+						setScheduleError('');
+						try {
+							if (editing) {
+								await update.mutateAsync({ id: editing.id, ...body });
+							} else {
+								await create.mutateAsync({ ...body, is_published: false });
+							}
+							setOpen(false);
+						} catch (err) {
+							setScheduleError(apiErrorMessage(err, 'Could not save this booking page'));
 						}
-						setOpen(false);
 					}}
 				>
+					{scheduleError ? <p className="text-sm text-red-800">{scheduleError}</p> : null}
 					<Field label="Title">
 						<Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Discovery call" />
 					</Field>
@@ -369,7 +398,16 @@ export function SchedulePage() {
 													<button
 														type="button"
 														className="link-danger text-xs"
-														onClick={() => void cancel.mutateAsync(row.id).then(() => openInbox(inboxFor))}
+														onClick={() => {
+															if (!window.confirm(`Cancel the booking for ${row.guest_name}?`)) return;
+															setScheduleError('');
+															void cancel
+																.mutateAsync(row.id)
+																.then(() => openInbox(inboxFor))
+																.catch((err: unknown) =>
+																	setScheduleError(apiErrorMessage(err, 'Could not cancel this booking')),
+																);
+														}}
 													>
 														Cancel
 													</button>

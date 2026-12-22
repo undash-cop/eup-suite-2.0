@@ -15,6 +15,7 @@ import {
 	type TimesheetEntry,
 	type TimesheetInvoiceSuggest,
 } from '@/lib/api';
+import { indiaDateKey, indiaWeekStartKey, shiftIndiaDate } from '@/lib/indiaDate';
 import { useApiMutation, useSafeQuery } from '@/lib/query';
 
 function RowActions({ onEdit, onDelete }: { onEdit?: () => void; onDelete?: () => void }) {
@@ -43,27 +44,37 @@ function parseTagsInput(value: string): string[] {
 		.filter(Boolean);
 }
 
-function startOfDay(d: Date) {
-	const x = new Date(d);
-	x.setHours(0, 0, 0, 0);
-	return x;
+function indiaClock(value: Date) {
+	const parts = new Intl.DateTimeFormat('en-GB', {
+		timeZone: 'Asia/Kolkata',
+		hour: '2-digit',
+		minute: '2-digit',
+		hourCycle: 'h23',
+	}).formatToParts(value);
+	const hour = parts.find((part) => part.type === 'hour')?.value ?? '00';
+	const minute = parts.find((part) => part.type === 'minute')?.value ?? '00';
+	return `${hour}:${minute}`;
 }
 
-function endOfWeek(d: Date) {
-	const x = startOfDay(d);
-	const day = x.getDay();
-	const diff = day === 0 ? 0 : 7 - day;
-	x.setDate(x.getDate() + diff);
-	x.setHours(23, 59, 59, 999);
-	return x;
+function indiaDayStart(now = new Date()) {
+	return new Date(`${indiaDateKey(now)}T00:00:00+05:30`);
+}
+
+function indiaWeekEnd(now = new Date()) {
+	const weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(now);
+	const order = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+	const index = Math.max(0, order.indexOf(weekday));
+	const [year, month, day] = indiaDateKey(now).split('-').map(Number);
+	const endKey = new Date(Date.UTC(year, month - 1, day + (6 - index))).toISOString().slice(0, 10);
+	return new Date(`${endKey}T23:59:59.999+05:30`);
 }
 
 function taskDueBucket(task: Task, now = new Date()): 'overdue' | 'this_week' | 'later' | 'none' {
 	if (!task.due_at) return 'none';
 	const due = new Date(task.due_at);
 	if (Number.isNaN(due.getTime())) return 'none';
-	if (due < startOfDay(now) && task.status !== 'done' && task.status !== 'cancelled') return 'overdue';
-	if (due <= endOfWeek(now)) return 'this_week';
+	if (due < indiaDayStart(now) && task.status !== 'done' && task.status !== 'cancelled') return 'overdue';
+	if (due <= indiaWeekEnd(now)) return 'this_week';
 	return 'later';
 }
 
@@ -72,13 +83,17 @@ function pad2(value: number) {
 }
 
 function localDateKey(value: Date) {
-	return `${value.getFullYear()}-${pad2(value.getMonth() + 1)}-${pad2(value.getDate())}`;
+	return indiaDateKey(value);
 }
 
 function toDatetimeLocal(iso: string) {
 	const value = new Date(iso);
 	if (Number.isNaN(value.getTime())) return '';
-	return `${localDateKey(value)}T${pad2(value.getHours())}:${pad2(value.getMinutes())}`;
+	return `${indiaDateKey(value)}T${indiaClock(value)}`;
+}
+
+function formatIndiaDue(iso: string) {
+	return new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
 }
 
 function dueAtTen(day: Date) {
@@ -135,7 +150,7 @@ function TaskCalendar({
 		byDay.set(key, bucket);
 	}
 
-	const label = first.toLocaleString(undefined, { month: 'long', year: 'numeric' });
+	const label = first.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
 	const monthPrefix = `${first.getFullYear()}-${pad2(first.getMonth() + 1)}`;
 	const activeKey = selectedKey.startsWith(monthPrefix)
 		? selectedKey
@@ -173,7 +188,12 @@ function TaskCalendar({
 				<div className="mb-3 space-y-2 md:hidden">
 					<div className="flex items-center justify-between gap-2">
 						<p className="text-sm font-semibold">
-							{selectedDay.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}
+							{selectedDay.toLocaleDateString('en-IN', {
+								weekday: 'short',
+								day: 'numeric',
+								month: 'short',
+								timeZone: 'Asia/Kolkata',
+							})}
 						</p>
 						<button type="button" className="status-chip" onClick={() => onDay(selectedDay)}>
 							Add task
@@ -207,7 +227,7 @@ function TaskCalendar({
 						if (!day) {
 							return <div key={`empty-${index}`} className="min-h-16 bg-paper md:min-h-24" />;
 						}
-						const key = localDateKey(day);
+						const key = `${day.getFullYear()}-${pad2(day.getMonth() + 1)}-${pad2(day.getDate())}`;
 						const dayTasks = byDay.get(key) ?? [];
 						return (
 							<div
@@ -271,7 +291,7 @@ function TaskCalendar({
 }
 
 export function TasksPage() {
-	const { data = [] } = useSafeQuery(['tasks'], v2.tasks, [] as Task[]);
+	const { data = [], isLoading } = useSafeQuery(['tasks'], v2.tasks, [] as Task[]);
 	const users = useSafeQuery(['users'], v2.users, [] as OrgUser[]);
 	const me = useSafeQuery(['me'], v2.me, {
 		id: '',
@@ -333,7 +353,7 @@ export function TasksPage() {
 			title,
 			status,
 			description: description || undefined,
-			due_at: due ? new Date(due).toISOString() : undefined,
+			due_at: due ? new Date(`${due}:00+05:30`).toISOString() : undefined,
 			tags: parseTagsInput(tags),
 			owner_user_id: ownerId || null,
 		};
@@ -386,10 +406,13 @@ export function TasksPage() {
 						))}
 					</div>
 				}
-				isEmpty={view === 'list' && !data.length}
+				isEmpty={view === 'list' && !isLoading && !data.length}
 				emptyTitle="No tasks yet"
 				emptyBody="Add your first task to keep delivery moving."
 			>
+				{view === 'list' ? (
+					<p className="mb-2 text-xs text-muted md:hidden">Swipe the table sideways to see due dates and actions.</p>
+				) : null}
 				{view === 'calendar' ? (
 					<TaskCalendar
 						month={month}
@@ -415,7 +438,7 @@ export function TasksPage() {
 						<tbody>
 							{filtered.map((task) => (
 								<tr key={task.id} className="border-t border-line">
-									<td className="px-4 py-3 font-medium">{task.title}</td>
+									<td className="whitespace-nowrap px-4 py-3 font-medium">{task.title}</td>
 									<td className="px-4 py-3">
 										<span
 											className="status-chip"
@@ -429,7 +452,7 @@ export function TasksPage() {
 										{(task.tags ?? []).length ? (
 											<div className="flex flex-wrap gap-1">
 												{(task.tags ?? []).map((tag) => (
-													<span key={tag} className="status-chip" data-tone="neutral">
+													<span key={tag} className="status-chip normal-case" data-tone="neutral">
 														{tag}
 													</span>
 												))}
@@ -439,12 +462,15 @@ export function TasksPage() {
 										)}
 									</td>
 									<td className="px-4 py-3">
-										{task.due_at ? new Date(task.due_at).toLocaleString() : '—'}
+										{task.due_at ? formatIndiaDue(task.due_at) : '—'}
 									</td>
 									<td className="px-4 py-3">
 										<RowActions
 											onEdit={() => startEdit(task)}
-											onDelete={() => void remove.mutateAsync(task.id)}
+											onDelete={() => {
+												if (!window.confirm(`Delete task “${task.title}”?`)) return;
+												void remove.mutateAsync(task.id);
+											}}
 										/>
 									</td>
 								</tr>
@@ -537,7 +563,7 @@ function ProjectRiskBlurb({ projectId }: { projectId: string }) {
 }
 
 export function ProjectsPage() {
-	const { data = [] } = useSafeQuery(['projects'], v2.projects, [] as Project[]);
+	const { data = [], isLoading } = useSafeQuery(['projects'], v2.projects, [] as Project[]);
 	const clients = useSafeQuery(['clients'], v2.clients, [] as Client[]);
 	const create = useApiMutation(v2.createProject, ['projects', 'home']);
 	const update = useApiMutation(
@@ -600,7 +626,7 @@ export function ProjectsPage() {
 				description="Client and internal delivery containers — open a board to run work."
 				actionLabel="New project"
 				onAction={startCreate}
-				isEmpty={!data.length}
+				isEmpty={!isLoading && !data.length}
 				emptyTitle="No projects yet"
 				emptyBody="Create a project to track delivery and billable hours."
 			>
@@ -703,22 +729,9 @@ export function ProjectsPage() {
 	);
 }
 
-function startOfWeek(d: Date) {
-	const copy = new Date(d);
-	const day = copy.getDay();
-	const diff = day === 0 ? -6 : 1 - day;
-	copy.setDate(copy.getDate() + diff);
-	copy.setHours(0, 0, 0, 0);
-	return copy;
-}
-
-function isoDate(d: Date) {
-	return d.toISOString().slice(0, 10);
-}
-
 export function TimesheetsPage() {
 	const projects = useSafeQuery(['projects'], v2.projects, [] as Project[]);
-	const { data = [] } = useSafeQuery(['timesheets'], v2.timesheets, [] as TimesheetEntry[]);
+	const { data = [], isLoading } = useSafeQuery(['timesheets'], v2.timesheets, [] as TimesheetEntry[]);
 	const create = useApiMutation(v2.createTimesheet, ['timesheets', 'home']);
 	const remove = useApiMutation(v2.deleteTimesheet, ['timesheets', 'home']);
 	const bill = useApiMutation(v2.createInvoiceFromTimesheets, ['timesheets', 'invoices', 'home']);
@@ -736,21 +749,12 @@ export function TimesheetsPage() {
 	const [billError, setBillError] = useState<string>();
 	const [suggest, setSuggest] = useState<TimesheetInvoiceSuggest | null>(null);
 	const [suggestBusy, setSuggestBusy] = useState(false);
-	const [weekAnchor] = useState(() => startOfWeek(new Date()));
+	const [weekAnchor] = useState(() => indiaWeekStartKey());
 	const [weekOffset, setWeekOffset] = useState(0);
 
-	const weekStart = useMemo(() => {
-		const base = new Date(weekAnchor);
-		base.setDate(base.getDate() + weekOffset * 7);
-		return base;
-	}, [weekAnchor, weekOffset]);
+	const weekStart = shiftIndiaDate(weekAnchor, weekOffset * 7);
 	const weekDays = useMemo(
-		() =>
-			Array.from({ length: 7 }, (_, i) => {
-				const d = new Date(weekStart);
-				d.setDate(weekStart.getDate() + i);
-				return isoDate(d);
-			}),
+		() => Array.from({ length: 7 }, (_, i) => shiftIndiaDate(weekStart, i)),
 		[weekStart],
 	);
 	const weekRows = useMemo(
@@ -795,6 +799,7 @@ export function TimesheetsPage() {
 
 	const previewBill = async () => {
 		setSuggestBusy(true);
+		setBillError(undefined);
 		try {
 			const result = await v2.suggestTimesheetInvoice({
 				project_id: billProjectId,
@@ -803,8 +808,20 @@ export function TimesheetsPage() {
 				work_date_to: billTo || undefined,
 			});
 			setSuggest(result);
-		} catch {
+		} catch (err) {
 			setSuggest(null);
+			const body = err && typeof err === 'object' && 'body' in err ? (err as { body?: unknown }).body : null;
+			const detail =
+				typeof body === 'string'
+					? body
+					: body && typeof body === 'object'
+						? String(
+								(body as { error?: unknown; detail?: unknown }).error ??
+									(body as { detail?: unknown }).detail ??
+									'',
+							)
+						: '';
+			setBillError(detail || (err instanceof Error ? err.message : 'Could not preview unbilled hours'));
 		} finally {
 			setSuggestBusy(false);
 		}
@@ -819,7 +836,7 @@ export function TimesheetsPage() {
 				actionLabel="Log time"
 				onAction={() => {
 					setProjectId(projects.data?.[0]?.id ?? '');
-					setWorkDate(isoDate(new Date()));
+					setWorkDate(indiaDateKey());
 					setHours('1');
 					setBillable(true);
 					setNote('');
@@ -850,7 +867,7 @@ export function TimesheetsPage() {
 						</p>
 					</>
 				}
-				isEmpty={!weekRows.length}
+				isEmpty={!isLoading && !weekRows.length}
 				emptyTitle="No hours this week"
 				emptyBody="Log time against a project — billable hours can become a GST invoice."
 			>
@@ -891,7 +908,12 @@ export function TimesheetsPage() {
 									</td>
 									<td className="px-4 py-3">{row.note ?? '—'}</td>
 									<td className="px-4 py-3">
-										<RowActions onDelete={() => void remove.mutateAsync(row.id)} />
+										<RowActions
+											onDelete={() => {
+												if (!window.confirm('Delete this timesheet entry?')) return;
+												void remove.mutateAsync(row.id);
+											}}
+										/>
 									</td>
 								</tr>
 							))}

@@ -22,10 +22,15 @@ export function Modal({
 	useEffect(() => {
 		const previous = document.body.style.overflow;
 		document.body.style.overflow = 'hidden';
+		const onKey = (event: KeyboardEvent) => {
+			if (event.key === 'Escape') onClose();
+		};
+		window.addEventListener('keydown', onKey);
 		return () => {
 			document.body.style.overflow = previous;
+			window.removeEventListener('keydown', onKey);
 		};
-	}, []);
+	}, [onClose]);
 
 	return (
 		<div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-ink/45 p-4 backdrop-blur-[2px] sm:items-center">

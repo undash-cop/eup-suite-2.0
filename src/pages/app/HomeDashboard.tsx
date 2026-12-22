@@ -8,9 +8,11 @@ import {
 	type AiBrief,
 	type HomeAttentionItem,
 	type HomeSummary,
+	type Invoice,
 	type Reminder,
 	type SiteAnalytics,
 } from '@/lib/api';
+import { invoiceAmountDue } from '@/lib/gst';
 
 const fallback: HomeSummary = {
 	open_tasks: 0,
@@ -79,6 +81,30 @@ export function HomeDashboard() {
 		},
 	});
 
+	const organization = useQuery({
+		queryKey: ['organization'],
+		queryFn: async () => {
+			try {
+				return await v2.organization();
+			} catch (err) {
+				if (err instanceof ApiError) return null;
+				throw err;
+			}
+		},
+	});
+
+	const invoices = useQuery({
+		queryKey: ['invoices'],
+		queryFn: async () => {
+			try {
+				return await v2.invoices();
+			} catch (err) {
+				if (err instanceof ApiError) return [] as Invoice[];
+				throw err;
+			}
+		},
+	});
+
 	const reminders = useQuery({
 		queryKey: ['reminders'],
 		queryFn: async () => {
@@ -100,8 +126,12 @@ export function HomeDashboard() {
 	});
 
 	const data = query.data ?? fallback;
-	const actions = brief.data?.actions?.length ? brief.data.actions : fallbackBrief.actions;
-	const blurb = brief.data?.summary || data.ai_blurb;
+	const homeReady = !query.isLoading && !invoices.isLoading && !organization.isLoading;
+	const gstinReady = Boolean(organization.data?.gstin?.trim());
+	const actions = (brief.data?.actions?.length ? brief.data.actions : fallbackBrief.actions).filter(
+		(action) => !(gstinReady && action.href === '/app/onboarding'),
+	);
+	const rawBlurb = brief.data?.summary || data.ai_blurb || '';
 	const pending = reminders.data ?? [];
 	const measure = analytics.data;
 	const maxSeries = Math.max(
@@ -109,13 +139,44 @@ export function HomeDashboard() {
 		...(measure?.series ?? []).map((day) => Math.max(day.page_views, day.form_views, day.form_submits)),
 	);
 
+	const unpaidInvoices = (invoices.data ?? []).filter(
+		(inv) => (inv.document_type ?? 'tax_invoice') !== 'credit_note' && invoiceAmountDue(inv) > 0,
+	);
+	const unpaidCount = invoices.data ? unpaidInvoices.length : data.unpaid_invoices;
+	const unpaidAttention = invoices.data
+		? unpaidInvoices.slice(0, 6).map((inv) => ({
+				id: inv.id,
+				title: inv.number,
+				detail: `${inv.client_name} · ₹${invoiceAmountDue(inv).toLocaleString('en-IN')} due`,
+				href: '/app/invoices',
+			}))
+		: data.attention_invoices;
+	const blurb = (
+		invoices.data
+			? rawBlurb.replace(
+					/\d+ unpaid GST invoices?/,
+					`${unpaidCount} unpaid GST invoice${unpaidCount === 1 ? '' : 's'}`,
+				)
+			: rawBlurb
+	).replace(/\b1 open roles\b/, '1 open role');
+
 	const tiles = [
 		{ label: 'Open tasks', value: data.open_tasks, to: '/app/tasks' },
 		{ label: 'Open leads', value: data.open_leads, to: '/app/leads' },
-		{ label: 'Unpaid invoices', value: data.unpaid_invoices, to: '/app/invoices' },
+		{ label: 'Unpaid invoices', value: unpaidCount, to: '/app/invoices' },
 		{ label: 'Hours this week', value: data.hours_this_week, to: '/app/timesheets' },
 		{ label: 'Open roles', value: data.open_roles, to: '/app/ats' },
 	];
+
+	if (!homeReady) {
+		return (
+			<div className="space-y-3">
+				<p className="eyebrow">Home</p>
+				<h1 className="font-display text-[1.75rem] font-bold tracking-tight">Today at the company</h1>
+				<p className="text-sm text-muted">Loading today’s tasks, cash, and hiring…</p>
+			</div>
+		);
+	}
 
 	return (
 		<div className="space-y-6">
@@ -196,7 +257,7 @@ export function HomeDashboard() {
 				<AttentionList
 					title="Unpaid invoices"
 					empty="No unpaid invoices."
-					items={data.attention_invoices}
+					items={unpaidAttention}
 					to="/app/invoices"
 				/>
 				<AttentionList

@@ -11,7 +11,9 @@ import {
 } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { appNav } from '@/config/product';
+import { v2, type Organization } from '@/lib/api';
 import { cn } from '@/lib/cn';
+import { useSafeQuery } from '@/lib/query';
 
 type Command = {
 	id: string;
@@ -39,19 +41,23 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
 	const [active, setActive] = useState(0);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const navigate = useNavigate();
+	const org = useSafeQuery(['organization'], v2.organization, { legal_name: '', gstin: null } as Organization);
+	const hasGstin = Boolean(org.data?.gstin?.trim());
 
 	const openPalette = useCallback(() => setOpen(true), []);
 
 	const commands = useMemo<Command[]>(
 		() =>
-			appNav.map((item) => ({
-				id: `nav-${item.to}`,
-				label: item.label,
-				hint: item.group ?? 'Navigate',
-				group: 'Go to',
-				run: () => navigate(item.to),
-			})),
-		[navigate],
+			appNav
+				.filter((item) => !(item.hideWhenGstin && hasGstin))
+				.map((item) => ({
+					id: `nav-${item.to}`,
+					label: item.label,
+					hint: item.group ?? 'Navigate',
+					group: 'Go to',
+					run: () => navigate(item.to),
+				})),
+		[hasGstin, navigate],
 	);
 
 	const filtered = useMemo(() => {
