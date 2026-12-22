@@ -1962,7 +1962,7 @@ export function InvoicesPage() {
 			<ModulePage
 				eyebrow="Money"
 				title="GST Invoices"
-				description="HSN/SAC lines with CGST/SGST/IGST breakup, credit notes that keep the tax split, monthly e-invoice and GSTR packs for the CA, and print/PDF."
+				description="HSN/SAC lines with CGST/SGST/IGST breakup, credit notes that keep the tax split, monthly GSTR-1 JSON for upload on gst.gov.in, and print/PDF."
 				actionLabel="Create invoice"
 				onAction={() => void openCreate()}
 				toolbar={
@@ -2032,6 +2032,34 @@ export function InvoicesPage() {
 							}}
 						>
 							GSTR pack
+						</Button>
+						<Button
+							variant="ghost"
+							onClick={() => {
+								setInvoiceNotice('');
+								void v2
+									.gstr1Json(einvoiceMonth)
+									.then((result) => {
+										downloadJsonFile(result.filename, result.document);
+										const hasRows = Boolean(
+											result.document.b2b?.length || result.document.b2cl?.length || result.document.b2cs?.length,
+										);
+										if (!hasRows) {
+											setInvoiceNotice('No invoices or credit notes in that month.');
+											return;
+										}
+										setInvoiceNotice(
+											result.warnings.length
+												? `Downloaded ${result.filename}. ${result.warnings.length} warning${result.warnings.length === 1 ? '' : 's'}: ${result.warnings[0]}`
+												: `Downloaded ${result.filename}. Upload it on gst.gov.in under Prepare Offline. Filing stays with the company.`,
+										);
+									})
+									.catch((err: unknown) =>
+										setInvoiceNotice(apiErrorMessage(err, 'Could not download the GSTR-1 JSON')),
+									);
+							}}
+						>
+							GSTR-1 JSON
 						</Button>
 						<Button
 							variant="ghost"

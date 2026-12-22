@@ -354,6 +354,12 @@ export const v2 = {
 			totals: { net: { taxable_value: string; total: string } };
 			warnings: string[];
 		}>(`/exports/gstr-pack?month=${encodeURIComponent(month)}`),
+	gstr1Json: (month: string) =>
+		apiFetch<{
+			filename: string;
+			warnings: string[];
+			document: { gstin: string; fp: string; b2b?: unknown[]; b2cl?: unknown[]; b2cs?: unknown[] };
+		}>(`/exports/gstr1-json?month=${encodeURIComponent(month)}`),
 	recordIrn: (id: string, data: { irn: string; ack_no?: string; ack_date?: string }) =>
 		apiFetch<Invoice>(`/invoices/${id}/irn`, { method: 'POST', ...jsonBody(data) }),
 	generateIrn: (id: string) =>
