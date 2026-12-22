@@ -17,7 +17,7 @@ export function HelpChat({ signedIn = false }: { signedIn?: boolean }) {
 	const [messages, setMessages] = useState<ChatMessage[]>([
 		{
 			role: 'assistant',
-			content: 'Ask about signup, GST invoices, pricing, WhatsApp, or payments. I can point you to the right screen.',
+			content: 'Hi, I am Mira. Ask about signup, GST invoices, pricing, WhatsApp, or payments, and I will point you to the right screen.',
 		},
 	]);
 	const endRef = useRef<HTMLDivElement>(null);
@@ -50,13 +50,13 @@ export function HelpChat({ signedIn = false }: { signedIn?: boolean }) {
 		<div className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-3">
 			{open ? (
 				<section
-					aria-label="Help chat"
+					aria-label="Mira help chat"
 					className="flex h-[min(32rem,calc(100vh-6rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[1.25rem] border border-line bg-paper shadow-[0_18px_50px_rgba(15,23,42,0.16)]"
 				>
 					<header className="flex items-center justify-between border-b border-line px-4 py-3">
 						<div>
-							<p className="font-display text-sm font-bold">EUP help</p>
-							<p className="text-xs text-muted">Answers about using the product</p>
+							<p className="font-display text-sm font-bold">Mira</p>
+							<p className="text-xs text-muted">AI help for using EUP Suite</p>
 						</div>
 						<button type="button" className="text-sm font-semibold text-muted" onClick={() => setOpen(false)}>
 							Close
@@ -130,7 +130,7 @@ export function HelpChat({ signedIn = false }: { signedIn?: boolean }) {
 					aria-expanded={false}
 					onClick={() => setOpen(true)}
 				>
-					Ask EUP
+					Ask Mira
 				</button>
 			)}
 		</div>

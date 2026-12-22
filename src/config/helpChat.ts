@@ -60,7 +60,7 @@ export function localHelpAnswer(question: string): HelpChatReply {
 	const match = answers.find((item) => item.keys.some((key) => text.includes(key)));
 	if (match) return { reply: match.reply, source: 'guide', links: match.links };
 	return {
-		reply: 'I can help with signup, GST invoices, pricing, WhatsApp setup, payments, and where each module lives. Ask one of those, or open the knowledge base and FAQ.',
+		reply: 'I am Mira. I can help with signup, GST invoices, pricing, WhatsApp setup, payments, and where each module lives. Ask one of those, or open the knowledge base and FAQ.',
 		source: 'guide',
 		links: [
 			{ title: 'Knowledge base', href: '/knowledge' },

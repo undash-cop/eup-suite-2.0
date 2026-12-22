@@ -42,7 +42,7 @@ export function AiPage() {
 			<MarketingHero
 				eyebrow="AI layer"
 				title="Assists inside the modules, plus a help chat"
-				body="OpenRouter free models power briefs, drafts, and summaries where founders already work. Ask EUP answers product questions on the site and in the app."
+				body="OpenRouter free models power briefs, drafts, and summaries where founders already work. Mira answers product questions on the site and in the app."
 			>
 				<div className="flex flex-wrap gap-3">
 					<Link to="/demo">
