@@ -71,8 +71,8 @@ These are the product surfaces that ship in the nav.
 | Area | Includes |
 |------|----------|
 | **Company profile** | Legal name, CIN, GSTIN, address/state, logo, bank/UPI, signatory (shipping) |
-| **Users** | Owner / Member seats follow the plan: Solo 1, Team 3, Studio 10. Thin roles. Owners change company, payments, seats, billing, privacy, series, and connectors. |
-| **Billing** | EUP subscription (INR + GST invoice to the customer): Solo ₹49, Team ₹99, Studio ₹249 per month, pre-GST |
+| **Users** | Owner / Member seats follow the plan: Solo 1, Team 3, Studio 10, Custom the saved seat count. Thin roles. Owners change company, payments, seats, billing, privacy, series, and connectors. |
+| **Billing** | EUP subscription (INR + GST invoice to the customer): Solo ₹49, Team ₹99, Studio ₹249 per month, pre-GST, plus Custom |
 | **Custom fields** | Advanced; available but not a heavy top-level “admin suite” |
 
 ### AI layer (not a nav module)
@@ -178,7 +178,9 @@ Not a website builder. Lite capture + measurement for sites the founder already 
 
 - Deals pipeline (shipping): one board on top of leads with stages qualified, proposal, negotiation, won, lost
 - Deeper GST (shipping): extra invoice series with a default, credit notes that keep the GST split and cannot exceed the remaining total, IRP-shaped e-invoice JSON, and recording an IRN after the CA or GSP files it. NIC filing stays out.
-- Integration sync jobs (shipping): on-demand refresh for payment merchants, WhatsApp reminder scan, and the Google Calendar subscribe feed. No Zapier marketplace, WhatsApp send API, or Google OAuth.
+- Integration sync jobs (shipping): on-demand refresh for payment merchants, WhatsApp reminder scan, and the Google Calendar subscribe feed. No Zapier marketplace or Google OAuth.
+- WhatsApp Cloud API (shipping): each company can save its own phone number id and access token, then send a follow-up from the draft. Without those credentials, follow-ups still open a WhatsApp draft.
+- Billing plans: Solo, Team, Studio, and Custom. Custom uses the seat count and monthly price saved on the subscription.
 
 Still deferred: MailBox UI, helpdesk suite, payroll / PF / ESI, attribution / ad platforms.
 

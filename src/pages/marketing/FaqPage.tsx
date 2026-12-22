@@ -19,6 +19,10 @@ const faqs = [
 		a: 'Forms → leads, contacts/companies, tags/lists, activity timeline, and light follow-ups. Not HubSpot-class attribution or ad managers.',
 	},
 	{
+		q: 'How do we connect WhatsApp Cloud API?',
+		a: 'Create a Meta app with the WhatsApp use case, copy the Phone number ID from API Setup, and create a system user token with whatsapp_business_messaging. Save both in Settings → Connect. The public steps are on the WhatsApp page.',
+	},
+	{
 		q: 'How does AI work?',
 		a: 'Embedded assists: daily brief on Home, WhatsApp/email follow-up drafts, lead/candidate summaries, unpaid reminders, and timesheet → invoice suggestions via OpenRouter free models.',
 	},
@@ -28,7 +32,7 @@ const faqs = [
 	},
 	{
 		q: 'What does EUP cost?',
-		a: 'Solo is ₹49/mo (1 seat), Team is ₹99/mo (up to 3 seats), and Studio is ₹249/mo (up to 10 seats), all +18% GST, paid to Undash. Annual billing is Solo ₹490, Team ₹990, and Studio ₹2,490, chosen in Settings → Billing. Every plan includes the full Work → Grow → Money → People loop — no module paywalls. 14-day trial.',
+		a: 'Solo is ₹49/mo (1 seat), Team is ₹99/mo (up to 3 seats), and Studio is ₹249/mo (up to 10 seats), all +18% GST, paid to Undash. Custom uses the seats and monthly price saved in Settings → Billing. Annual billing is Solo ₹490, Team ₹990, Studio ₹2,490, and 10 times the Custom monthly price. Every plan includes the full Work → Grow → Money → People loop — no module paywalls. 14-day trial.',
 	},
 	{
 		q: 'Is there a mobile app?',
