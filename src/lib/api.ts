@@ -366,7 +366,23 @@ export const v2 = {
 			note: string;
 			table_3_1_a: { taxable_value: string; igst: string; cgst: string; sgst: string };
 			table_3_2: { pos: string; taxable_value: string; igst: string }[];
+			table_4_a: { igst: string; cgst: string; sgst: string };
+			net_tax: { igst: string; cgst: string; sgst: string };
 		}>(`/exports/gstr3b-outward?month=${encodeURIComponent(month)}`),
+	purchases: (month: string) =>
+		apiFetch<PurchaseBill[]>(`/purchases?month=${encodeURIComponent(month)}`),
+	createPurchase: (data: {
+		vendor_name: string;
+		vendor_gstin?: string;
+		vendor_state: string;
+		bill_number: string;
+		bill_date: string;
+		taxable_value: number;
+		gst_rate: number;
+		itc_eligible: boolean;
+		notes?: string;
+	}) => apiFetch<PurchaseBill>('/purchases', { method: 'POST', ...jsonBody(data) }),
+	deletePurchase: (id: string) => apiFetch<void>(`/purchases/${id}`, { method: 'DELETE' }),
 	recordIrn: (id: string, data: { irn: string; ack_no?: string; ack_date?: string }) =>
 		apiFetch<Invoice>(`/invoices/${id}/irn`, { method: 'POST', ...jsonBody(data) }),
 	generateIrn: (id: string) =>
@@ -799,6 +815,22 @@ export type Estimate = {
 	}>;
 };
 
+export type PurchaseBill = {
+	id: string;
+	vendor_name: string;
+	vendor_gstin?: string | null;
+	vendor_state: string;
+	bill_number: string;
+	bill_date: string;
+	taxable_value: number;
+	gst_rate: number;
+	cgst_amount: number;
+	sgst_amount: number;
+	igst_amount: number;
+	total: number;
+	itc_eligible: boolean;
+	notes?: string | null;
+};
 export type Invoice = {
 	id: string;
 	number: string;
