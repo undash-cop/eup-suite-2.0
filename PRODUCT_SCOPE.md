@@ -85,6 +85,7 @@ Embedded across Home, Tasks, CRM lite, Projects/Timesheets, Invoices, ATS:
 - Unpaid invoice reminders
 - Timesheet → invoice line suggestions
 - Project risk / overdue signals
+- Help chat on the public site and in the signed-in app, for product questions
 
 ---
 
@@ -119,7 +120,7 @@ Required to compete and operate in the **2027 India** market. Ship as platform c
 ## Explicitly out of scope (until scope file changes)
 
 - Full MailBox (Inbox/Draft/Trash product)
-- Helpdesk / call center / FAQ bot suite
+- Helpdesk / call center suite. A product help chat for EUP customers is in scope; a tenant support desk for their own customers is not.
 - E-commerce / inventory / sellers
 - Payroll / PF / ESI / assets register
 - DNS / website builder / gallery hosting (form **embed plugin** under Grow → Forms is in scope; full site builder is not)

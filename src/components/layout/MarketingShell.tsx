@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { HelpChat } from '@/components/help/HelpChat';
 import { product } from '@/config/product';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
@@ -200,6 +201,7 @@ export function MarketingShell() {
 					</div>
 				</div>
 			</footer>
+			<HelpChat />
 		</div>
 	);
 }

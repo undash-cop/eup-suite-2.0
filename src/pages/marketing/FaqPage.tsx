@@ -24,7 +24,7 @@ const faqs = [
 	},
 	{
 		q: 'How does AI work?',
-		a: 'Embedded assists: daily brief on Home, WhatsApp/email follow-up drafts, lead/candidate summaries, unpaid reminders, and timesheet → invoice suggestions via OpenRouter free models.',
+		a: 'Embedded assists: daily brief on Home, WhatsApp/email follow-up drafts, lead/candidate summaries, unpaid reminders, and timesheet → invoice suggestions via OpenRouter free models. Ask EUP, the help chat on the site and in the app, answers product questions.',
 	},
 	{
 		q: 'Can we pay and collect in INR?',
