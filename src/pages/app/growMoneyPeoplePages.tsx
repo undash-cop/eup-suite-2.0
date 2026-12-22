@@ -2920,6 +2920,8 @@ export function SettingsPage() {
 	const me = useSafeQuery(['me'], v2.me, { id: '', email: '', name: '', role: 'member', status: 'active' } as OrgUser);
 	const isOwner = (me.data?.role ?? 'member') === 'owner';
 	const [form, setForm] = useState<Organization | null>(null);
+	const [saveError, setSaveError] = useState('');
+	const [saveNote, setSaveNote] = useState('');
 	const [tab, setTab] = useState<(typeof SETTINGS_TABS)[number]>('Company');
 	const current = form ?? data ?? empty;
 	const bank = current.bank_upi ?? {};
@@ -3008,6 +3010,9 @@ export function SettingsPage() {
 							}
 						/>
 					</Field>
+					{address.line1 ? null : (
+						<p className="text-xs text-muted">Add the street address so the CA e-invoice export is complete.</p>
+					)}
 					<Field label="Address line 2">
 						<Input
 							value={address.line2 ?? ''}
@@ -3083,11 +3088,22 @@ export function SettingsPage() {
 					<p className="text-xs text-muted">
 						UPI ID and payment gateways live under the Payments tab — used for GST invoice collect.
 					</p>
+					{saveError ? <p className="text-sm text-red-700">{saveError}</p> : null}
+					{saveNote ? <p className="text-sm text-teal-deep">{saveNote}</p> : null}
 					{isOwner ? (
 						<Button
 							variant="dark"
 							disabled={update.isPending}
-							onClick={() => void update.mutateAsync(current)}
+							onClick={() => {
+								setSaveError('');
+								setSaveNote('');
+								void update
+									.mutateAsync(current)
+									.then(() => setSaveNote('Company profile saved.'))
+									.catch((err: unknown) => {
+										setSaveError(apiErrorMessage(err, 'Could not save the company profile'));
+									});
+							}}
 						>
 							{update.isPending ? 'Saving…' : 'Save company profile'}
 						</Button>
@@ -3733,7 +3749,7 @@ function BillingSection() {
 			</p>
 			<div className="flex flex-wrap items-center gap-2">
 				<span className="status-chip" data-tone={sub.status === 'active' ? 'ok' : 'warn'}>
-					{sub.status}
+					{sub.status === 'past_due' ? 'Past due' : sub.status === 'trialing' ? 'Trial' : sub.status}
 				</span>
 				<p className="font-display text-xl font-bold capitalize">{sub.plan} plan</p>
 			</div>

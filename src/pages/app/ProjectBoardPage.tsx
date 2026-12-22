@@ -107,7 +107,10 @@ export function ProjectBoardPage() {
 								<button
 									type="button"
 									className="link-danger"
-									onClick={() => void removeColumn.mutateAsync(column.id)}
+									onClick={() => {
+										if (!window.confirm(`Remove the ${column.title} column and its cards?`)) return;
+										void removeColumn.mutateAsync(column.id);
+									}}
 								>
 									Remove
 								</button>
@@ -137,7 +140,10 @@ export function ProjectBoardPage() {
 											<button
 												type="button"
 												className="rounded-lg px-2 py-1 text-[11px] font-semibold text-coral"
-												onClick={() => void removeCard.mutateAsync(card.id)}
+												onClick={() => {
+													if (!window.confirm(`Delete ${card.title}?`)) return;
+													void removeCard.mutateAsync(card.id);
+												}}
 											>
 												Delete
 											</button>

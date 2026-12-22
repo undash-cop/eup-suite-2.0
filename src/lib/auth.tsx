@@ -69,6 +69,8 @@ export function AuthProvider({
 			onLoad: 'login-required',
 			pkceMethod: 'S256',
 			checkLoginIframe: false,
+			// Keycloak rejects a redirect URI that still carries ?error= from a failed return.
+			redirectUri: `${window.location.origin}${window.location.pathname}`,
 		})
 			.then((ok) => {
 				setKeycloak(kc);
@@ -110,7 +112,9 @@ export function AuthProvider({
 			token,
 			profile,
 			keycloak,
-			login: () => keycloak?.login() ?? window.location.assign('/app'),
+			login: () =>
+				keycloak?.login({ redirectUri: `${window.location.origin}${window.location.pathname}` }) ??
+				window.location.assign('/app'),
 			logout: () =>
 				keycloak?.logout({ redirectUri: runtime.appUrl() }) ??
 				window.location.assign('/'),
