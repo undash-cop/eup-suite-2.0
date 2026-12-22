@@ -296,6 +296,7 @@ export function LeadsPage() {
 	const [summaryBusy, setSummaryBusy] = useState(false);
 	const [importBusy, setImportBusy] = useState(false);
 	const [importError, setImportError] = useState('');
+	const [leadError, setLeadError] = useState('');
 	const importInputRef = useRef<HTMLInputElement>(null);
 
 	const filtered = useMemo(() => {
@@ -484,6 +485,7 @@ export function LeadsPage() {
 			>
 				<PipelineBookingBanner target="lead" />
 				{importError ? <p className="mb-3 text-sm text-red-800">{importError}</p> : null}
+				{leadError ? <p className="mb-3 text-sm text-red-800">{leadError}</p> : null}
 				<p className="mb-2 text-xs text-muted md:hidden">Swipe the table sideways to see stage and actions.</p>
 				<div className="mb-3 flex flex-wrap gap-2">
 					{LEAD_KIND_FILTERS.map((filter) => (
@@ -524,7 +526,14 @@ export function LeadsPage() {
 									<td className="px-4 py-3">
 										<Select
 											value={lead.stage}
-											onChange={(e) => void update.mutateAsync({ id: lead.id, stage: e.target.value })}
+											onChange={(e) => {
+												setLeadError('');
+												void update
+													.mutateAsync({ id: lead.id, stage: e.target.value })
+													.catch((err: unknown) =>
+														setLeadError(apiErrorMessage(err, 'Could not update this lead')),
+													);
+											}}
 										>
 											{LEAD_STAGES.map((s) => (
 												<option key={s} value={s}>
@@ -589,11 +598,17 @@ export function LeadsPage() {
 					busy={create.isPending || update.isPending}
 					onSubmit={async () => {
 						const payload = toPayload();
-						if (editing) await update.mutateAsync({ id: editing.id, ...payload });
-						else await create.mutateAsync(payload);
-						setOpen(false);
+						setLeadError('');
+						try {
+							if (editing) await update.mutateAsync({ id: editing.id, ...payload });
+							else await create.mutateAsync(payload);
+							setOpen(false);
+						} catch (err) {
+							setLeadError(apiErrorMessage(err, 'Could not save this lead'));
+						}
 					}}
 				>
+					{leadError ? <p className="text-sm text-red-800">{leadError}</p> : null}
 					<Field label="Name">
 						<Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
 					</Field>
@@ -931,6 +946,7 @@ export function FormsPage() {
 	const [responsesBusy, setResponsesBusy] = useState(false);
 	const [embedCopied, setEmbedCopied] = useState<string | null>(null);
 	const [formError, setFormError] = useState('');
+	const [publishError, setPublishError] = useState('');
 
 	const openCreate = () => {
 		setEditingForm(null);
@@ -1012,6 +1028,7 @@ export function FormsPage() {
 						</ul>
 					) : null}
 				</div>
+				{publishError ? <p className="text-sm text-red-800">{publishError}</p> : null}
 				<div className="space-y-3">
 					{data.map((form) => (
 						<div
@@ -1085,9 +1102,14 @@ export function FormsPage() {
 								</Button>
 								<Button
 									variant="ghost"
-									onClick={() =>
-										void update.mutateAsync({ id: form.id, is_published: !form.is_published })
-									}
+									onClick={() => {
+										setPublishError('');
+										void update
+											.mutateAsync({ id: form.id, is_published: !form.is_published })
+											.catch((err: unknown) =>
+												setPublishError(apiErrorMessage(err, 'Could not update this form')),
+											);
+									}}
 								>
 									{form.is_published ? 'Unpublish' : 'Publish'}
 								</Button>
@@ -1571,6 +1593,7 @@ export function ClientsPage() {
 	});
 	const [importBusy, setImportBusy] = useState(false);
 	const [importError, setImportError] = useState('');
+	const [clientError, setClientError] = useState('');
 	const importInputRef = useRef<HTMLInputElement>(null);
 
 	const startCreate = () => {
@@ -1665,6 +1688,7 @@ export function ClientsPage() {
 				emptyBody="Add a bill-to party with GSTIN before creating invoices."
 			>
 				{importError ? <p className="mb-3 text-sm text-red-800">{importError}</p> : null}
+				{clientError ? <p className="mb-3 text-sm text-red-800">{clientError}</p> : null}
 				<div className="data-panel">
 					<table className="data-table">
 						<thead>
@@ -1711,11 +1735,17 @@ export function ClientsPage() {
 					busy={create.isPending || update.isPending}
 					onSubmit={async () => {
 						const payload = toPayload();
-						if (editing) await update.mutateAsync({ id: editing.id, ...payload });
-						else await create.mutateAsync(payload);
-						setOpen(false);
+						setClientError('');
+						try {
+							if (editing) await update.mutateAsync({ id: editing.id, ...payload });
+							else await create.mutateAsync(payload);
+							setOpen(false);
+						} catch (err) {
+							setClientError(apiErrorMessage(err, 'Could not save this client'));
+						}
 					}}
 				>
+					{clientError ? <p className="text-sm text-red-800">{clientError}</p> : null}
 					<Field label="Name">
 						<Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
 					</Field>
