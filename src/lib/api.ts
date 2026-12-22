@@ -229,6 +229,14 @@ export const v2 = {
 	marketingLists: () => apiFetch<MarketingList[]>('/marketing/lists'),
 	createMarketingList: (data: { name: string }) =>
 		apiFetch<MarketingList>('/marketing/lists', { method: 'POST', ...jsonBody(data) }),
+	updateMarketingList: (
+		id: string,
+		data: { name?: string; tags?: string[]; nurture_note?: string; follow_up_prompt?: string },
+	) => apiFetch<MarketingList>(`/marketing/lists/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	marketingFollowUp: (listId: string, memberId: string) =>
+		apiFetch<MarketingFollowUp>(`/marketing/lists/${listId}/members/${memberId}/follow-up`, {
+			method: 'POST',
+		}),
 	marketingMembers: (listId: string) =>
 		apiFetch<MarketingMember[]>(`/marketing/lists/${listId}/members`),
 	addMarketingMember: (listId: string, lead_id: string) =>
@@ -607,13 +615,27 @@ export type BookingSlots = {
 	slots: string[];
 };
 
-export type MarketingList = { id: string; name: string; member_count: number };
+export type MarketingList = {
+	id: string;
+	name: string;
+	member_count: number;
+	tags?: string[];
+	nurture_note?: string | null;
+	follow_up_prompt?: string | null;
+};
+export type MarketingFollowUp = {
+	lead_id: string;
+	lead_name: string;
+	message: string;
+	whatsapp_url?: string | null;
+};
 export type MarketingMember = {
 	id: string;
 	list_id: string;
 	lead_id: string;
 	lead_name: string;
 	lead_email?: string | null;
+	lead_phone?: string | null;
 };
 export type Client = {
 	id: string;

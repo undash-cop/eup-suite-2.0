@@ -27,6 +27,7 @@ import {
 	type InvoiceSeries,
 	type Job,
 	type Lead,
+	type MarketingFollowUp,
 	type MarketingList,
 	type MarketingMember,
 	type Organization,
@@ -1210,6 +1211,11 @@ export function MarketingPage() {
 	const { data = [] } = useSafeQuery(['marketing'], v2.marketingLists, [] as MarketingList[]);
 	const leads = useSafeQuery(['leads'], v2.leads, [] as Lead[]);
 	const create = useApiMutation(v2.createMarketingList, ['marketing']);
+	const saveList = useApiMutation(
+		({ id, ...body }: { id: string; tags: string[]; nurture_note: string; follow_up_prompt: string }) =>
+			v2.updateMarketingList(id, body),
+		['marketing'],
+	);
 	const addMember = useApiMutation(
 		({ listId, lead_id }: { listId: string; lead_id: string }) => v2.addMarketingMember(listId, lead_id),
 		['marketing', 'marketing-members'],
@@ -1224,6 +1230,10 @@ export function MarketingPage() {
 	const [memberOpen, setMemberOpen] = useState<string | null>(null);
 	const [name, setName] = useState('');
 	const [leadId, setLeadId] = useState('');
+	const [tagsText, setTagsText] = useState('');
+	const [nurtureNote, setNurtureNote] = useState('');
+	const [followUpPrompt, setFollowUpPrompt] = useState('');
+	const [followUp, setFollowUp] = useState<MarketingFollowUp | null>(null);
 
 	const selectedList = data.find((l) => l.id === selectedListId) ?? null;
 	const members = useSafeQuery(
@@ -1255,12 +1265,21 @@ export function MarketingPage() {
 								)}
 							>
 								<p className="font-display text-lg font-bold">{list.name}</p>
-								<p className="mt-1 text-sm text-muted">{list.member_count} members</p>
+								<p className="mt-1 text-sm text-muted">
+									{list.member_count} members
+									{list.tags?.length ? ` · ${list.tags.join(', ')}` : ''}
+								</p>
 								<div className="mt-3 flex flex-wrap gap-3">
 									<button
 										type="button"
 										className="link-action"
-										onClick={() => setSelectedListId(list.id)}
+										onClick={() => {
+											setSelectedListId(list.id);
+											setTagsText((list.tags ?? []).join(', '));
+											setNurtureNote(list.nurture_note ?? '');
+											setFollowUpPrompt(list.follow_up_prompt ?? '');
+											setFollowUp(null);
+										}}
 									>
 										Open
 									</button>
@@ -1302,6 +1321,68 @@ export function MarketingPage() {
 									</button>
 								</div>
 							</div>
+							<div className="space-y-3 border-b border-line px-4 py-3">
+								<Field label="Tags">
+									<Input
+										value={tagsText}
+										onChange={(e) => setTagsText(e.target.value)}
+										placeholder="warm, demo"
+									/>
+								</Field>
+								<Field label="Nurture note">
+									<Textarea
+										value={nurtureNote}
+										onChange={(e) => setNurtureNote(e.target.value)}
+										placeholder="What this list should hear next"
+									/>
+								</Field>
+								<Field label="Follow-up prompt">
+									<Textarea
+										value={followUpPrompt}
+										onChange={(e) => setFollowUpPrompt(e.target.value)}
+										placeholder="Hi {name}, following up from {list}."
+									/>
+								</Field>
+								<p className="text-xs text-muted">
+									Use {'{name}'}, {'{list}'}, and {'{note}'} in the prompt. Follow-ups open WhatsApp.
+									They are not sent from EUP.
+								</p>
+								<Button
+									variant="dark"
+									disabled={saveList.isPending}
+									onClick={() =>
+										void saveList.mutateAsync({
+											id: selectedList.id,
+											tags: tagsText
+												.split(',')
+												.map((tag) => tag.trim())
+												.filter(Boolean),
+											nurture_note: nurtureNote,
+											follow_up_prompt: followUpPrompt,
+										})
+									}
+								>
+									Save list
+								</Button>
+								{followUp ? (
+									<div className="rounded-xl bg-mist px-3 py-2 text-sm">
+										<p className="font-semibold">{followUp.lead_name}</p>
+										<p className="mt-1 whitespace-pre-wrap">{followUp.message}</p>
+										{followUp.whatsapp_url ? (
+											<a
+												href={followUp.whatsapp_url}
+												target="_blank"
+												rel="noreferrer"
+												className="mt-2 inline-block text-xs font-semibold text-teal-deep underline"
+											>
+												Open WhatsApp
+											</a>
+										) : (
+											<p className="mt-1 text-xs text-muted">Add a phone number on the lead to open WhatsApp.</p>
+										)}
+									</div>
+								) : null}
+							</div>
 							{(members.data ?? []).length ? (
 								<table className="data-table">
 									<thead>
@@ -1317,18 +1398,29 @@ export function MarketingPage() {
 												<td className="px-4 py-3 font-medium">{m.lead_name}</td>
 												<td className="px-4 py-3">{m.lead_email ?? '—'}</td>
 												<td className="px-4 py-3">
-													<button
-														type="button"
-														className="link-danger"
-														onClick={() =>
-															void removeMember.mutateAsync({
-																listId: selectedList.id,
-																memberId: m.id,
-															})
-														}
-													>
-														Remove
-													</button>
+													<div className="flex flex-wrap gap-2">
+														<button
+															type="button"
+															className="link-action"
+															onClick={() =>
+																void v2.marketingFollowUp(selectedList.id, m.id).then(setFollowUp)
+															}
+														>
+															Draft follow-up
+														</button>
+														<button
+															type="button"
+															className="link-danger"
+															onClick={() =>
+																void removeMember.mutateAsync({
+																	listId: selectedList.id,
+																	memberId: m.id,
+																})
+															}
+														>
+															Remove
+														</button>
+													</div>
 												</td>
 											</tr>
 										))}
