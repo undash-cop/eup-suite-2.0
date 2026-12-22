@@ -1962,7 +1962,7 @@ export function InvoicesPage() {
 			<ModulePage
 				eyebrow="Money"
 				title="GST Invoices"
-				description="HSN/SAC lines with CGST/SGST/IGST breakup, credit notes that keep the tax split, monthly GSTR-1 JSON for upload on gst.gov.in, and print/PDF."
+				description="HSN/SAC lines with CGST/SGST/IGST breakup, credit notes that keep the tax split, monthly GSTR-1 JSON for upload on gst.gov.in, a GSTR-3B outward summary, and print/PDF."
 				actionLabel="Create invoice"
 				onAction={() => void openCreate()}
 				toolbar={
@@ -2060,6 +2060,33 @@ export function InvoicesPage() {
 							}}
 						>
 							GSTR-1 JSON
+						</Button>
+						<Button
+							variant="ghost"
+							onClick={() => {
+								setInvoiceNotice('');
+								void v2
+									.gstr3bOutward(einvoiceMonth)
+									.then((summary) => {
+										downloadJsonFile(`gstr3b-outward-${summary.month}.json`, summary);
+										const empty =
+											summary.table_3_1_a.taxable_value === '0.00' &&
+											summary.table_3_1_a.igst === '0.00' &&
+											summary.table_3_1_a.cgst === '0.00' &&
+											summary.table_3_1_a.sgst === '0.00' &&
+											summary.table_3_2.length === 0;
+										setInvoiceNotice(
+											empty
+												? 'No invoices or credit notes in that month.'
+												: `GSTR-3B outward taxable ₹${summary.table_3_1_a.taxable_value} · IGST ₹${summary.table_3_1_a.igst} · CGST ₹${summary.table_3_1_a.cgst} · SGST ₹${summary.table_3_1_a.sgst}. Input tax credit is not included.`,
+										);
+									})
+									.catch((err: unknown) =>
+										setInvoiceNotice(apiErrorMessage(err, 'Could not download the GSTR-3B outward summary')),
+									);
+							}}
+						>
+							GSTR-3B outward
 						</Button>
 						<Button
 							variant="ghost"
