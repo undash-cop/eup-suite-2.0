@@ -38,6 +38,9 @@ import {
 	type PaymentLink,
 	type PaymentProviderName,
 	type Subscription,
+	type SyncConnector,
+	type SyncRun,
+	type SyncRuns,
 } from '@/lib/api';
 import { useApiMutation, useSafeQuery } from '@/lib/query';
 import { cn } from '@/lib/cn';
@@ -3842,17 +3845,76 @@ function SeriesSection() {
 	);
 }
 
+function syncLine(run: SyncRun | undefined) {
+	if (!run) return 'Not run yet';
+	const summary = run.summary ?? {};
+	if (run.connector === 'payments') {
+		return `${run.status} · checked ${summary.checked ?? 0} · settled ${summary.settled ?? 0}`;
+	}
+	if (run.connector === 'whatsapp') {
+		return `${run.status} · ${summary.pending ?? 0} reminders ready`;
+	}
+	return `${run.status} · ${summary.events ?? 0} calendar events`;
+}
+
 function ConnectSection() {
 	const hooks = useSafeQuery(['webhooks'], v2.webhooks, [] as OutboundWebhook[]);
 	const feed = useSafeQuery(['calendar-feed'], v2.calendarFeed, { url: '' });
+	const sync = useSafeQuery(['integration-sync'], v2.syncRuns, {
+		connectors: [],
+		latest: {},
+		runs: [],
+	} as SyncRuns);
 	const create = useApiMutation(v2.createWebhook, ['webhooks']);
 	const remove = useApiMutation(v2.deleteWebhook, ['webhooks']);
 	const rotate = useApiMutation(() => v2.rotateCalendarFeed(), ['calendar-feed']);
+	const runSync = useApiMutation((connector: SyncConnector) => v2.runSync(connector), [
+		'integration-sync',
+		'invoices',
+		'reminders',
+		'calendar-feed',
+		'home',
+	]);
 	const [url, setUrl] = useState('');
 	const [secret, setSecret] = useState<string | null>(null);
+	const latest = sync.data?.latest ?? {};
 
 	return (
 		<div className="space-y-4">
+			<div className="data-panel space-y-3 px-4 py-4">
+				<p className="text-sm font-semibold">Sync named connectors</p>
+				<p className="text-xs text-muted">
+					Refresh merchant payment links, prepare WhatsApp reminders, and rebuild the Google Calendar
+					feed. This does not send WhatsApp messages or sign in to Google.
+				</p>
+				<div className="flex flex-wrap gap-2">
+					<Button variant="dark" disabled={runSync.isPending} onClick={() => void runSync.mutateAsync('all')}>
+						Sync all
+					</Button>
+					<Button variant="ghost" disabled={runSync.isPending} onClick={() => void runSync.mutateAsync('payments')}>
+						Payments
+					</Button>
+					<Button variant="ghost" disabled={runSync.isPending} onClick={() => void runSync.mutateAsync('whatsapp')}>
+						WhatsApp
+					</Button>
+					<Button
+						variant="ghost"
+						disabled={runSync.isPending}
+						onClick={() => void runSync.mutateAsync('google_calendar')}
+					>
+						Google Calendar
+					</Button>
+				</div>
+				<ul className="space-y-1 text-xs text-muted">
+					<li>Payments: {syncLine(latest.payments)}</li>
+					<li>WhatsApp: {syncLine(latest.whatsapp)}</li>
+					<li>Google Calendar: {syncLine(latest.google_calendar)}</li>
+				</ul>
+				{latest.payments?.summary.errors?.length ? (
+					<p className="text-xs text-muted">{latest.payments.summary.errors[0]}</p>
+				) : null}
+				{latest.whatsapp?.summary.note ? <p className="text-xs text-muted">{latest.whatsapp.summary.note}</p> : null}
+			</div>
 			<div className="data-panel space-y-3 px-4 py-4">
 				<p className="text-sm font-semibold">Google Calendar subscribe link</p>
 				<p className="text-xs text-muted">

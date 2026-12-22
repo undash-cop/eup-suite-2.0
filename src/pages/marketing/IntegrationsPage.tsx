@@ -25,9 +25,14 @@ const connectors = [
 		body: 'Draft follow-ups, payment nudges, and interview pings from the record that already exists.',
 	},
 	{
+		name: 'Sync jobs',
+		where: 'Settings → Connect',
+		body: 'Refresh merchant payment links, scan WhatsApp reminders, and rebuild the Google Calendar feed. No marketplace.',
+	},
+	{
 		name: 'Exports',
 		where: 'Invoices · Leads · Timesheets',
-		body: 'Excel/PDF packs your CA can open. Export-compatible first; IRP path later.',
+		body: 'Excel/PDF packs your CA can open, plus e-invoice JSON. NIC filing stays with the CA or GSP.',
 	},
 	{
 		name: 'OpenRouter AI',
@@ -54,7 +59,7 @@ export function IntegrationsPage() {
 			<MarketingHero
 				eyebrow="Integrations"
 				title="Named lite connectors — not a marketplace"
-				body="Bring your own Razorpay, PayU, PhonePe, PayPal, or Cashfree for GST collections. WhatsApp, exports, and AI stay lite — no marketplace."
+				body="Bring your own Razorpay, PayU, PhonePe, PayPal, or Cashfree for GST collections. Settings can sync those merchants, WhatsApp reminders, and the Google Calendar feed."
 			>
 				<div className="flex flex-wrap gap-3">
 					<Link to="/whatsapp">

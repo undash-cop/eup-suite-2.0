@@ -178,7 +178,7 @@ Not a website builder. Lite capture + measurement for sites the founder already 
 
 - Deals pipeline (shipping): one board on top of leads with stages qualified, proposal, negotiation, won, lost
 - Deeper GST (shipping): extra invoice series with a default, credit notes that keep the GST split and cannot exceed the remaining total, IRP-shaped e-invoice JSON, and recording an IRN after the CA or GSP files it. NIC filing stays out.
-- Integration sync jobs (named connectors only — Google, WhatsApp, payment merchants); no Zapier marketplace
+- Integration sync jobs (shipping): on-demand refresh for payment merchants, WhatsApp reminder scan, and the Google Calendar subscribe feed. No Zapier marketplace, WhatsApp send API, or Google OAuth.
 
 Still deferred: MailBox UI, helpdesk suite, payroll / PF / ESI, attribution / ad platforms.
 
