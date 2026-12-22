@@ -38,6 +38,7 @@ import { StartPage } from '@/pages/marketing/StartPage';
 import { TermsPage } from '@/pages/marketing/TermsPage';
 import { WhatsAppPage } from '@/pages/marketing/WhatsAppPage';
 import { BlogPage } from '@/pages/app/BlogPage';
+import { DealsPage } from '@/pages/app/DealsPage';
 import { PublicBookingPage } from '@/pages/public/PublicBookingPage';
 import { PublicBlogIndexPage, PublicBlogPostPage } from '@/pages/public/PublicBlogPages';
 import { PublicFormPage } from '@/pages/public/PublicFormPage';
@@ -93,6 +94,7 @@ export default function App() {
 						<Route path="projects/:projectId/board" element={<ProjectBoardPage />} />
 						<Route path="timesheets" element={<TimesheetsPage />} />
 						<Route path="leads" element={<LeadsPage />} />
+						<Route path="deals" element={<DealsPage />} />
 						<Route path="forms" element={<FormsPage />} />
 						<Route path="blog" element={<BlogPage />} />
 						<Route path="schedule" element={<SchedulePage />} />

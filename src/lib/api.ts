@@ -105,6 +105,19 @@ export const v2 = {
 		apiFetch<TimesheetEntry>(`/timesheets/${id}`, { method: 'PATCH', ...jsonBody(data) }),
 	deleteTimesheet: (id: string) => apiFetch<void>(`/timesheets/${id}`, { method: 'DELETE' }),
 
+	deals: () => apiFetch<Deal[]>('/deals'),
+	createDeal: (data: {
+		title: string;
+		lead_id?: string;
+		stage?: string;
+		amount?: number;
+		expected_close?: string;
+		notes?: string;
+	}) => apiFetch<Deal>('/deals', { method: 'POST', ...jsonBody(data) }),
+	updateDeal: (id: string, data: Partial<Deal>) =>
+		apiFetch<Deal>(`/deals/${id}`, { method: 'PATCH', ...jsonBody(data) }),
+	deleteDeal: (id: string) => apiFetch<void>(`/deals/${id}`, { method: 'DELETE' }),
+
 	leads: () => apiFetch<Lead[]>('/leads'),
 	createLead: (data: Partial<Lead> & { name: string }) =>
 		apiFetch<Lead>('/leads', { method: 'POST', ...jsonBody(data) }),
@@ -437,6 +450,16 @@ export type TimesheetEntry = {
 	note?: string | null;
 };
 
+export type Deal = {
+	id: string;
+	lead_id?: string | null;
+	lead_name?: string | null;
+	title: string;
+	stage: string;
+	amount?: number | null;
+	expected_close?: string | null;
+	notes?: string | null;
+};
 export type Lead = {
 	id: string;
 	name: string;
