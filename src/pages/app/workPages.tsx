@@ -8,6 +8,7 @@ import {
 	downloadAuthenticatedCsv,
 	v2,
 	type Client,
+	type OrgUser,
 	type Project,
 	type ProjectRisk,
 	type Task,
@@ -68,6 +69,16 @@ function taskDueBucket(task: Task, now = new Date()): 'overdue' | 'this_week' | 
 
 export function TasksPage() {
 	const { data = [] } = useSafeQuery(['tasks'], v2.tasks, [] as Task[]);
+	const users = useSafeQuery(['users'], v2.users, [] as OrgUser[]);
+	const me = useSafeQuery(['me'], v2.me, {
+		id: '',
+		email: '',
+		name: '',
+		role: 'member',
+		status: 'active',
+	} as OrgUser);
+	const ownerName = (id?: string | null) =>
+		(users.data ?? []).find((user) => user.id === id)?.name ?? (id ? 'Assigned' : '—');
 	const create = useApiMutation(v2.createTask, ['tasks', 'home']);
 	const update = useApiMutation(
 		({ id, ...body }: { id: string } & Partial<Task>) => v2.updateTask(id, body),
@@ -81,7 +92,11 @@ export function TasksPage() {
 	const [due, setDue] = useState('');
 	const [description, setDescription] = useState('');
 	const [tags, setTags] = useState('');
+	const [ownerId, setOwnerId] = useState('');
 	const [dueFilter, setDueFilter] = useState<TaskDueFilter>('all');
+	const assignableUsers = (users.data ?? []).filter(
+		(user) => user.status === 'active' || user.id === ownerId,
+	);
 
 	const filtered = useMemo(() => {
 		if (dueFilter === 'all') return data;
@@ -95,6 +110,7 @@ export function TasksPage() {
 		setDue('');
 		setDescription('');
 		setTags('');
+		setOwnerId(me.data?.id ?? '');
 		setOpen(true);
 	};
 	const startEdit = (task: Task) => {
@@ -104,6 +120,7 @@ export function TasksPage() {
 		setDue(task.due_at ? task.due_at.slice(0, 16) : '');
 		setDescription(task.description ?? '');
 		setTags((task.tags ?? []).join(', '));
+		setOwnerId(task.owner_user_id ?? '');
 		setOpen(true);
 	};
 	const save = async () => {
@@ -113,6 +130,7 @@ export function TasksPage() {
 			description: description || undefined,
 			due_at: due ? new Date(due).toISOString() : undefined,
 			tags: parseTagsInput(tags),
+			owner_user_id: ownerId || null,
 		};
 		if (editing) await update.mutateAsync({ id: editing.id, ...payload });
 		else await create.mutateAsync(payload);
@@ -159,6 +177,7 @@ export function TasksPage() {
 							<tr>
 								<th className="px-4 py-3">Title</th>
 								<th className="px-4 py-3">Status</th>
+								<th className="px-4 py-3">Owner</th>
 								<th className="px-4 py-3">Tags</th>
 								<th className="px-4 py-3">Due</th>
 								<th className="px-4 py-3" />
@@ -176,6 +195,7 @@ export function TasksPage() {
 											{task.status}
 										</span>
 									</td>
+									<td className="px-4 py-3">{ownerName(task.owner_user_id)}</td>
 									<td className="px-4 py-3">
 										{(task.tags ?? []).length ? (
 											<div className="flex flex-wrap gap-1">
@@ -228,6 +248,16 @@ export function TasksPage() {
 					</Field>
 					<Field label="Due">
 						<Input type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} />
+					</Field>
+					<Field label="Owner">
+						<Select value={ownerId} onChange={(e) => setOwnerId(e.target.value)}>
+							<option value="">Unassigned</option>
+							{assignableUsers.map((user) => (
+								<option key={user.id} value={user.id}>
+									{user.name}
+								</option>
+							))}
+						</Select>
 					</Field>
 					<Field label="Tags">
 						<Input
