@@ -271,7 +271,7 @@ function TaskCalendar({
 }
 
 export function TasksPage() {
-	const { data = [] } = useSafeQuery(['tasks'], v2.tasks, [] as Task[]);
+	const { data = [], isLoading } = useSafeQuery(['tasks'], v2.tasks, [] as Task[]);
 	const users = useSafeQuery(['users'], v2.users, [] as OrgUser[]);
 	const me = useSafeQuery(['me'], v2.me, {
 		id: '',
@@ -386,7 +386,7 @@ export function TasksPage() {
 						))}
 					</div>
 				}
-				isEmpty={view === 'list' && !data.length}
+				isEmpty={view === 'list' && !isLoading && !data.length}
 				emptyTitle="No tasks yet"
 				emptyBody="Add your first task to keep delivery moving."
 			>
@@ -537,7 +537,7 @@ function ProjectRiskBlurb({ projectId }: { projectId: string }) {
 }
 
 export function ProjectsPage() {
-	const { data = [] } = useSafeQuery(['projects'], v2.projects, [] as Project[]);
+	const { data = [], isLoading } = useSafeQuery(['projects'], v2.projects, [] as Project[]);
 	const clients = useSafeQuery(['clients'], v2.clients, [] as Client[]);
 	const create = useApiMutation(v2.createProject, ['projects', 'home']);
 	const update = useApiMutation(
@@ -600,7 +600,7 @@ export function ProjectsPage() {
 				description="Client and internal delivery containers — open a board to run work."
 				actionLabel="New project"
 				onAction={startCreate}
-				isEmpty={!data.length}
+				isEmpty={!isLoading && !data.length}
 				emptyTitle="No projects yet"
 				emptyBody="Create a project to track delivery and billable hours."
 			>
@@ -718,7 +718,7 @@ function isoDate(d: Date) {
 
 export function TimesheetsPage() {
 	const projects = useSafeQuery(['projects'], v2.projects, [] as Project[]);
-	const { data = [] } = useSafeQuery(['timesheets'], v2.timesheets, [] as TimesheetEntry[]);
+	const { data = [], isLoading } = useSafeQuery(['timesheets'], v2.timesheets, [] as TimesheetEntry[]);
 	const create = useApiMutation(v2.createTimesheet, ['timesheets', 'home']);
 	const remove = useApiMutation(v2.deleteTimesheet, ['timesheets', 'home']);
 	const bill = useApiMutation(v2.createInvoiceFromTimesheets, ['timesheets', 'invoices', 'home']);
@@ -795,6 +795,7 @@ export function TimesheetsPage() {
 
 	const previewBill = async () => {
 		setSuggestBusy(true);
+		setBillError(undefined);
 		try {
 			const result = await v2.suggestTimesheetInvoice({
 				project_id: billProjectId,
@@ -803,8 +804,20 @@ export function TimesheetsPage() {
 				work_date_to: billTo || undefined,
 			});
 			setSuggest(result);
-		} catch {
+		} catch (err) {
 			setSuggest(null);
+			const body = err && typeof err === 'object' && 'body' in err ? (err as { body?: unknown }).body : null;
+			const detail =
+				typeof body === 'string'
+					? body
+					: body && typeof body === 'object'
+						? String(
+								(body as { error?: unknown; detail?: unknown }).error ??
+									(body as { detail?: unknown }).detail ??
+									'',
+							)
+						: '';
+			setBillError(detail || (err instanceof Error ? err.message : 'Could not preview unbilled hours'));
 		} finally {
 			setSuggestBusy(false);
 		}
@@ -850,7 +863,7 @@ export function TimesheetsPage() {
 						</p>
 					</>
 				}
-				isEmpty={!weekRows.length}
+				isEmpty={!isLoading && !weekRows.length}
 				emptyTitle="No hours this week"
 				emptyBody="Log time against a project — billable hours can become a GST invoice."
 			>

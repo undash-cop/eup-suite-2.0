@@ -21,7 +21,7 @@ const STATUSES = ['draft', 'sent', 'accepted', 'declined', 'converted'] as const
 
 export function EstimatesPage() {
 	const clients = useSafeQuery(['clients'], v2.clients, [] as Client[]);
-	const { data = [] } = useSafeQuery(['estimates'], v2.estimates, [] as Estimate[]);
+	const { data = [], isLoading } = useSafeQuery(['estimates'], v2.estimates, [] as Estimate[]);
 	const create = useApiMutation(v2.createEstimate, ['estimates']);
 	const update = useApiMutation(
 		({ id, ...body }: { id: string } & Partial<Estimate>) => v2.updateEstimate(id, body),
@@ -85,7 +85,7 @@ export function EstimatesPage() {
 						GST Invoices →
 					</Link>
 				}
-				isEmpty={!data.length}
+				isEmpty={!isLoading && !data.length}
 				emptyTitle="No estimates yet"
 				emptyBody="Create a multi-line GST estimate, mark it sent/accepted, then convert to an invoice."
 			>
@@ -294,7 +294,8 @@ export function EstimatesPage() {
 					<ul className="mt-3 space-y-2 text-sm">
 						{(detail.lines ?? []).map((line) => (
 							<li key={line.id} className="rounded-[var(--radius-control)] border border-line px-3 py-2">
-								{line.description} · qty {Number(line.quantity)} × ₹{Number(line.rate)} = ₹
+								{line.description} · qty {Number(line.quantity)} × ₹
+								{Number(line.rate).toLocaleString('en-IN')} = ₹
 								{Number(line.taxable_value).toLocaleString('en-IN')}
 							</li>
 						))}

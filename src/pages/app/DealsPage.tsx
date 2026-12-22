@@ -8,7 +8,7 @@ import { useApiMutation, useSafeQuery } from '@/lib/query';
 const STAGES = ['qualified', 'proposal', 'negotiation', 'won', 'lost'] as const;
 
 export function DealsPage() {
-	const { data = [] } = useSafeQuery(['deals'], v2.deals, [] as Deal[]);
+	const { data = [], isLoading } = useSafeQuery(['deals'], v2.deals, [] as Deal[]);
 	const leads = useSafeQuery(['leads'], v2.leads, [] as Lead[]);
 	const create = useApiMutation(v2.createDeal, ['deals']);
 	const update = useApiMutation(
@@ -44,7 +44,7 @@ export function DealsPage() {
 				actionLabel="New deal"
 				onAction={() => setOpen(true)}
 				toolbar={<p className="text-xs text-muted">Open pipeline ₹{openTotal.toLocaleString('en-IN')}</p>}
-				isEmpty={!data.length}
+				isEmpty={!isLoading && !data.length}
 				emptyTitle="No deals yet"
 				emptyBody="Create a deal from a lead and move it across the pipeline."
 			>

@@ -12,7 +12,7 @@ function pixelSnippet(orgId: string): string {
 }
 
 export function BlogPage() {
-	const { data = [] } = useSafeQuery(['blog-posts'], v2.blogPosts, [] as BlogPost[]);
+	const { data = [], isLoading } = useSafeQuery(['blog-posts'], v2.blogPosts, [] as BlogPost[]);
 	const org = useSafeQuery(['organization'], v2.organization, { legal_name: '' } as Organization);
 	const create = useApiMutation(v2.createBlogPost, ['blog-posts']);
 	const update = useApiMutation(
@@ -91,7 +91,7 @@ export function BlogPage() {
 				actionLabel="New post"
 				onAction={openCreate}
 				toolbar={toolbar}
-				isEmpty={!data.length}
+				isEmpty={!isLoading && !data.length}
 				emptyTitle="No posts yet"
 				emptyBody="Write a post, publish it, then share /blog/{org}/{slug}."
 			>

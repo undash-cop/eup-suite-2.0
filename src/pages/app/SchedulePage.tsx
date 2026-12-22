@@ -141,7 +141,7 @@ export function SchedulePage() {
 				description="Calendly-style booking links that drop guests into Leads or ATS and create a meeting task."
 				actionLabel="New booking page"
 				onAction={openCreate}
-				isEmpty={!pages.data?.length}
+				isEmpty={!pages.isLoading && !pages.data?.length}
 				emptyTitle="No booking pages yet"
 				emptyBody="Publish a discovery or interview link — guests pick a slot and land in your pipeline."
 			>

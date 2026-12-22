@@ -258,7 +258,7 @@ function PipelineBookingBanner({ target }: { target: 'lead' | 'candidate' }) {
 }
 
 export function LeadsPage() {
-	const { data = [] } = useSafeQuery(['leads'], v2.leads, [] as Lead[]);
+	const { data = [], isLoading } = useSafeQuery(['leads'], v2.leads, [] as Lead[]);
 	const create = useApiMutation(v2.createLead, ['leads', 'home']);
 	const update = useApiMutation(
 		({ id, ...body }: { id: string } & Partial<Lead>) => v2.updateLead(id, body),
@@ -464,7 +464,7 @@ export function LeadsPage() {
 						</Button>
 					</>
 				}
-				isEmpty={!data.length}
+				isEmpty={!isLoading && !data.length}
 				emptyTitle="No leads yet"
 				emptyBody="Add a lead or publish a form — inbound interest shows up here."
 			>
@@ -882,7 +882,7 @@ function formEmbedSnippet(formId: string, mode: 'iframe' | 'inline' = 'iframe'):
 }
 
 export function FormsPage() {
-	const { data = [] } = useSafeQuery(['forms'], v2.forms, [] as FormDef[]);
+	const { data = [], isLoading } = useSafeQuery(['forms'], v2.forms, [] as FormDef[]);
 	const analytics = useSafeQuery(['analytics'], () => v2.analytics(14), {
 		days: 14,
 		page_views: 0,
@@ -953,7 +953,7 @@ export function FormsPage() {
 				description="Publish a public link or website embed plugin — every submission becomes a lead."
 				actionLabel="New form"
 				onAction={openCreate}
-				isEmpty={!data.length}
+				isEmpty={!isLoading && !data.length}
 				emptyTitle="No forms yet"
 				emptyBody="Create a capture form, publish it, then share /f/{id} or paste the website plugin snippet."
 			>
@@ -1223,7 +1223,7 @@ export function FormsPage() {
 }
 
 export function MarketingPage() {
-	const { data = [] } = useSafeQuery(['marketing'], v2.marketingLists, [] as MarketingList[]);
+	const { data = [], isLoading } = useSafeQuery(['marketing'], v2.marketingLists, [] as MarketingList[]);
 	const leads = useSafeQuery(['leads'], v2.leads, [] as Lead[]);
 	const create = useApiMutation(v2.createMarketingList, ['marketing']);
 	const saveList = useApiMutation(
@@ -1265,7 +1265,7 @@ export function MarketingPage() {
 				description="Simple lists for nurture — add leads, not an ad platform."
 				actionLabel="New list"
 				onAction={() => setOpen(true)}
-				isEmpty={!data.length}
+				isEmpty={!isLoading && !data.length}
 				emptyTitle="No lists yet"
 				emptyBody="Create a list and add leads for light nurture follow-ups."
 			>
@@ -1490,7 +1490,7 @@ export function MarketingPage() {
 }
 
 export function ClientsPage() {
-	const { data = [] } = useSafeQuery(['clients'], v2.clients, [] as Client[]);
+	const { data = [], isLoading } = useSafeQuery(['clients'], v2.clients, [] as Client[]);
 	const create = useApiMutation(v2.createClient, ['clients']);
 	const update = useApiMutation(
 		({ id, ...body }: { id: string } & Partial<Client>) => v2.updateClient(id, body),
@@ -1592,7 +1592,7 @@ export function ClientsPage() {
 						</Button>
 					</>
 				}
-				isEmpty={!data.length}
+				isEmpty={!isLoading && !data.length}
 				emptyTitle="No clients yet"
 				emptyBody="Add a bill-to party with GSTIN before creating invoices."
 			>
@@ -1678,7 +1678,7 @@ export function ClientsPage() {
 export function InvoicesPage() {
 	const clients = useSafeQuery(['clients'], v2.clients, [] as Client[]);
 	const series = useSafeQuery(['invoice-series'], v2.invoiceSeries, [] as InvoiceSeries[]);
-	const { data = [] } = useSafeQuery(['invoices'], v2.invoices, [] as Invoice[]);
+	const { data = [], isLoading } = useSafeQuery(['invoices'], v2.invoices, [] as Invoice[]);
 	const recurring = useSafeQuery(['recurring-invoices'], v2.recurringInvoices, [] as RecurringInvoice[]);
 	const repeat = useApiMutation((invoiceId: string) => v2.repeatInvoice(invoiceId), ['recurring-invoices']);
 	const runRecurring = useApiMutation(() => v2.runRecurringInvoices(), [
@@ -1823,7 +1823,7 @@ export function InvoicesPage() {
 						<p className="text-xs text-muted">{seriesHint}</p>
 					</>
 				}
-				isEmpty={!data.length}
+				isEmpty={!isLoading && !data.length}
 				emptyTitle="No invoices yet"
 				emptyBody="Create a GST tax invoice — leave number blank to auto-assign from series."
 			>
@@ -2248,7 +2248,7 @@ export function InvoicesPage() {
 						₹{Number(payLink.amount).toLocaleString('en-IN')}
 					</p>
 					<p className="text-xs text-muted">
-						Rail: tenant {payLink.provider || 'upi'} · mark paid after the transfer clears
+						{(payLink.provider || 'upi').toUpperCase()} · mark paid after the transfer clears
 					</p>
 					<div className="mt-3 flex flex-wrap gap-3 text-sm">
 						{payLink.checkout_url && payLink.provider === 'payu' && payLink.form_params ? (
@@ -2328,6 +2328,7 @@ export function InvoicesPage() {
 					onClose={() => setDetail(null)}
 					submitLabel="Close"
 					onSubmit={() => setDetail(null)}
+					size="lg"
 				>
 					<div className="space-y-3 text-sm">
 						<div className="flex flex-wrap items-center gap-2">
@@ -2364,7 +2365,7 @@ export function InvoicesPage() {
 								<span className="ml-2 text-xs text-muted">{detail.client_gstin}</span>
 							) : null}
 						</p>
-						<div className="data-panel overflow-hidden">
+						<div className="data-panel overflow-x-auto">
 							<table className="data-table">
 								<thead>
 									<tr>
@@ -2582,7 +2583,7 @@ export function AtsPage() {
 						Add candidate
 					</Button>
 				}
-				isEmpty={!hasContent}
+				isEmpty={!jobs.isLoading && !candidates.isLoading && !hasContent}
 				emptyTitle="No openings yet"
 				emptyBody="Post a role and add candidates — hire converts them into team seats."
 			>
@@ -3790,9 +3791,15 @@ function BillingSection() {
 function PrivacySection() {
 	const isOwner = useIsOwner();
 	const { data = [] } = useSafeQuery(['consents'], v2.privacyConsents, [] as ConsentRecord[]);
+	const leads = useSafeQuery(['leads'], v2.leads, [] as Lead[]);
+	const candidates = useSafeQuery(['candidates'], v2.candidates, [] as Candidate[]);
 	const recordConsent = useApiMutation(v2.privacyConsent, ['consents']);
 	const [subjectType, setSubjectType] = useState('lead');
 	const [subjectId, setSubjectId] = useState('');
+	const subjects =
+		subjectType === 'candidate'
+			? (candidates.data ?? []).map((row) => ({ id: row.id, label: row.name }))
+			: (leads.data ?? []).map((row) => ({ id: row.id, label: row.email ? `${row.name} · ${row.email}` : row.name }));
 	const [consentPurpose, setConsentPurpose] = useState('marketing');
 	const [consentGranted, setConsentGranted] = useState('true');
 	const [exportResult, setExportResult] = useState<Record<string, unknown> | null>(null);
@@ -3824,13 +3831,26 @@ function PrivacySection() {
 			<div className="max-w-xl space-y-3 data-panel p-5">
 				<p className="text-xs font-semibold uppercase tracking-wide text-muted">Record consent</p>
 				<Field label="Subject type">
-					<Select value={subjectType} onChange={(e) => setSubjectType(e.target.value)}>
-						<option value="lead">lead</option>
-						<option value="candidate">candidate</option>
+					<Select
+						value={subjectType}
+						onChange={(e) => {
+							setSubjectType(e.target.value);
+							setSubjectId('');
+						}}
+					>
+						<option value="lead">Lead</option>
+						<option value="candidate">Candidate</option>
 					</Select>
 				</Field>
-				<Field label="Subject id">
-					<Input value={subjectId} onChange={(e) => setSubjectId(e.target.value)} placeholder="UUID" />
+				<Field label="Person">
+					<Select value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
+						<option value="">Choose a person</option>
+						{subjects.map((row) => (
+							<option key={row.id} value={row.id}>
+								{row.label}
+							</option>
+						))}
+					</Select>
 				</Field>
 				<Field label="Purpose">
 					<Input
@@ -3863,13 +3883,26 @@ function PrivacySection() {
 			<div className="max-w-xl space-y-3 data-panel p-5">
 				<p className="text-xs font-semibold uppercase tracking-wide text-muted">Data subject request</p>
 				<Field label="Subject type">
-					<Select value={subjectType} onChange={(e) => setSubjectType(e.target.value)}>
-						<option value="lead">lead</option>
-						<option value="candidate">candidate</option>
+					<Select
+						value={subjectType}
+						onChange={(e) => {
+							setSubjectType(e.target.value);
+							setSubjectId('');
+						}}
+					>
+						<option value="lead">Lead</option>
+						<option value="candidate">Candidate</option>
 					</Select>
 				</Field>
-				<Field label="Subject id">
-					<Input value={subjectId} onChange={(e) => setSubjectId(e.target.value)} placeholder="UUID" />
+				<Field label="Person">
+					<Select value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
+						<option value="">Choose a person</option>
+						{subjects.map((row) => (
+							<option key={row.id} value={row.id}>
+								{row.label}
+							</option>
+						))}
+					</Select>
 				</Field>
 				{isOwner ? (
 				<div className="flex flex-wrap gap-2">
