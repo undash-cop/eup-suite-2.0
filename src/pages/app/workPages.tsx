@@ -531,7 +531,7 @@ function ProjectRiskBlurb({ projectId }: { projectId: string }) {
 			<span className="status-chip mr-2" data-tone={tone}>
 				{risk.risk_level} risk
 			</span>
-			{risk.summary}
+			{risk.summary.replace(/\*\*/g, '')}
 		</div>
 	);
 }
@@ -553,6 +553,7 @@ export function ProjectsPage() {
 	const [status, setStatus] = useState('active');
 	const [clientId, setClientId] = useState('');
 	const [hourlyRate, setHourlyRate] = useState('');
+	const [projectError, setProjectError] = useState<string>();
 
 	const startCreate = () => {
 		setEditing(null);
@@ -603,6 +604,7 @@ export function ProjectsPage() {
 				emptyTitle="No projects yet"
 				emptyBody="Create a project to track delivery and billable hours."
 			>
+				{projectError ? <p className="mb-3 text-sm text-red-700">{projectError}</p> : null}
 				<div className="grid gap-3 md:grid-cols-2">
 					{data.map((project) => (
 						<div key={project.id} className="data-panel p-5">
@@ -633,7 +635,16 @@ export function ProjectsPage() {
 								<Button variant="ghost" onClick={() => startEdit(project)}>
 									Edit
 								</Button>
-								<Button variant="ghost" onClick={() => void remove.mutateAsync(project.id)}>
+								<Button
+									variant="ghost"
+									onClick={() => {
+										if (!window.confirm(`Delete project ${project.name}?`)) return;
+										setProjectError(undefined);
+										void remove.mutateAsync(project.id).catch((err: unknown) => {
+											setProjectError(err instanceof Error ? err.message : 'Could not delete the project');
+										});
+									}}
+								>
 									Delete
 								</Button>
 							</div>
@@ -722,6 +733,7 @@ export function TimesheetsPage() {
 	const [billRate, setBillRate] = useState('1500');
 	const [billFrom, setBillFrom] = useState('');
 	const [billTo, setBillTo] = useState('');
+	const [billError, setBillError] = useState<string>();
 	const [suggest, setSuggest] = useState<TimesheetInvoiceSuggest | null>(null);
 	const [suggestBusy, setSuggestBusy] = useState(false);
 	const [weekAnchor] = useState(() => startOfWeek(new Date()));
@@ -777,6 +789,7 @@ export function TimesheetsPage() {
 		setBillFrom(weekDays[0] ?? '');
 		setBillTo(weekDays[6] ?? '');
 		setSuggest(null);
+		setBillError(undefined);
 		setBillOpen(true);
 	};
 
@@ -921,13 +934,27 @@ export function TimesheetsPage() {
 					busy={bill.isPending || suggestBusy}
 					submitLabel="Create invoice"
 					onSubmit={async () => {
-						await bill.mutateAsync({
-							project_id: billProjectId,
-							hourly_rate: Number(billRate) || undefined,
-							work_date_from: billFrom || undefined,
-							work_date_to: billTo || undefined,
-						});
-						setBillOpen(false);
+						setBillError(undefined);
+						try {
+							await bill.mutateAsync({
+								project_id: billProjectId,
+								hourly_rate: Number(billRate) || undefined,
+								work_date_from: billFrom || undefined,
+								work_date_to: billTo || undefined,
+							});
+							setBillOpen(false);
+						} catch (err) {
+							const body = err && typeof err === 'object' && 'body' in err ? (err as { body?: unknown }).body : null;
+							const detail =
+								body && typeof body === 'object'
+									? String(
+											(body as { error?: unknown; detail?: unknown }).error ??
+												(body as { detail?: unknown }).detail ??
+												'',
+										)
+									: '';
+							setBillError(detail || (err instanceof Error ? err.message : 'Could not create the invoice'));
+						}
 					}}
 				>
 					<Field label="Project">
@@ -967,6 +994,7 @@ export function TimesheetsPage() {
 							{' · '}taxable ₹{Number(suggest.taxable_value).toLocaleString('en-IN')}
 						</p>
 					) : null}
+					{billError ? <p className="text-sm text-red-700">{billError}</p> : null}
 				</Modal>
 			) : null}
 		</>
