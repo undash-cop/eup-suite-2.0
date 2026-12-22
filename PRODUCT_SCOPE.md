@@ -71,8 +71,8 @@ These are the product surfaces that ship in the nav.
 | Area | Includes |
 |------|----------|
 | **Company profile** | Legal name, CIN, GSTIN, address/state, logo, bank/UPI, signatory (shipping) |
-| **Users** | Owner / Member (2–3 seats); thin roles. Owners change company, payments, seats, billing, privacy, series, and connectors. |
-| **Billing** | EUP subscription (INR + GST invoice to the customer) |
+| **Users** | Owner / Member seats follow the plan: Solo 1, Team 3, Studio 10. Thin roles. Owners change company, payments, seats, billing, privacy, series, and connectors. |
+| **Billing** | EUP subscription (INR + GST invoice to the customer): Solo ₹49, Team ₹99, Studio ₹249 per month, pre-GST |
 | **Custom fields** | Advanced; available but not a heavy top-level “admin suite” |
 
 ### AI layer (not a nav module)
