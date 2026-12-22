@@ -128,9 +128,12 @@ export function EstimatesPage() {
 										) : (
 											<Select
 												value={est.status}
-												onChange={(e) =>
-													void update.mutateAsync({ id: est.id, status: e.target.value })
-												}
+												onChange={(e) => {
+													setFormError('');
+													void update.mutateAsync({ id: est.id, status: e.target.value }).catch((err: unknown) => {
+														setFormError(apiErrorMessage(err, 'Could not update this estimate'));
+													});
+												}}
 											>
 												{STATUSES.filter((s) => s !== 'converted').map((s) => (
 													<option key={s} value={s}>

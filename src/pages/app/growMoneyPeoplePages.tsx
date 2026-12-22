@@ -1462,12 +1462,13 @@ export function MarketingPage() {
 														<button
 															type="button"
 															className="link-danger"
-															onClick={() =>
+															onClick={() => {
+																if (!window.confirm(`Remove ${m.lead_name} from this list?`)) return;
 																void removeMember.mutateAsync({
 																	listId: selectedList.id,
 																	memberId: m.id,
-																})
-															}
+																});
+															}}
 														>
 															Remove
 														</button>
@@ -3711,6 +3712,7 @@ function UsersSection() {
 	const remove = useApiMutation(v2.deleteUser, ['users']);
 	const [open, setOpen] = useState(false);
 	const [form, setForm] = useState({ name: '', email: '', role: 'member' });
+	const [userError, setUserError] = useState('');
 
 	return (
 		<div className="max-w-xl space-y-3">
@@ -3727,6 +3729,7 @@ function UsersSection() {
 					<p className="text-xs text-muted">Only an owner can invite or change seats.</p>
 				)}
 			</div>
+			{userError ? <p className="text-sm text-red-800">{userError}</p> : null}
 			{data.length ? (
 				<div className="data-panel">
 					<table className="data-table">
@@ -3746,7 +3749,14 @@ function UsersSection() {
 										{isOwner ? (
 											<Select
 												value={user.role}
-												onChange={(e) => void update.mutateAsync({ id: user.id, role: e.target.value })}
+												onChange={(e) => {
+													setUserError('');
+													void update
+														.mutateAsync({ id: user.id, role: e.target.value })
+														.catch((err: unknown) =>
+															setUserError(apiErrorMessage(err, 'Could not change this role')),
+														);
+												}}
 											>
 												<option value="owner">owner</option>
 												<option value="member">member</option>
@@ -3761,7 +3771,13 @@ function UsersSection() {
 											<button
 												type="button"
 												className="link-danger"
-												onClick={() => void remove.mutateAsync(user.id)}
+												onClick={() => {
+													if (!window.confirm(`Remove ${user.name} from the team?`)) return;
+													setUserError('');
+													void remove.mutateAsync(user.id).catch((err: unknown) =>
+														setUserError(apiErrorMessage(err, 'Could not remove this seat')),
+													);
+												}}
 											>
 												Remove
 											</button>
@@ -3783,11 +3799,17 @@ function UsersSection() {
 					onClose={() => setOpen(false)}
 					busy={create.isPending}
 					onSubmit={async () => {
-						await create.mutateAsync(form);
-						setOpen(false);
-						setForm({ name: '', email: '', role: 'member' });
+						setUserError('');
+						try {
+							await create.mutateAsync(form);
+							setOpen(false);
+							setForm({ name: '', email: '', role: 'member' });
+						} catch (err) {
+							setUserError(apiErrorMessage(err, 'Could not invite this seat'));
+						}
 					}}
 				>
+					{userError ? <p className="text-sm text-red-800">{userError}</p> : null}
 					<Field label="Name">
 						<Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
 					</Field>

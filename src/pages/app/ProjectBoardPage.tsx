@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Textarea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
-import { v2, type Board, type ProjectRisk } from '@/lib/api';
+import { apiErrorMessage, v2, type Board, type ProjectRisk } from '@/lib/api';
 import { useApiMutation, useSafeQuery } from '@/lib/query';
 
 export function ProjectBoardPage() {
@@ -53,6 +53,7 @@ export function ProjectBoardPage() {
 	const [title, setTitle] = useState('');
 	const [description, setDescription] = useState('');
 	const [columnTitle, setColumnTitle] = useState('');
+	const [boardError, setBoardError] = useState('');
 
 	const data = board.data;
 
@@ -78,6 +79,7 @@ export function ProjectBoardPage() {
 							{risk.summary}
 						</p>
 					) : null}
+					{boardError ? <p className="mt-3 text-sm text-red-800">{boardError}</p> : null}
 				</div>
 				<div className="flex flex-wrap gap-2">
 					<Button variant="ghost" onClick={() => { setColumnTitle(''); setColumnOpen(true); }}>
@@ -109,7 +111,10 @@ export function ProjectBoardPage() {
 									className="link-danger"
 									onClick={() => {
 										if (!window.confirm(`Remove the ${column.title} column and its cards?`)) return;
-										void removeColumn.mutateAsync(column.id);
+										setBoardError('');
+										void removeColumn.mutateAsync(column.id).catch((err: unknown) =>
+											setBoardError(apiErrorMessage(err, 'Could not remove this column')),
+										);
 									}}
 								>
 									Remove
@@ -131,7 +136,9 @@ export function ProjectBoardPage() {
 														type="button"
 														className="rounded-lg bg-paper px-2 py-1 text-[11px] font-semibold"
 														onClick={() =>
-															void moveCard.mutateAsync({ id: card.id, column_id: target.id })
+															void moveCard.mutateAsync({ id: card.id, column_id: target.id }).catch((err: unknown) =>
+																setBoardError(apiErrorMessage(err, 'Could not move this card')),
+															)
 														}
 													>
 														→ {target.title}
@@ -142,7 +149,10 @@ export function ProjectBoardPage() {
 												className="rounded-lg px-2 py-1 text-[11px] font-semibold text-coral"
 												onClick={() => {
 													if (!window.confirm(`Delete ${card.title}?`)) return;
-													void removeCard.mutateAsync(card.id);
+													setBoardError('');
+													void removeCard.mutateAsync(card.id).catch((err: unknown) =>
+														setBoardError(apiErrorMessage(err, 'Could not delete this card')),
+													);
 												}}
 											>
 												Delete
@@ -162,12 +172,17 @@ export function ProjectBoardPage() {
 					title="Add board card"
 					onClose={() => setOpen(false)}
 					onSubmit={async () => {
-						await addCard.mutateAsync({
-							column_id: columnId,
-							title,
-							description: description || undefined,
-						});
-						setOpen(false);
+						setBoardError('');
+						try {
+							await addCard.mutateAsync({
+								column_id: columnId,
+								title,
+								description: description || undefined,
+							});
+							setOpen(false);
+						} catch (err) {
+							setBoardError(apiErrorMessage(err, 'Could not add this card'));
+						}
 					}}
 					busy={addCard.isPending}
 				>
@@ -199,11 +214,16 @@ export function ProjectBoardPage() {
 					onClose={() => setColumnOpen(false)}
 					busy={addColumn.isPending}
 					onSubmit={async () => {
-						await addColumn.mutateAsync({
-							title: columnTitle,
-							position: data?.columns.length ?? 0,
-						});
-						setColumnOpen(false);
+						setBoardError('');
+						try {
+							await addColumn.mutateAsync({
+								title: columnTitle,
+								position: data?.columns.length ?? 0,
+							});
+							setColumnOpen(false);
+						} catch (err) {
+							setBoardError(apiErrorMessage(err, 'Could not add this column'));
+						}
 					}}
 				>
 					<Field label="Column title">

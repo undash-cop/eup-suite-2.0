@@ -150,7 +150,7 @@ function TaskCalendar({
 		byDay.set(key, bucket);
 	}
 
-	const label = first.toLocaleString(undefined, { month: 'long', year: 'numeric' });
+	const label = first.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
 	const monthPrefix = `${first.getFullYear()}-${pad2(first.getMonth() + 1)}`;
 	const activeKey = selectedKey.startsWith(monthPrefix)
 		? selectedKey
@@ -188,7 +188,12 @@ function TaskCalendar({
 				<div className="mb-3 space-y-2 md:hidden">
 					<div className="flex items-center justify-between gap-2">
 						<p className="text-sm font-semibold">
-							{selectedDay.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}
+							{selectedDay.toLocaleDateString('en-IN', {
+								weekday: 'short',
+								day: 'numeric',
+								month: 'short',
+								timeZone: 'Asia/Kolkata',
+							})}
 						</p>
 						<button type="button" className="status-chip" onClick={() => onDay(selectedDay)}>
 							Add task
