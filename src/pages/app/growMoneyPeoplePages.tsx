@@ -1997,6 +1997,17 @@ export function InvoicesPage() {
 						>
 							Export lines
 						</Button>
+						<Button
+							variant="ghost"
+							onClick={() =>
+								void downloadAuthenticatedCsv(
+									`/exports/purchases.csv?month=${encodeURIComponent(einvoiceMonth)}`,
+									`purchases-${einvoiceMonth}.csv`,
+								)
+							}
+						>
+							Export purchases
+						</Button>
 						<Input
 							type="month"
 							aria-label="CA pack month"
@@ -2097,7 +2108,7 @@ export function InvoicesPage() {
 										setInvoiceNotice(
 											empty
 												? 'No invoices, credit notes, or purchase bills in that month.'
-												: `GSTR-3B outward taxable ₹${summary.table_3_1_a.taxable_value}. Eligible ITC IGST ₹${summary.table_4_a.igst} · CGST ₹${summary.table_4_a.cgst} · SGST ₹${summary.table_4_a.sgst}. Net IGST ₹${summary.net_tax.igst} · CGST ₹${summary.net_tax.cgst} · SGST ₹${summary.net_tax.sgst}.`,
+												: `GSTR-3B cash payable IGST ₹${summary.cash_payable.igst} · CGST ₹${summary.cash_payable.cgst} · SGST ₹${summary.cash_payable.sgst}. Credit carried IGST ₹${summary.credit_carried.igst} · CGST ₹${summary.credit_carried.cgst} · SGST ₹${summary.credit_carried.sgst}.`,
 										);
 									})
 									.catch((err: unknown) =>
