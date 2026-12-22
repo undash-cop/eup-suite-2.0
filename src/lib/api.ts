@@ -393,6 +393,7 @@ export const v2 = {
 			...jsonBody(data ?? {}),
 		}),
 
+	me: () => apiFetch<OrgUser>('/me'),
 	organization: () => apiFetch<Organization>('/organization'),
 	updateOrganization: (data: Partial<Organization>) =>
 		apiFetch<Organization>('/organization', { method: 'PATCH', ...jsonBody(data) }),
