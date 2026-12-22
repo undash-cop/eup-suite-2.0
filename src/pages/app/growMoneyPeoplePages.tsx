@@ -197,7 +197,8 @@ function formatActivity(event: ActivityEvent) {
 	if (event.action === 'email') {
 		const direction = event.payload.direction === 'in' ? 'Received' : 'Sent';
 		const subject = String(event.payload.subject ?? 'Email');
-		return `${direction}: ${subject}`;
+		const note = String(event.payload.body ?? event.payload.note ?? '').trim();
+		return note ? `${direction}: ${subject} — ${note}` : `${direction}: ${subject}`;
 	}
 	return event.action.split('_').join(' ');
 }
@@ -660,6 +661,22 @@ export function LeadsPage() {
 							Draft WhatsApp follow-up
 						</button>
 					)}
+					{activityLoading ? (
+						<p className="mb-4 text-sm text-muted">Loading…</p>
+					) : activity.length ? (
+						<ul className="mb-4 space-y-2">
+							{activity.map((event) => (
+								<li key={event.id} className="rounded-xl border border-line px-3 py-2 text-sm">
+									<p className="font-medium">{formatActivity(event)}</p>
+									<p className="text-xs text-muted">
+										{new Date(event.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+									</p>
+								</li>
+							))}
+						</ul>
+					) : (
+						<p className="mb-4 text-sm text-muted">No activity yet.</p>
+					)}
 					<div className="mb-4 space-y-2">
 						<Field label="Add note">
 							<Textarea
@@ -704,22 +721,6 @@ export function LeadsPage() {
 							{emailBusy ? 'Saving…' : 'Log email'}
 						</Button>
 					</div>
-					{activityLoading ? (
-						<p className="text-sm text-muted">Loading…</p>
-					) : activity.length ? (
-						<ul className="space-y-2">
-							{activity.map((event) => (
-								<li key={event.id} className="rounded-xl border border-line px-3 py-2 text-sm">
-									<p className="font-medium">{formatActivity(event)}</p>
-									<p className="text-xs text-muted">
-										{new Date(event.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
-									</p>
-								</li>
-							))}
-						</ul>
-					) : (
-						<p className="text-sm text-muted">No activity yet.</p>
-					)}
 				</Modal>
 			) : null}
 		</>
@@ -774,7 +775,7 @@ function FormFieldBuilder({
 	return (
 		<div className="space-y-3">
 			{fields.map((field, index) => (
-				<div key={`${field.key}-${index}`} className="space-y-2 rounded-xl border border-line px-3 py-3">
+				<div key={index} className="space-y-2 rounded-xl border border-line px-3 py-3">
 					<div className="grid gap-2 sm:grid-cols-2">
 						<Field label="Label">
 							<Input
@@ -948,7 +949,7 @@ export function FormsPage() {
 							<p className="text-sm font-semibold">Lead generation · last 14 days</p>
 							<p className="text-xs text-muted">
 								{analytics.data?.form_views ?? 0} form views · {analytics.data?.form_submits ?? 0} submits ·{' '}
-								{analytics.data?.conversion ?? 0}% conversion · source form:{'{title}'}
+								{analytics.data?.conversion ?? 0}% conversion · source is the form title
 							</p>
 						</div>
 						{org.data?.id ? (
@@ -1712,6 +1713,7 @@ export function InvoicesPage() {
 	const [einvoice, setEinvoice] = useState<EinvoiceExport | null>(null);
 	const [irnDraft, setIrnDraft] = useState('');
 	const [ackDraft, setAckDraft] = useState('');
+	const [invoiceNotice, setInvoiceNotice] = useState('');
 
 	const taxSeries = (series.data ?? []).filter((s) => s.document_type === 'tax_invoice');
 	const defaultTaxSeries = taxSeries.find((s) => s.is_default) ?? taxSeries[0];
@@ -1738,7 +1740,10 @@ export function InvoicesPage() {
 		return { rows: computed, value, cgst, sgst, igst, total: value + cgst + sgst + igst };
 	}, [lines, sameState]);
 
-	const dueAmount = (inv: Invoice) => Math.max(0, Number(inv.total) - Number(inv.amount_paid ?? 0));
+	const dueAmount = (inv: Invoice) => {
+		const remaining = inv.credit_remaining != null ? Number(inv.credit_remaining) : Number(inv.total);
+		return Math.max(0, remaining - Number(inv.amount_paid ?? 0));
+	};
 	const isCredit = (inv: Invoice) => (inv.document_type ?? 'tax_invoice') === 'credit_note';
 
 	const updateLine = (index: number, patch: Partial<InvoiceDraftLine>) => {
@@ -1830,6 +1835,8 @@ export function InvoicesPage() {
 						</ul>
 					</div>
 				) : null}
+				{invoiceNotice ? <p className="mb-3 text-sm text-teal-deep">{invoiceNotice}</p> : null}
+				<p className="mb-2 text-xs text-muted md:hidden">Swipe the table sideways to see status and actions.</p>
 				<div className="data-panel">
 					<table className="data-table">
 						<thead>
@@ -1846,7 +1853,7 @@ export function InvoicesPage() {
 						<tbody>
 							{data.map((inv) => (
 								<tr key={inv.id} className="border-t border-line">
-									<td className="px-4 py-3 font-medium">{inv.number}</td>
+									<td className="whitespace-nowrap px-4 py-3 font-medium">{inv.number}</td>
 									<td className="px-4 py-3 text-xs uppercase tracking-wide text-muted">
 										{isCredit(inv) ? 'Credit' : 'Tax'}
 									</td>
@@ -1898,7 +1905,28 @@ export function InvoicesPage() {
 												<button
 													type="button"
 													className="link-action"
-													onClick={() => void repeat.mutateAsync(inv.id)}
+													disabled={repeat.isPending}
+													onClick={() => {
+														setInvoiceNotice('');
+														void repeat
+															.mutateAsync(inv.id)
+															.then(() => setInvoiceNotice(`${inv.number} now repeats monthly.`))
+															.catch((err: unknown) => {
+																const body =
+																	err && typeof err === 'object' && 'body' in err
+																		? (err as { body?: unknown }).body
+																		: null;
+																const detail =
+																	body && typeof body === 'object'
+																		? String(
+																				(body as { detail?: unknown; error?: unknown }).detail ??
+																					(body as { error?: unknown }).error ??
+																					'',
+																			)
+																		: '';
+																setInvoiceNotice(detail || (err instanceof Error ? err.message : 'Could not start the repeat'));
+															});
+													}}
 												>
 													Repeat monthly
 												</button>
@@ -1908,14 +1936,29 @@ export function InvoicesPage() {
 													<button
 														type="button"
 														className="link-action"
-														onClick={() =>
-															void pay.mutateAsync({
-																id: inv.id,
-																amount: dueAmount(inv),
-																paid_on: today(),
-																method: 'upi',
-															})
-														}
+														onClick={() => {
+															const amount = dueAmount(inv);
+															if (amount <= 0) {
+																setInvoiceNotice(`${inv.number} has nothing left to collect.`);
+																return;
+															}
+															const ok = window.confirm(
+																`Record ₹${amount.toLocaleString('en-IN')} as paid by UPI for ${inv.number}?`,
+															);
+															if (!ok) return;
+															setInvoiceNotice('');
+															void pay
+																.mutateAsync({
+																	id: inv.id,
+																	amount,
+																	paid_on: today(),
+																	method: 'upi',
+																})
+																.then(() => setInvoiceNotice(`${inv.number} marked paid.`))
+																.catch((err: unknown) =>
+																	setInvoiceNotice(err instanceof Error ? err.message : 'Could not record the payment'),
+																);
+														}}
 													>
 														Mark paid
 													</button>

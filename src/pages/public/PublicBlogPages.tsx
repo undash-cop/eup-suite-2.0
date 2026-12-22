@@ -84,10 +84,16 @@ export function PublicBlogIndexPage() {
 					<ul className="space-y-3">
 						{site.data.posts.map((post) => (
 							<li key={post.slug} className="data-panel px-4 py-4">
-								<Link to={`/blog/${orgId}/${post.slug}`} className="font-display text-xl font-bold">
+								<Link
+									to={`/blog/${orgId}/${post.slug}`}
+									className="font-display text-xl font-bold text-teal-deep underline"
+								>
 									{post.title}
 								</Link>
 								{post.excerpt ? <p className="mt-2 text-sm text-muted">{post.excerpt}</p> : null}
+								<Link to={`/blog/${orgId}/${post.slug}`} className="mt-2 inline-block text-sm font-semibold text-teal-deep">
+									Read post
+								</Link>
 							</li>
 						))}
 					</ul>
