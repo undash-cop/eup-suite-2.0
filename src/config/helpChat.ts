@@ -19,6 +19,14 @@ const answers: { keys: string[]; reply: string; links: HelpLink[] }[] = [
 		links: [{ title: 'Open settings', href: '/app/settings' }],
 	},
 	{
+		keys: ['gstr', 'e-invoice pack', 'einvoice pack', 'ca pack'],
+		reply: 'On GST Invoices, choose the month and download the e-invoice pack or the GSTR pack. The GSTR pack groups B2B, large interstate B2C, other B2C, and credit notes, with an HSN summary for the CA. Filing stays with the CA.',
+		links: [
+			{ title: 'Open invoices', href: '/app/invoices' },
+			{ title: 'GST notes', href: '/gst' },
+		],
+	},
+	{
 		keys: ['gst', 'invoice', 'gstin', 'cgst', 'igst', 'hsn'],
 		reply: 'Add the company GSTIN and state in Settings or onboarding. GST invoices then split CGST and SGST for the same state, or IGST for another state. Open Invoices to check tax, amount due, and payment status.',
 		links: [
