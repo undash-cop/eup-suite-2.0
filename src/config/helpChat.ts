@@ -20,7 +20,7 @@ const answers: { keys: string[]; reply: string; links: HelpLink[] }[] = [
 	},
 	{
 		keys: ['gstr', 'e-invoice pack', 'einvoice pack', 'ca pack'],
-		reply: 'On GST Invoices, choose the month and download GSTR-1 JSON. Upload that file on gst.gov.in under Prepare Offline, then file the return. The GSTR pack is the CA review copy. IRN generation uses the NIC API user in Settings, Connect.',
+		reply: 'On GST Invoices, choose the month and download GSTR-1 JSON or the GSTR-3B outward summary. Upload GSTR-1 on gst.gov.in under Prepare Offline. The 3B summary covers outward tax only. Input tax credit is not included.',
 		links: [
 			{ title: 'Open invoices', href: '/app/invoices' },
 			{ title: 'GST notes', href: '/gst' },

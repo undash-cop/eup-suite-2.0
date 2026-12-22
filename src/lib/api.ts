@@ -360,6 +360,13 @@ export const v2 = {
 			warnings: string[];
 			document: { gstin: string; fp: string; b2b?: unknown[]; b2cl?: unknown[]; b2cs?: unknown[] };
 		}>(`/exports/gstr1-json?month=${encodeURIComponent(month)}`),
+	gstr3bOutward: (month: string) =>
+		apiFetch<{
+			month: string;
+			note: string;
+			table_3_1_a: { taxable_value: string; igst: string; cgst: string; sgst: string };
+			table_3_2: { pos: string; taxable_value: string; igst: string }[];
+		}>(`/exports/gstr3b-outward?month=${encodeURIComponent(month)}`),
 	recordIrn: (id: string, data: { irn: string; ack_no?: string; ack_date?: string }) =>
 		apiFetch<Invoice>(`/invoices/${id}/irn`, { method: 'POST', ...jsonBody(data) }),
 	generateIrn: (id: string) =>
