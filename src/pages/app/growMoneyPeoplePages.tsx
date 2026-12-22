@@ -1918,7 +1918,7 @@ export function InvoicesPage() {
 			<ModulePage
 				eyebrow="Money"
 				title="GST Invoices"
-				description="HSN/SAC lines with CGST/SGST/IGST breakup, credit notes that keep the tax split, e-invoice JSON for the CA, and print/PDF."
+				description="HSN/SAC lines with CGST/SGST/IGST breakup, credit notes that keep the tax split, monthly e-invoice and GSTR packs for the CA, and print/PDF."
 				actionLabel="Create invoice"
 				onAction={() => void openCreate()}
 				toolbar={
@@ -1942,7 +1942,7 @@ export function InvoicesPage() {
 						</Button>
 						<Input
 							type="month"
-							aria-label="E-invoice pack month"
+							aria-label="CA pack month"
 							value={einvoiceMonth}
 							onChange={(e) => setEinvoiceMonth(e.target.value)}
 							className="w-40"
@@ -1967,6 +1967,27 @@ export function InvoicesPage() {
 							}}
 						>
 							E-invoice pack
+						</Button>
+						<Button
+							variant="ghost"
+							onClick={() => {
+								setInvoiceNotice('');
+								void v2
+									.gstrPack(einvoiceMonth)
+									.then((pack) => {
+										downloadJsonFile(`gstr-pack-${pack.month}.json`, pack);
+										setInvoiceNotice(
+											pack.counts.documents
+												? `${pack.counts.documents} documents · net taxable ₹${pack.totals.net.taxable_value}. Filing stays with the CA.`
+												: 'No invoices or credit notes in that month.',
+										);
+									})
+									.catch((err: unknown) =>
+										setInvoiceNotice(apiErrorMessage(err, 'Could not download the GSTR pack')),
+									);
+							}}
+						>
+							GSTR pack
 						</Button>
 						<Button
 							variant="ghost"
