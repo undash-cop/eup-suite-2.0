@@ -339,6 +339,14 @@ export const v2 = {
 	creditNote: (id: string, data: { amount: number; reason?: string; issue_date?: string; series_id?: string }) =>
 		apiFetch<Invoice>(`/invoices/${id}/credit-notes`, { method: 'POST', ...jsonBody(data) }),
 	einvoice: (id: string) => apiFetch<EinvoiceExport>(`/invoices/${id}/einvoice`),
+	einvoicePack: (month: string) =>
+		apiFetch<{
+			month: string;
+			count: number;
+			ready: number;
+			not_ready: number;
+			documents: { number: string; ready: boolean; warnings: string[]; payload: Record<string, unknown> }[];
+		}>(`/exports/einvoice-pack?month=${encodeURIComponent(month)}`),
 	recordIrn: (id: string, data: { irn: string; ack_no?: string; ack_date?: string }) =>
 		apiFetch<Invoice>(`/invoices/${id}/irn`, { method: 'POST', ...jsonBody(data) }),
 	paymentLink: (id: string) => apiFetch<PaymentLink>(`/invoices/${id}/payment-link`, { method: 'POST' }),

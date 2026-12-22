@@ -1839,6 +1839,15 @@ export function InvoicesPage() {
 	const [ackDraft, setAckDraft] = useState('');
 	const [irnError, setIrnError] = useState('');
 	const [invoiceNotice, setInvoiceNotice] = useState('');
+	const [einvoiceMonth, setEinvoiceMonth] = useState(() =>
+		new Intl.DateTimeFormat('en-CA', {
+			timeZone: 'Asia/Kolkata',
+			year: 'numeric',
+			month: '2-digit',
+		})
+			.format(new Date())
+			.slice(0, 7),
+	);
 
 	const taxSeries = (series.data ?? []).filter((s) => s.document_type === 'tax_invoice');
 	const defaultTaxSeries = taxSeries.find((s) => s.is_default) ?? taxSeries[0];
@@ -1930,6 +1939,34 @@ export function InvoicesPage() {
 							}
 						>
 							Export lines
+						</Button>
+						<Input
+							type="month"
+							aria-label="E-invoice pack month"
+							value={einvoiceMonth}
+							onChange={(e) => setEinvoiceMonth(e.target.value)}
+							className="w-40"
+						/>
+						<Button
+							variant="ghost"
+							onClick={() => {
+								setInvoiceNotice('');
+								void v2
+									.einvoicePack(einvoiceMonth)
+									.then((pack) => {
+										downloadJsonFile(`einvoice-pack-${pack.month}.json`, pack);
+										setInvoiceNotice(
+											pack.count
+												? `${pack.ready} of ${pack.count} documents are ready for the CA. NIC filing stays with the CA or GSP.`
+												: 'No invoices or credit notes in that month.',
+										);
+									})
+									.catch((err: unknown) =>
+										setInvoiceNotice(apiErrorMessage(err, 'Could not download the e-invoice pack')),
+									);
+							}}
+						>
+							E-invoice pack
 						</Button>
 						<Button
 							variant="ghost"
