@@ -108,6 +108,7 @@ function TaskCalendar({
 }) {
 	const todayKey = localDateKey(new Date());
 	const first = monthStart(month);
+	const [selectedKey, setSelectedKey] = useState(todayKey);
 	const lead = (first.getDay() + 6) % 7;
 	const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
 	const cells: Array<Date | null> = [
@@ -135,6 +136,14 @@ function TaskCalendar({
 	}
 
 	const label = first.toLocaleString(undefined, { month: 'long', year: 'numeric' });
+	const monthPrefix = `${first.getFullYear()}-${pad2(first.getMonth() + 1)}`;
+	const activeKey = selectedKey.startsWith(monthPrefix)
+		? selectedKey
+		: first.getFullYear() === new Date().getFullYear() && first.getMonth() === new Date().getMonth()
+			? todayKey
+			: localDateKey(first);
+	const selectedDay = new Date(`${activeKey}T10:00:00`);
+	const selectedTasks = byDay.get(activeKey) ?? [];
 
 	return (
 		<div className="space-y-4">
@@ -161,6 +170,33 @@ function TaskCalendar({
 						</button>
 					</div>
 				</div>
+				<div className="mb-3 space-y-2 md:hidden">
+					<div className="flex items-center justify-between gap-2">
+						<p className="text-sm font-semibold">
+							{selectedDay.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}
+						</p>
+						<button type="button" className="status-chip" onClick={() => onDay(selectedDay)}>
+							Add task
+						</button>
+					</div>
+					{selectedTasks.length ? (
+						<div className="space-y-2">
+							{selectedTasks.map((task) => (
+								<button
+									key={task.id}
+									type="button"
+									className="flex w-full items-center justify-between rounded-xl border border-line px-3 py-2 text-left"
+									onClick={() => onTask(task)}
+								>
+									<span className="font-medium">{task.title}</span>
+									<span className="text-xs text-muted">{ownerName(task.owner_user_id)}</span>
+								</button>
+							))}
+						</div>
+					) : (
+						<p className="text-sm text-muted">No tasks due this day.</p>
+					)}
+				</div>
 				<div className="grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-line bg-line">
 					{WEEKDAYS.map((day) => (
 						<div key={day} className="bg-mist px-1 py-2 text-center text-[11px] font-bold uppercase tracking-wide text-muted">
@@ -169,23 +205,31 @@ function TaskCalendar({
 					))}
 					{cells.map((day, index) => {
 						if (!day) {
-							return <div key={`empty-${index}`} className="min-h-24 bg-paper" />;
+							return <div key={`empty-${index}`} className="min-h-16 bg-paper md:min-h-24" />;
 						}
 						const key = localDateKey(day);
 						const dayTasks = byDay.get(key) ?? [];
 						return (
 							<div
 								key={key}
-								className={`min-h-24 bg-paper p-1 ${key === todayKey ? 'ring-2 ring-inset ring-ink' : ''}`}
+								className={`min-h-16 p-1 md:min-h-24 ${key === activeKey ? 'bg-mist' : 'bg-paper'} ${key === todayKey ? 'ring-2 ring-inset ring-ink' : ''}`}
 							>
 								<button
 									type="button"
-									className="mb-1 w-full rounded-md px-1 text-left text-xs font-semibold text-ink hover:bg-mist"
-									onClick={() => onDay(day)}
+									className="mb-1 flex min-h-8 w-full items-center justify-between rounded-md px-1 text-left text-xs font-semibold text-ink hover:bg-mist"
+									onClick={() => {
+										setSelectedKey(key);
+										if (window.matchMedia('(min-width: 768px)').matches) onDay(day);
+									}}
 								>
-									{day.getDate()}
+									<span>{day.getDate()}</span>
+									{dayTasks.length ? (
+										<span className="rounded-full bg-ink px-1.5 text-[10px] text-paper md:hidden">
+											{dayTasks.length}
+										</span>
+									) : null}
 								</button>
-								<div className="space-y-1">
+								<div className="hidden space-y-1 md:block">
 									{dayTasks.map((task) => (
 										<button
 											key={task.id}
@@ -202,7 +246,8 @@ function TaskCalendar({
 						);
 					})}
 				</div>
-				<p className="mt-3 text-xs text-muted">Click a date to add a task due that morning.</p>
+				<p className="mt-3 hidden text-xs text-muted md:block">Click a date to add a task due that morning.</p>
+				<p className="mt-3 text-xs text-muted md:hidden">Tap a date to see that day’s tasks.</p>
 			</div>
 			{undated.length ? (
 				<div className="data-panel p-4">
