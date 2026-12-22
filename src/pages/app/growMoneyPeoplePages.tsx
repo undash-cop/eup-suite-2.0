@@ -181,6 +181,20 @@ function today() {
 	return new Date().toISOString().slice(0, 10);
 }
 
+function readableSource(source: string | null | undefined) {
+	const value = (source ?? '').trim();
+	if (value.startsWith('form:')) return value.slice(5).trim();
+	if (value.startsWith('booking:')) return value.slice(8).trim();
+	return value;
+}
+
+function readableNote(note: string) {
+	if (!note.startsWith('Form fields: {')) return note;
+	const pairs = [...note.matchAll(/'([^']+)': '([^']*)'/g)];
+	if (!pairs.length) return note;
+	return pairs.map(([, key, value]) => `${key.replace(/_/g, ' ')}: ${value}`).join(' · ');
+}
+
 function formatActivity(event: ActivityEvent) {
 	if (event.action === 'stage_change') {
 		const from = String(event.payload.from ?? '?');
@@ -188,11 +202,11 @@ function formatActivity(event: ActivityEvent) {
 		return `Stage ${from} → ${to}`;
 	}
 	if (event.action === 'created') {
-		const source = event.payload.source ? ` via ${String(event.payload.source)}` : '';
-		return `Lead created${source}`;
+		const source = readableSource(event.payload.source ? String(event.payload.source) : '');
+		return source ? `Lead created via ${source}` : 'Lead created';
 	}
 	if (event.action === 'note' || event.action === 'note_added') {
-		return String(event.payload.note ?? event.payload.body ?? 'Note added');
+		return readableNote(String(event.payload.note ?? event.payload.body ?? 'Note added'));
 	}
 	if (event.action === 'email') {
 		const direction = event.payload.direction === 'in' ? 'Received' : 'Sent';
@@ -309,7 +323,7 @@ export function LeadsPage() {
 			email: lead.email ?? '',
 			phone: lead.phone ?? '',
 			stage: lead.stage,
-			source: lead.source ?? '',
+			source: readableSource(lead.source),
 			company_name: lead.company_name ?? '',
 			kind: lead.kind === 'contact' ? 'contact' : 'lead',
 			tags: (lead.tags ?? []).join(', '),
@@ -488,7 +502,7 @@ export function LeadsPage() {
 						<tbody>
 							{filtered.map((lead) => (
 								<tr key={lead.id} className="border-t border-line">
-									<td className="px-4 py-3 font-medium">{lead.name}</td>
+									<td className="whitespace-nowrap px-4 py-3 font-medium">{lead.name}</td>
 									<td className="px-4 py-3 capitalize">{lead.kind ?? 'lead'}</td>
 									<td className="px-4 py-3">{lead.company_name ?? '—'}</td>
 									<td className="px-4 py-3">
@@ -949,7 +963,7 @@ export function FormsPage() {
 							<p className="text-sm font-semibold">Lead generation · last 14 days</p>
 							<p className="text-xs text-muted">
 								{analytics.data?.form_views ?? 0} form views · {analytics.data?.form_submits ?? 0} submits ·{' '}
-								{analytics.data?.conversion ?? 0}% conversion · source is the form title
+								{analytics.data?.conversion ?? 0}% conversion
 							</p>
 						</div>
 						{org.data?.id ? (
@@ -971,7 +985,7 @@ export function FormsPage() {
 								<li key={row.form_id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
 									<span className="font-semibold">{row.title}</span>
 									<span className="text-xs text-muted">
-										{row.views} views · {row.submits} leads · {row.conversion}% · {row.source}
+										{row.views} views · {row.submits} leads · {row.conversion}%
 									</span>
 								</li>
 							))}
@@ -1857,8 +1871,8 @@ export function InvoicesPage() {
 									<td className="px-4 py-3 text-xs uppercase tracking-wide text-muted">
 										{isCredit(inv) ? 'Credit' : 'Tax'}
 									</td>
-									<td className="px-4 py-3">{inv.client_name}</td>
-									<td className="px-4 py-3">₹{Number(inv.total).toLocaleString('en-IN')}</td>
+									<td className="whitespace-nowrap px-4 py-3">{inv.client_name}</td>
+									<td className="whitespace-nowrap px-4 py-3">₹{Number(inv.total).toLocaleString('en-IN')}</td>
 									<td className="px-4 py-3">
 										<span
 											className="status-chip"
@@ -1873,7 +1887,7 @@ export function InvoicesPage() {
 											{inv.payment_status}
 										</span>
 									</td>
-									<td className="px-4 py-3">{inv.issue_date}</td>
+									<td className="whitespace-nowrap px-4 py-3">{inv.issue_date}</td>
 									<td className="px-4 py-3">
 										<div className="flex flex-wrap gap-2">
 											<button
