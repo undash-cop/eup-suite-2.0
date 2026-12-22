@@ -385,6 +385,10 @@ export const v2 = {
 	scanReminders: () => apiFetch<ReminderScan>('/reminders/scan', { method: 'POST' }),
 	sendReminder: (id: string) =>
 		apiFetch<Reminder>(`/reminders/${id}/send`, { method: 'POST' }),
+	sendDueReminders: () =>
+		apiFetch<{ sent: number; failed: { id: string; detail: string }[] }>('/reminders/send-due', {
+			method: 'POST',
+		}),
 
 	aiFollowUp: (data: { entity: string; entity_id?: string; tone?: string }) =>
 		apiFetch<AiFollowUp>('/ai/follow-up', { method: 'POST', ...jsonBody(data) }),
@@ -449,14 +453,35 @@ export const v2 = {
 		amount_inr?: number;
 	}) => apiFetch<Subscription>('/billing/subscription', { method: 'PATCH', ...jsonBody(data) }),
 	whatsappApi: () =>
-		apiFetch<{ enabled: boolean; connected: boolean; phone_number_id: string; token_set: boolean }>(
-			'/organization/whatsapp-api',
-		),
-	saveWhatsappApi: (data: { phone_number_id?: string; access_token?: string; enabled?: boolean }) =>
-		apiFetch<{ enabled: boolean; connected: boolean; phone_number_id: string; token_set: boolean }>(
-			'/organization/whatsapp-api',
-			{ method: 'PUT', ...jsonBody(data) },
-		),
+		apiFetch<{
+			enabled: boolean;
+			connected: boolean;
+			phone_number_id: string;
+			token_set: boolean;
+			template_language?: string;
+			invoice_template?: string;
+			task_template?: string;
+			interview_template?: string;
+		}>('/organization/whatsapp-api'),
+	saveWhatsappApi: (data: {
+		phone_number_id?: string;
+		access_token?: string;
+		enabled?: boolean;
+		template_language?: string;
+		invoice_template?: string;
+		task_template?: string;
+		interview_template?: string;
+	}) =>
+		apiFetch<{
+			enabled: boolean;
+			connected: boolean;
+			phone_number_id: string;
+			token_set: boolean;
+			template_language?: string;
+			invoice_template?: string;
+			task_template?: string;
+			interview_template?: string;
+		}>('/organization/whatsapp-api', { method: 'PUT', ...jsonBody(data) }),
 	sendWhatsapp: (data: { phone: string; message: string }) =>
 		apiFetch<{ status: string; to: string }>('/whatsapp/send', { method: 'POST', ...jsonBody(data) }),
 	billingCheckout: () => apiFetch<Subscription>('/billing/checkout', { method: 'POST' }),

@@ -20,7 +20,7 @@ const faqs = [
 	},
 	{
 		q: 'How do we connect WhatsApp Cloud API?',
-		a: 'Create a Meta app with the WhatsApp use case, copy the Phone number ID from API Setup, and create a system user token with whatsapp_business_messaging. Save both in Settings → Connect. The public steps are on the WhatsApp page.',
+		a: 'Create a Meta app with the WhatsApp use case, copy the Phone number ID from API Setup, and create a system user token with whatsapp_business_messaging. Save both in Settings → Connect. For reminders after the 24-hour chat window, also save the approved invoice, task, and interview template names. The public steps are on the WhatsApp page.',
 	},
 	{
 		q: 'How does AI work?',

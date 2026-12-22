@@ -4526,10 +4526,18 @@ function ConnectSection() {
 		connected: false,
 		phone_number_id: '',
 		token_set: false,
+		template_language: 'en',
+		invoice_template: '',
+		task_template: '',
+		interview_template: '',
 	});
 	const saveWhatsapp = useApiMutation(v2.saveWhatsappApi, ['whatsapp-api']);
 	const [waPhoneId, setWaPhoneId] = useState('');
 	const [waToken, setWaToken] = useState('');
+	const [invoiceTemplate, setInvoiceTemplate] = useState('');
+	const [taskTemplate, setTaskTemplate] = useState('');
+	const [interviewTemplate, setInterviewTemplate] = useState('');
+	const [templateLanguage, setTemplateLanguage] = useState('');
 	const latest = sync.data?.latest ?? {};
 
 	return (
@@ -4538,8 +4546,9 @@ function ConnectSection() {
 			<div className="data-panel space-y-3 px-4 py-4">
 				<p className="text-sm font-semibold">WhatsApp Cloud API</p>
 				<p className="text-xs text-muted">
-					Save this company’s WhatsApp phone number id and access token. Follow-ups can then be sent
-					from the draft. Text messages need an open customer chat window. The token is not shown again.
+					Save this company’s WhatsApp phone number id and access token. Follow-up texts need an open
+					24-hour chat. Approved templates can send invoice, task, and interview reminders after that
+					window. The token is not shown again.
 				</p>
 				<details className="rounded-xl border border-line bg-canvas px-3 py-2">
 					<summary className="cursor-pointer text-sm font-semibold">How to create the API token</summary>
@@ -4568,6 +4577,38 @@ function ConnectSection() {
 								placeholder={whatsappApi.data?.token_set ? 'Saved' : 'Paste the Cloud API token'}
 							/>
 						</Field>
+						<p className="text-xs text-muted">
+							Create these templates in Meta and wait until they are approved. Invoice body:
+							company, invoice number, amount due. Task body: company, task title. Interview body:
+							candidate name, company. Language is usually en.
+						</p>
+						<Field label="Template language">
+							<Input
+								value={templateLanguage || whatsappApi.data?.template_language || 'en'}
+								onChange={(e) => setTemplateLanguage(e.target.value)}
+							/>
+						</Field>
+						<Field label="Invoice reminder template">
+							<Input
+								value={invoiceTemplate || whatsappApi.data?.invoice_template || ''}
+								onChange={(e) => setInvoiceTemplate(e.target.value)}
+								placeholder="eup_invoice_reminder"
+							/>
+						</Field>
+						<Field label="Task reminder template">
+							<Input
+								value={taskTemplate || whatsappApi.data?.task_template || ''}
+								onChange={(e) => setTaskTemplate(e.target.value)}
+								placeholder="eup_task_reminder"
+							/>
+						</Field>
+						<Field label="Interview reminder template">
+							<Input
+								value={interviewTemplate || whatsappApi.data?.interview_template || ''}
+								onChange={(e) => setInterviewTemplate(e.target.value)}
+								placeholder="eup_interview_reminder"
+							/>
+						</Field>
 						<Button
 							variant="dark"
 							disabled={saveWhatsapp.isPending}
@@ -4578,6 +4619,10 @@ function ConnectSection() {
 										phone_number_id: waPhoneId || whatsappApi.data?.phone_number_id || '',
 										access_token: waToken || undefined,
 										enabled: true,
+										template_language: templateLanguage || whatsappApi.data?.template_language || 'en',
+										invoice_template: invoiceTemplate || whatsappApi.data?.invoice_template || '',
+										task_template: taskTemplate || whatsappApi.data?.task_template || '',
+										interview_template: interviewTemplate || whatsappApi.data?.interview_template || '',
 									})
 									.then(() => setWaToken(''))
 									.catch((err: unknown) =>
