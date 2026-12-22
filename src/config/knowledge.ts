@@ -15,7 +15,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Sign up and open the workspace',
 		summary: 'Start from the public site, review pricing, and sign in to the company workspace.',
 		file: '/knowledge/signup.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/kDDJ2MbKHZM',
 	},
 	{
 		id: 'home',
@@ -23,7 +23,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Home for the day',
 		summary: 'See open tasks, leads, unpaid invoices, hours, and roles in one place.',
 		file: '/knowledge/home.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/4cmcSL6ieOM',
 	},
 	{
 		id: 'tasks',
@@ -31,7 +31,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Tasks and due dates',
 		summary: 'Review the task list, due times, and the month calendar.',
 		file: '/knowledge/tasks.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/nQUFa0Mon_o',
 	},
 	{
 		id: 'projects',
@@ -39,7 +39,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Projects and the board',
 		summary: 'Open a project and see cards on the delivery board.',
 		file: '/knowledge/projects.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/TEOpnErJABM',
 	},
 	{
 		id: 'timesheets',
@@ -47,7 +47,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Timesheets',
 		summary: 'Check the India week and the hours logged against a project.',
 		file: '/knowledge/timesheets.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/UoP4cGyuKPo',
 	},
 	{
 		id: 'leads',
@@ -55,7 +55,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Leads and follow-up',
 		summary: 'Find a lead, read the timeline, and draft a WhatsApp follow-up.',
 		file: '/knowledge/leads.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/wJhSGPuRzVI',
 	},
 	{
 		id: 'deals',
@@ -63,7 +63,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Deals pipeline',
 		summary: 'Move a deal through qualified, proposal, negotiation, won, and lost.',
 		file: '/knowledge/deals.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/qLW0l8D0MGc',
 	},
 	{
 		id: 'forms',
@@ -71,7 +71,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Forms and capture',
 		summary: 'See published forms, responses, and the public form link.',
 		file: '/knowledge/forms.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/Rgn6-wPpN_Q',
 	},
 	{
 		id: 'schedule',
@@ -135,7 +135,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Company onboarding',
 		summary: 'Save the legal name, GSTIN, state, and UPI, then add the first lead.',
 		file: '/knowledge/onboarding.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/kDFDfcZO6gg',
 	},
 	{
 		id: 'blog',
@@ -151,7 +151,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Public enquiry form',
 		summary: 'See the form a visitor fills in. A submission becomes a lead.',
 		file: '/knowledge/public-form.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/XPCVCy4CsV8',
 	},
 	{
 		id: 'company',
