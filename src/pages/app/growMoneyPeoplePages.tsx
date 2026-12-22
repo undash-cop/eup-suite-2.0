@@ -4485,6 +4485,7 @@ function ConnectSection() {
 						<p className="text-xs text-muted">Only an owner can add a webhook.</p>
 					)}
 				</div>
+				{connectError ? <p className="text-sm text-red-800">{connectError}</p> : null}
 				{secret ? <p className="break-all text-xs">Signing secret: {secret}</p> : null}
 				<ul className="space-y-2">
 					{(hooks.data ?? []).map((hook) => (
