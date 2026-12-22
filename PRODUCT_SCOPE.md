@@ -215,7 +215,7 @@ Settings
 
 | Scope item | Status in current UI |
 |------------|----------------------|
-| Tasks & Events | Implemented (owners, due filters, tags) |
+| Tasks & Events | Implemented (owners, due filters, tags, month calendar) |
 | Projects + Board | Implemented (project risk blurb) |
 | Timesheets | Implemented (weekly view + bill → invoice) |
 | Leads & Contacts (CRM lite) | Phase 1: kind/tags/company, notes, CSV import, filters |

@@ -67,6 +67,164 @@ function taskDueBucket(task: Task, now = new Date()): 'overdue' | 'this_week' | 
 	return 'later';
 }
 
+function pad2(value: number) {
+	return String(value).padStart(2, '0');
+}
+
+function localDateKey(value: Date) {
+	return `${value.getFullYear()}-${pad2(value.getMonth() + 1)}-${pad2(value.getDate())}`;
+}
+
+function toDatetimeLocal(iso: string) {
+	const value = new Date(iso);
+	if (Number.isNaN(value.getTime())) return '';
+	return `${localDateKey(value)}T${pad2(value.getHours())}:${pad2(value.getMinutes())}`;
+}
+
+function dueAtTen(day: Date) {
+	return `${localDateKey(day)}T10:00`;
+}
+
+function monthStart(value: Date) {
+	return new Date(value.getFullYear(), value.getMonth(), 1);
+}
+
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+function TaskCalendar({
+	month,
+	tasks,
+	ownerName,
+	onMonth,
+	onDay,
+	onTask,
+}: {
+	month: Date;
+	tasks: Task[];
+	ownerName: (id?: string | null) => string;
+	onMonth: (next: Date) => void;
+	onDay: (day: Date) => void;
+	onTask: (task: Task) => void;
+}) {
+	const todayKey = localDateKey(new Date());
+	const first = monthStart(month);
+	const lead = (first.getDay() + 6) % 7;
+	const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+	const cells: Array<Date | null> = [
+		...Array.from({ length: lead }, () => null),
+		...Array.from({ length: daysInMonth }, (_, index) => new Date(first.getFullYear(), first.getMonth(), index + 1)),
+	];
+	while (cells.length % 7 !== 0) cells.push(null);
+
+	const byDay = new Map<string, Task[]>();
+	const undated: Task[] = [];
+	for (const task of tasks) {
+		if (!task.due_at) {
+			undated.push(task);
+			continue;
+		}
+		const due = new Date(task.due_at);
+		if (Number.isNaN(due.getTime())) {
+			undated.push(task);
+			continue;
+		}
+		const key = localDateKey(due);
+		const bucket = byDay.get(key) ?? [];
+		bucket.push(task);
+		byDay.set(key, bucket);
+	}
+
+	const label = first.toLocaleString(undefined, { month: 'long', year: 'numeric' });
+
+	return (
+		<div className="space-y-4">
+			<div className="data-panel p-3 md:p-4">
+				<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+					<p className="font-display text-lg font-bold">{label}</p>
+					<div className="flex gap-2">
+						<button
+							type="button"
+							className="status-chip"
+							onClick={() => onMonth(new Date(first.getFullYear(), first.getMonth() - 1, 1))}
+						>
+							Previous
+						</button>
+						<button type="button" className="status-chip" onClick={() => onMonth(monthStart(new Date()))}>
+							Today
+						</button>
+						<button
+							type="button"
+							className="status-chip"
+							onClick={() => onMonth(new Date(first.getFullYear(), first.getMonth() + 1, 1))}
+						>
+							Next
+						</button>
+					</div>
+				</div>
+				<div className="grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-line bg-line">
+					{WEEKDAYS.map((day) => (
+						<div key={day} className="bg-mist px-1 py-2 text-center text-[11px] font-bold uppercase tracking-wide text-muted">
+							{day}
+						</div>
+					))}
+					{cells.map((day, index) => {
+						if (!day) {
+							return <div key={`empty-${index}`} className="min-h-24 bg-paper" />;
+						}
+						const key = localDateKey(day);
+						const dayTasks = byDay.get(key) ?? [];
+						return (
+							<div
+								key={key}
+								className={`min-h-24 bg-paper p-1 ${key === todayKey ? 'ring-2 ring-inset ring-ink' : ''}`}
+							>
+								<button
+									type="button"
+									className="mb-1 w-full rounded-md px-1 text-left text-xs font-semibold text-ink hover:bg-mist"
+									onClick={() => onDay(day)}
+								>
+									{day.getDate()}
+								</button>
+								<div className="space-y-1">
+									{dayTasks.map((task) => (
+										<button
+											key={task.id}
+											type="button"
+											className="block w-full truncate rounded-md bg-mist px-1 py-0.5 text-left text-[11px] font-medium text-ink"
+											title={`${task.title} · ${ownerName(task.owner_user_id)}`}
+											onClick={() => onTask(task)}
+										>
+											{task.title}
+										</button>
+									))}
+								</div>
+							</div>
+						);
+					})}
+				</div>
+				<p className="mt-3 text-xs text-muted">Click a date to add a task due that morning.</p>
+			</div>
+			{undated.length ? (
+				<div className="data-panel p-4">
+					<p className="text-sm font-semibold">No due date</p>
+					<div className="mt-2 flex flex-wrap gap-2">
+						{undated.map((task) => (
+							<button
+								key={task.id}
+								type="button"
+								className="status-chip"
+								onClick={() => onTask(task)}
+							>
+								{task.title}
+							</button>
+						))}
+					</div>
+				</div>
+			) : null}
+		</div>
+	);
+}
+
 export function TasksPage() {
 	const { data = [] } = useSafeQuery(['tasks'], v2.tasks, [] as Task[]);
 	const users = useSafeQuery(['users'], v2.users, [] as OrgUser[]);
@@ -94,6 +252,8 @@ export function TasksPage() {
 	const [tags, setTags] = useState('');
 	const [ownerId, setOwnerId] = useState('');
 	const [dueFilter, setDueFilter] = useState<TaskDueFilter>('all');
+	const [view, setView] = useState<'list' | 'calendar'>('list');
+	const [month, setMonth] = useState(() => monthStart(new Date()));
 	const assignableUsers = (users.data ?? []).filter(
 		(user) => user.status === 'active' || user.id === ownerId,
 	);
@@ -103,11 +263,11 @@ export function TasksPage() {
 		return data.filter((task) => taskDueBucket(task) === dueFilter);
 	}, [data, dueFilter]);
 
-	const startCreate = () => {
+	const startCreate = (day?: Date) => {
 		setEditing(null);
 		setTitle('');
 		setStatus('open');
-		setDue('');
+		setDue(day instanceof Date ? dueAtTen(day) : '');
 		setDescription('');
 		setTags('');
 		setOwnerId(me.data?.id ?? '');
@@ -117,7 +277,7 @@ export function TasksPage() {
 		setEditing(task);
 		setTitle(task.title);
 		setStatus(task.status);
-		setDue(task.due_at ? task.due_at.slice(0, 16) : '');
+		setDue(task.due_at ? toDatetimeLocal(task.due_at) : '');
 		setDescription(task.description ?? '');
 		setTags((task.tags ?? []).join(', '));
 		setOwnerId(task.owner_user_id ?? '');
@@ -149,11 +309,25 @@ export function TasksPage() {
 			<ModulePage
 				eyebrow="Work"
 				title="Tasks & Events"
-				description="Create, track, and close founder to-dos."
+				description="Create, track, and close founder to-dos on a list or calendar."
 				actionLabel="New task"
-				onAction={startCreate}
+				onAction={() => startCreate()}
 				toolbar={
 					<div className="flex flex-wrap gap-2">
+						<button
+							type="button"
+							className={`status-chip ${view === 'list' ? 'bg-ink text-paper' : ''}`}
+							onClick={() => setView('list')}
+						>
+							List
+						</button>
+						<button
+							type="button"
+							className={`status-chip ${view === 'calendar' ? 'bg-ink text-paper' : ''}`}
+							onClick={() => setView('calendar')}
+						>
+							Calendar
+						</button>
 						{filterChips.map((chip) => (
 							<button
 								key={chip.id}
@@ -167,10 +341,20 @@ export function TasksPage() {
 						))}
 					</div>
 				}
-				isEmpty={!data.length}
+				isEmpty={view === 'list' && !data.length}
 				emptyTitle="No tasks yet"
 				emptyBody="Add your first task to keep delivery moving."
 			>
+				{view === 'calendar' ? (
+					<TaskCalendar
+						month={month}
+						tasks={filtered}
+						ownerName={ownerName}
+						onMonth={setMonth}
+						onDay={(day) => startCreate(day)}
+						onTask={startEdit}
+					/>
+				) : (
 				<div className="data-panel">
 					<table className="data-table">
 						<thead>
@@ -228,6 +412,7 @@ export function TasksPage() {
 						</p>
 					) : null}
 				</div>
+				)}
 			</ModulePage>
 			{open ? (
 				<Modal

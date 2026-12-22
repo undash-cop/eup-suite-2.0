@@ -7,7 +7,7 @@ Frontend (this repo) talks to **Fast EUP Server** at `/api/v2`. Product boundari
 | Nav | Surface | Primary API |
 |-----|---------|-------------|
 | Home | Today strip + AI brief | `GET /home`, `GET /ai/brief` |
-| Work → Tasks & Events | CRUD, owners, tags, due filters | `/tasks`, `/users` |
+| Work → Tasks & Events | CRUD, owners, tags, due filters, month calendar | `/tasks`, `/users` |
 | Work → Projects / Board / Timesheets | Delivery + hours | `/projects`, board routes, `/timesheets` |
 | Grow → Leads & Contacts | CRM lite | `/leads`, activity |
 | Grow → Forms & Capture | Public `/f/{id}` | `/forms`, `/public/forms/{id}` |
