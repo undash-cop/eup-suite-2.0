@@ -20,7 +20,7 @@ const answers: { keys: string[]; reply: string; links: HelpLink[] }[] = [
 	},
 	{
 		keys: ['gstr', 'e-invoice pack', 'einvoice pack', 'ca pack'],
-		reply: 'On GST Invoices, choose the month and download the e-invoice pack or the GSTR pack. The GSTR pack groups B2B, large interstate B2C, other B2C, and credit notes, with an HSN summary for the CA. Filing stays with the CA.',
+		reply: 'On GST Invoices, choose the month and download the e-invoice pack or the GSTR pack. To generate an IRN, save the NIC API username and password in Settings, Connect, then open the invoice and choose Generate IRN. GSTR-1 filing stays with the CA.',
 		links: [
 			{ title: 'Open invoices', href: '/app/invoices' },
 			{ title: 'GST notes', href: '/gst' },

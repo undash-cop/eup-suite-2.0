@@ -1596,6 +1596,9 @@ export function ClientsPage() {
 		phone: '',
 		state_code: '',
 		address_line1: '',
+		address_line2: '',
+		city: '',
+		pincode: '',
 	});
 	const [importBusy, setImportBusy] = useState(false);
 	const [importError, setImportError] = useState('');
@@ -1604,7 +1607,17 @@ export function ClientsPage() {
 
 	const startCreate = () => {
 		setEditing(null);
-		setForm({ name: '', gstin: '', email: '', phone: '', state_code: '', address_line1: '' });
+		setForm({
+			name: '',
+			gstin: '',
+			email: '',
+			phone: '',
+			state_code: '',
+			address_line1: '',
+			address_line2: '',
+			city: '',
+			pincode: '',
+		});
 		setOpen(true);
 	};
 	const startEdit = (client: Client) => {
@@ -1616,6 +1629,9 @@ export function ClientsPage() {
 			phone: client.phone ?? '',
 			state_code: client.state_code ?? '',
 			address_line1: client.address?.line1 ?? '',
+			address_line2: String(client.address?.line2 ?? ''),
+			city: String(client.address?.city ?? ''),
+			pincode: String(client.address?.pincode ?? ''),
 		});
 		setOpen(true);
 	};
@@ -1626,7 +1642,12 @@ export function ClientsPage() {
 		email: form.email || undefined,
 		phone: form.phone || undefined,
 		state_code: form.state_code || undefined,
-		address: form.address_line1 ? { line1: form.address_line1 } : {},
+		address: {
+			line1: form.address_line1,
+			line2: form.address_line2,
+			city: form.city,
+			pincode: form.pincode,
+		},
 	});
 
 	const onImportCsv = async (file: File | null) => {
@@ -1641,9 +1662,15 @@ export function ClientsPage() {
 					email: row.email || undefined,
 					phone: row.phone || undefined,
 					state_code: row.state_code || undefined,
-					address: row.address_line1 || row.address
-						? { line1: row.address_line1 || row.address }
-						: undefined,
+					address:
+						row.address_line1 || row.address || row.city || row.pincode
+							? {
+									line1: row.address_line1 || row.address,
+									line2: row.address_line2 || undefined,
+									city: row.city || undefined,
+									pincode: row.pincode || undefined,
+								}
+							: undefined,
 				}))
 				.filter((row) => row.name);
 			if (!rows.length) {
@@ -1771,6 +1798,20 @@ export function ClientsPage() {
 							onChange={(e) => setForm({ ...form, address_line1: e.target.value })}
 						/>
 					</Field>
+					<Field label="Address line 2">
+						<Input
+							value={form.address_line2}
+							onChange={(e) => setForm({ ...form, address_line2: e.target.value })}
+						/>
+					</Field>
+					<div className="grid gap-3 sm:grid-cols-2">
+						<Field label="City">
+							<Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+						</Field>
+						<Field label="PIN">
+							<Input value={form.pincode} onChange={(e) => setForm({ ...form, pincode: e.target.value })} />
+						</Field>
+					</div>
 					<Field label="Email">
 						<Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
 					</Field>
@@ -1838,6 +1879,9 @@ export function InvoicesPage() {
 	const [irnDraft, setIrnDraft] = useState('');
 	const [ackDraft, setAckDraft] = useState('');
 	const [irnError, setIrnError] = useState('');
+	const [irnBusy, setIrnBusy] = useState(false);
+	const [cancelReason, setCancelReason] = useState('2');
+	const [cancelRemark, setCancelRemark] = useState('');
 	const [invoiceNotice, setInvoiceNotice] = useState('');
 	const [einvoiceMonth, setEinvoiceMonth] = useState(() =>
 		new Intl.DateTimeFormat('en-CA', {
@@ -2659,13 +2703,14 @@ export function InvoicesPage() {
 						<div className="space-y-2 rounded-xl border border-line px-3 py-3">
 							<p className="text-xs font-semibold text-muted">E-invoice / IRP</p>
 							<p className="text-xs text-muted">
-								Download the IRP-shaped JSON for your CA or GSP. This does not file with NIC. After they
-								return an IRN, record it here.
+								Generate the IRN on NIC when the company API user is saved in Settings, Connect. You can
+								still download the JSON or record an IRN returned by the CA.
 							</p>
 							{detail.irn ? (
 								<p className="break-all text-xs">
 									IRN {detail.irn}
 									{detail.irn_ack_no ? ` · Ack ${detail.irn_ack_no}` : ''}
+									{detail.irn_status === 'cancelled' ? ' · Cancelled' : ''}
 								</p>
 							) : (
 								<p className="text-xs text-muted">IRN not recorded yet.</p>
@@ -2688,6 +2733,62 @@ export function InvoicesPage() {
 								>
 									Download e-invoice JSON
 								</Button>
+								{!detail.irn ? (
+									<Button
+										variant="dark"
+										disabled={irnBusy}
+										onClick={async () => {
+											setIrnError('');
+											setIrnBusy(true);
+											try {
+												setDetail(await v2.generateIrn(detail.id));
+											} catch (err) {
+												setIrnError(apiErrorMessage(err, 'Could not generate the IRN'));
+											} finally {
+												setIrnBusy(false);
+											}
+										}}
+									>
+										{irnBusy ? 'Generating…' : 'Generate IRN'}
+									</Button>
+								) : null}
+								{detail.irn && detail.irn_status === 'registered' ? (
+									<>
+										<Select value={cancelReason} onChange={(e) => setCancelReason(e.target.value)}>
+											<option value="1">Duplicate</option>
+											<option value="2">Data entry mistake</option>
+											<option value="3">Order cancelled</option>
+											<option value="4">Others</option>
+										</Select>
+										<Input
+											value={cancelRemark}
+											onChange={(e) => setCancelRemark(e.target.value)}
+											placeholder="Cancel remark"
+										/>
+										<Button
+											variant="ghost"
+											disabled={irnBusy}
+											onClick={async () => {
+												setIrnError('');
+												setIrnBusy(true);
+												try {
+													setDetail(
+														await v2.cancelIrn(detail.id, {
+															reason: cancelReason,
+															remark: cancelRemark.trim() || undefined,
+														}),
+													);
+												} catch (err) {
+													setIrnError(apiErrorMessage(err, 'Could not cancel the IRN'));
+												} finally {
+													setIrnBusy(false);
+												}
+											}}
+										>
+											{irnBusy ? 'Cancelling…' : 'Cancel IRN'}
+										</Button>
+									</>
+								) : null}
 							</div>
 							<Field label="IRN">
 								<Input value={irnDraft} onChange={(e) => setIrnDraft(e.target.value)} placeholder="64-character IRN" />
@@ -4563,6 +4664,91 @@ function WhatsAppSendButton({ phone, message }: { phone?: string | null; message
 	);
 }
 
+function EinvoiceConnect({ isOwner, onError }: { isOwner: boolean; onError: (message: string) => void }) {
+	const einvoiceApi = useSafeQuery(['einvoice-api'], v2.einvoiceApi, {
+		platform_ready: false,
+		environment: 'sandbox',
+		enabled: false,
+		connected: false,
+		username: '',
+		password_set: false,
+	});
+	const save = useApiMutation(v2.saveEinvoiceApi, ['einvoice-api']);
+	const [username, setUsername] = useState('');
+	const [password, setPassword] = useState('');
+	const [testNote, setTestNote] = useState('');
+	const [testing, setTesting] = useState(false);
+
+	return (
+		<div className="data-panel space-y-3 px-4 py-4">
+			<p className="text-sm font-semibold">NIC e-invoice</p>
+			<p className="text-xs text-muted">
+				{einvoiceApi.data?.platform_ready
+					? `Undash ERP credentials are configured for ${einvoiceApi.data.environment}. Save the API username and password this company created on the e-invoice portal for EUP.`
+					: 'NIC ERP registration is not finished on the server yet. After Undash receives the sandbox client ID, secret, and public key, this company can save its e-invoice API user here.'}
+			</p>
+			{isOwner ? (
+				<>
+					<Field label="API username">
+						<Input
+							value={username || einvoiceApi.data?.username || ''}
+							onChange={(e) => setUsername(e.target.value)}
+							autoComplete="off"
+						/>
+					</Field>
+					<Field label="API password">
+						<Input
+							type="password"
+							value={password}
+							onChange={(e) => setPassword(e.target.value)}
+							placeholder={einvoiceApi.data?.password_set ? 'Saved' : ''}
+							autoComplete="new-password"
+						/>
+					</Field>
+					<Button
+						variant="dark"
+						disabled={save.isPending}
+						onClick={() => {
+							onError('');
+							void save
+								.mutateAsync({
+									username: username || einvoiceApi.data?.username || '',
+									password: password || undefined,
+									enabled: true,
+								})
+								.then(() => setPassword(''))
+								.catch((err: unknown) => onError(apiErrorMessage(err, 'Could not save the e-invoice API user')));
+						}}
+					>
+						{save.isPending ? 'Saving…' : 'Save e-invoice API'}
+					</Button>
+					<Button
+						variant="ghost"
+						disabled={testing || !einvoiceApi.data?.connected}
+						onClick={() => {
+							onError('');
+							setTestNote('');
+							setTesting(true);
+							void v2
+								.testEinvoiceApi()
+								.then((result) =>
+									setTestNote(`NIC accepted the API user for ${result.gstin} on ${result.environment}.`),
+								)
+								.catch((err: unknown) => onError(apiErrorMessage(err, 'Could not test the e-invoice API user')))
+								.finally(() => setTesting(false));
+						}}
+					>
+						{testing ? 'Testing…' : 'Test connection'}
+					</Button>
+					{testNote ? <p className="text-xs text-teal-deep">{testNote}</p> : null}
+				</>
+			) : (
+				<p className="text-xs text-muted">Only an owner can save the e-invoice API user.</p>
+			)}
+		</div>
+	);
+}
+
 function ConnectSection() {
 	const isOwner = useIsOwner();
 	const hooks = useSafeQuery(['webhooks'], v2.webhooks, [] as OutboundWebhook[]);
@@ -4726,6 +4912,7 @@ function ConnectSection() {
 					<p className="text-xs text-muted">Only an owner can connect WhatsApp.</p>
 				)}
 			</div>
+			<EinvoiceConnect isOwner={isOwner} onError={setConnectError} />
 			<div className="data-panel space-y-3 px-4 py-4">
 				<p className="text-sm font-semibold">Sync named connectors</p>
 				<p className="text-xs text-muted">

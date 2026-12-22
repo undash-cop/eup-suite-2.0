@@ -18,13 +18,13 @@ const steps = [
 	},
 	{
 		title: 'Hand off to CA',
-		body: 'A monthly GSTR pack and e-invoice JSON for the CA. Filing with GSTN or NIC stays with the CA or GSP.',
+		body: 'A monthly GSTR pack for the CA. IRN generation on NIC starts after Undash finishes ERP registration and the company saves its e-invoice API user. GSTR-1 filing stays with the CA or a GSP.',
 	},
 ];
 
 const inclusions = [
 	{ label: 'In', items: ['HSN/SAC lines', 'CGST / SGST / IGST', 'Invoice series', 'BYO merchants + UPI collect', 'UPI QR on invoice PDF', 'GST credit notes', 'E-invoice JSON', 'Monthly GSTR pack'] },
-	{ label: 'Next', items: ['NIC filing'] },
+	{ label: 'Next', items: ['NIC ERP registration and IRN', 'GSTR-1 filing through a GSP'] },
 	{ label: 'Out', items: ['Full payroll / PF / ESI', 'Inventory / e-com sellers', 'Multi-entity ERP tax engines'] },
 ];
 

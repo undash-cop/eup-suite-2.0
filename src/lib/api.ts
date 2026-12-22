@@ -356,6 +356,32 @@ export const v2 = {
 		}>(`/exports/gstr-pack?month=${encodeURIComponent(month)}`),
 	recordIrn: (id: string, data: { irn: string; ack_no?: string; ack_date?: string }) =>
 		apiFetch<Invoice>(`/invoices/${id}/irn`, { method: 'POST', ...jsonBody(data) }),
+	generateIrn: (id: string) =>
+		apiFetch<InvoiceDetail>(`/invoices/${id}/einvoice/generate`, { method: 'POST' }),
+	cancelIrn: (id: string, data: { reason: string; remark?: string }) =>
+		apiFetch<InvoiceDetail>(`/invoices/${id}/einvoice/cancel`, { method: 'POST', ...jsonBody(data) }),
+	einvoiceApi: () =>
+		apiFetch<{
+			platform_ready: boolean;
+			environment: string;
+			enabled: boolean;
+			connected: boolean;
+			username: string;
+			password_set: boolean;
+		}>('/organization/einvoice-api'),
+	saveEinvoiceApi: (data: { username?: string; password?: string; enabled?: boolean }) =>
+		apiFetch<{
+			platform_ready: boolean;
+			environment: string;
+			enabled: boolean;
+			connected: boolean;
+			username: string;
+			password_set: boolean;
+		}>('/organization/einvoice-api', { method: 'PUT', ...jsonBody(data) }),
+	testEinvoiceApi: () =>
+		apiFetch<{ ok: boolean; environment: string; gstin: string }>('/organization/einvoice-api/test', {
+			method: 'POST',
+		}),
 	paymentLink: (id: string) => apiFetch<PaymentLink>(`/invoices/${id}/payment-link`, { method: 'POST' }),
 
 	paymentIntegrations: () => apiFetch<PaymentIntegrations>('/organization/payment-integrations'),
@@ -789,6 +815,7 @@ export type InvoiceDetail = Invoice & {
 	credit_of_invoice_number?: string | null;
 	irn_ack_no?: string | null;
 	irn_ack_date?: string | null;
+	irn_signed_qr?: string | null;
 	notes?: string | null;
 	credits?: Array<{ id: string; number: string; total: number; issue_date: string }>;
 	lines: Array<{
