@@ -286,6 +286,7 @@ export const v2 = {
 	createInvoice: (data: {
 		client_id: string;
 		number?: string;
+		series_id?: string;
 		issue_date: string;
 		due_date?: string;
 		place_of_supply?: string;
@@ -306,8 +307,11 @@ export const v2 = {
 	}) => apiFetch<Invoice>('/invoices', { method: 'POST', ...jsonBody(data) }),
 	payInvoice: (id: string, data: { amount: number; paid_on: string; method?: string }) =>
 		apiFetch<Invoice>(`/invoices/${id}/payments`, { method: 'POST', ...jsonBody(data) }),
-	creditNote: (id: string, data: { amount: number; reason?: string; issue_date?: string }) =>
+	creditNote: (id: string, data: { amount: number; reason?: string; issue_date?: string; series_id?: string }) =>
 		apiFetch<Invoice>(`/invoices/${id}/credit-notes`, { method: 'POST', ...jsonBody(data) }),
+	einvoice: (id: string) => apiFetch<EinvoiceExport>(`/invoices/${id}/einvoice`),
+	recordIrn: (id: string, data: { irn: string; ack_no?: string; ack_date?: string }) =>
+		apiFetch<Invoice>(`/invoices/${id}/irn`, { method: 'POST', ...jsonBody(data) }),
 	paymentLink: (id: string) => apiFetch<PaymentLink>(`/invoices/${id}/payment-link`, { method: 'POST' }),
 
 	paymentIntegrations: () => apiFetch<PaymentIntegrations>('/organization/payment-integrations'),
@@ -327,10 +331,19 @@ export const v2 = {
 		}),
 
 	invoiceSeries: () => apiFetch<InvoiceSeries[]>('/invoice-series'),
+	createInvoiceSeries: (data: {
+		document_type: string;
+		prefix: string;
+		pad_width?: number;
+		fy_aware?: boolean;
+		is_default?: boolean;
+	}) => apiFetch<InvoiceSeries>('/invoice-series', { method: 'POST', ...jsonBody(data) }),
 	updateInvoiceSeries: (id: string, data: Partial<InvoiceSeries>) =>
 		apiFetch<InvoiceSeries>(`/invoice-series/${id}`, { method: 'PATCH', ...jsonBody(data) }),
-	nextInvoiceNumber: () =>
-		apiFetch<{ number: string; series_id: string }>('/invoice-series/next-number'),
+	nextInvoiceNumber: (seriesId?: string) =>
+		apiFetch<{ number: string; series_id: string }>(
+			seriesId ? `/invoice-series/next-number?series_id=${encodeURIComponent(seriesId)}` : '/invoice-series/next-number',
+		),
 	suggestTimesheetInvoice: (data: TimesheetInvoicePayload) =>
 		apiFetch<TimesheetInvoiceSuggest>('/timesheets/invoice-suggest', {
 			method: 'POST',
@@ -635,15 +648,26 @@ export type Invoice = {
 	amount_paid?: number;
 	document_type?: string;
 	credit_of_invoice_id?: string | null;
+	amount_credited?: number;
+	credit_remaining?: number;
+	series_id?: string | null;
+	irn?: string | null;
+	irn_status?: string;
 };
 export type InvoiceDetail = Invoice & {
 	client_id: string;
 	client_gstin?: string | null;
+	due_date?: string | null;
+	place_of_supply?: string | null;
 	taxable_value: number;
 	cgst_amount: number;
 	sgst_amount: number;
 	igst_amount: number;
+	credit_of_invoice_number?: string | null;
+	irn_ack_no?: string | null;
+	irn_ack_date?: string | null;
 	notes?: string | null;
+	credits?: Array<{ id: string; number: string; total: number; issue_date: string }>;
 	lines: Array<{
 		id: string;
 		description: string;
@@ -651,7 +675,17 @@ export type InvoiceDetail = Invoice & {
 		quantity: number;
 		rate: number;
 		taxable_value: number;
+		cgst_amount?: number;
+		sgst_amount?: number;
+		igst_amount?: number;
 	}>;
+};
+export type EinvoiceExport = {
+	ready: boolean;
+	warnings: string[];
+	irn?: string | null;
+	irn_status: string;
+	payload: Record<string, unknown>;
 };
 export type PaymentLink = {
 	invoice_id: string;
@@ -783,6 +817,8 @@ export type InvoiceSeries = {
 	next_seq: number;
 	pad_width: number;
 	fy_aware: boolean;
+	is_default?: boolean;
+	next_number?: string | null;
 };
 
 export type TimesheetInvoicePayload = {
@@ -884,6 +920,19 @@ export async function openAuthenticatedDocument(path: string) {
 	const blob = await res.blob();
 	const url = URL.createObjectURL(blob);
 	window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+/** Download a JSON file built in the browser. */
+export function downloadJsonFile(filename: string, data: unknown) {
+	const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+	const url = URL.createObjectURL(blob);
+	const a = document.createElement('a');
+	a.href = url;
+	a.download = filename;
+	document.body.appendChild(a);
+	a.click();
+	a.remove();
+	URL.revokeObjectURL(url);
 }
 
 /** Download authenticated CSV export. */

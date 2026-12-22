@@ -7,6 +7,7 @@ import { ModulePage } from '@/components/ui/ModulePage';
 import { runtime } from '@/config/runtime';
 import {
 	downloadAuthenticatedCsv,
+	downloadJsonFile,
 	openAuthenticatedDocument,
 	v2,
 	type ActivityEvent,
@@ -20,6 +21,7 @@ import {
 	type FormField,
 	type FormSubmission,
 	type SiteAnalytics,
+	type EinvoiceExport,
 	type Invoice,
 	type InvoiceDetail,
 	type InvoiceSeries,
@@ -1590,8 +1592,13 @@ export function InvoicesPage() {
 			v2.creditNote(id, body),
 		['invoices', 'home'],
 	);
+	const recordIrn = useApiMutation(
+		({ id, ...body }: { id: string; irn: string; ack_no?: string; ack_date?: string }) => v2.recordIrn(id, body),
+		['invoices'],
+	);
 	const [open, setOpen] = useState(false);
 	const [clientId, setClientId] = useState('');
+	const [seriesId, setSeriesId] = useState('');
 	const [number, setNumber] = useState('');
 	const [nextHint, setNextHint] = useState('');
 	const [issueDate, setIssueDate] = useState('');
@@ -1607,11 +1614,17 @@ export function InvoicesPage() {
 	const [invoiceDraft, setInvoiceDraft] = useState<AiFollowUp | null>(null);
 	const [detail, setDetail] = useState<InvoiceDetail | null>(null);
 	const [detailBusy, setDetailBusy] = useState(false);
+	const [einvoice, setEinvoice] = useState<EinvoiceExport | null>(null);
+	const [irnDraft, setIrnDraft] = useState('');
+	const [ackDraft, setAckDraft] = useState('');
 
-	const taxSeries = (series.data ?? []).find((s) => s.document_type === 'tax_invoice');
-	const seriesHint = taxSeries
-		? `Series ${taxSeries.prefix} · next #${taxSeries.next_seq}${taxSeries.fy_aware ? ' · FY-aware' : ''}`
+	const taxSeries = (series.data ?? []).filter((s) => s.document_type === 'tax_invoice');
+	const defaultTaxSeries = taxSeries.find((s) => s.is_default) ?? taxSeries[0];
+	const seriesHint = defaultTaxSeries
+		? `Default series ${defaultTaxSeries.prefix}${defaultTaxSeries.next_number ? ` · next ${defaultTaxSeries.next_number}` : ''}`
 		: 'Series auto-assigned on create';
+	const creditRemaining = (inv: Invoice) =>
+		Math.max(0, Number(inv.credit_remaining ?? Number(inv.total) - Number(inv.amount_credited ?? 0)));
 
 	const linePreview = useMemo(() => {
 		const computed = lines.map((line) => {
@@ -1637,8 +1650,20 @@ export function InvoicesPage() {
 		setLines((prev) => prev.map((line, i) => (i === index ? { ...line, ...patch } : line)));
 	};
 
+	const previewSeries = async (id: string) => {
+		try {
+			const next = await v2.nextInvoiceNumber(id || undefined);
+			setNextHint(next.number);
+			if (!id) setSeriesId(next.series_id);
+		} catch {
+			setNextHint('');
+		}
+	};
+
 	const openCreate = async () => {
+		const initialSeries = defaultTaxSeries?.id ?? '';
 		setClientId(clients.data?.[0]?.id ?? '');
+		setSeriesId(initialSeries);
 		setIssueDate(today());
 		setDueDate('');
 		setNotes('');
@@ -1648,13 +1673,7 @@ export function InvoicesPage() {
 		setNumber('');
 		setNextHint('');
 		setOpen(true);
-		try {
-			const next = await v2.nextInvoiceNumber();
-			setNextHint(next.number);
-			setNumber(next.number);
-		} catch {
-			setNextHint('');
-		}
+		await previewSeries(initialSeries);
 	};
 
 	return (
@@ -1662,7 +1681,7 @@ export function InvoicesPage() {
 			<ModulePage
 				eyebrow="Money"
 				title="GST Invoices"
-				description="HSN/SAC lines with CGST/SGST/IGST breakup, company UPI collect, credit notes, and print/PDF."
+				description="HSN/SAC lines with CGST/SGST/IGST breakup, credit notes that keep the tax split, e-invoice JSON for the CA, and print/PDF."
 				actionLabel="Create invoice"
 				onAction={() => void openCreate()}
 				toolbar={
@@ -1753,6 +1772,9 @@ export function InvoicesPage() {
 												disabled={detailBusy}
 												onClick={async () => {
 													setDetailBusy(true);
+													setEinvoice(null);
+													setIrnDraft('');
+													setAckDraft('');
 													try {
 														setDetail(await v2.invoice(inv.id));
 													} finally {
@@ -1818,13 +1840,24 @@ export function InvoicesPage() {
 													</button>
 												</>
 											) : null}
-											{!isCredit(inv) ? (
+											<button
+												type="button"
+												className="link-action"
+												onClick={async () => {
+													const exported = await v2.einvoice(inv.id);
+													setEinvoice(exported);
+													downloadJsonFile(`einvoice-${inv.number}.json`, exported.payload);
+												}}
+											>
+												E-invoice
+											</button>
+											{!isCredit(inv) && creditRemaining(inv) > 0 ? (
 												<button
 													type="button"
 													className="link-action"
 													onClick={() => {
 														setCreditFor(inv);
-														setCreditAmount(String(dueAmount(inv) || inv.total));
+														setCreditAmount(String(creditRemaining(inv)));
 														setCreditReason(`Credit against ${inv.number}`);
 													}}
 												>
@@ -1848,6 +1881,7 @@ export function InvoicesPage() {
 						const trimmed = number.trim();
 						await create.mutateAsync({
 							client_id: clientId,
+							...(seriesId ? { series_id: seriesId } : {}),
 							...(trimmed ? { number: trimmed } : {}),
 							issue_date: issueDate,
 							due_date: dueDate || undefined,
@@ -1882,6 +1916,24 @@ export function InvoicesPage() {
 							))}
 						</Select>
 					</Field>
+					<Field label="Series">
+						<Select
+							value={seriesId}
+							onChange={(e) => {
+								const nextId = e.target.value;
+								setSeriesId(nextId);
+								setNumber('');
+								void previewSeries(nextId);
+							}}
+						>
+							{taxSeries.map((row) => (
+								<option key={row.id} value={row.id}>
+									{row.prefix}
+									{row.is_default ? ' · default' : ''}
+								</option>
+							))}
+						</Select>
+					</Field>
 					<Field label="Invoice number">
 						<Input
 							value={number}
@@ -1891,7 +1943,7 @@ export function InvoicesPage() {
 					</Field>
 					<p className="text-xs text-muted">
 						{nextHint
-							? `Suggested next: ${nextHint}. Clear the field to auto-assign on save.`
+							? `Next from this series: ${nextHint}. Leave the number blank to assign it on save.`
 							: seriesHint}
 					</p>
 					<div className="grid gap-3 sm:grid-cols-2">
@@ -1998,8 +2050,17 @@ export function InvoicesPage() {
 						setCreditFor(null);
 					}}
 				>
+					<p className="text-xs text-muted">
+						Amount is the tax-inclusive total. The credit note copies the original CGST, SGST, or IGST
+						split. Remaining to credit: ₹{creditRemaining(creditFor).toLocaleString('en-IN')}.
+					</p>
 					<Field label="Amount (₹)">
-						<Input type="number" value={creditAmount} onChange={(e) => setCreditAmount(e.target.value)} />
+						<Input
+							type="number"
+							max={creditRemaining(creditFor)}
+							value={creditAmount}
+							onChange={(e) => setCreditAmount(e.target.value)}
+						/>
 					</Field>
 					<Field label="Reason">
 						<Textarea value={creditReason} onChange={(e) => setCreditReason(e.target.value)} />
@@ -2125,8 +2186,16 @@ export function InvoicesPage() {
 							<span className="text-muted">
 								{(detail.document_type ?? 'tax_invoice') === 'credit_note' ? 'Credit note' : 'Tax invoice'} ·{' '}
 								{detail.issue_date}
+								{detail.credit_of_invoice_number ? ` · Against ${detail.credit_of_invoice_number}` : ''}
 							</span>
 						</div>
+						{detail.due_date || detail.place_of_supply ? (
+							<p className="text-xs text-muted">
+								{detail.due_date ? `Due ${detail.due_date}` : ''}
+								{detail.due_date && detail.place_of_supply ? ' · ' : ''}
+								{detail.place_of_supply ? `Place of supply ${detail.place_of_supply}` : ''}
+							</p>
+						) : null}
 						<p>
 							<span className="text-muted">Client</span>
 							<br />
@@ -2144,6 +2213,9 @@ export function InvoicesPage() {
 										<th className="px-3 py-2">Qty</th>
 										<th className="px-3 py-2">Rate</th>
 										<th className="px-3 py-2">Taxable</th>
+										<th className="px-3 py-2">CGST</th>
+										<th className="px-3 py-2">SGST</th>
+										<th className="px-3 py-2">IGST</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -2156,6 +2228,9 @@ export function InvoicesPage() {
 											<td className="px-3 py-2">
 												₹{Number(line.taxable_value).toLocaleString('en-IN')}
 											</td>
+											<td className="px-3 py-2">₹{Number(line.cgst_amount ?? 0).toLocaleString('en-IN')}</td>
+											<td className="px-3 py-2">₹{Number(line.sgst_amount ?? 0).toLocaleString('en-IN')}</td>
+											<td className="px-3 py-2">₹{Number(line.igst_amount ?? 0).toLocaleString('en-IN')}</td>
 										</tr>
 									))}
 								</tbody>
@@ -2175,7 +2250,78 @@ export function InvoicesPage() {
 								</span>
 							) : null}
 						</p>
+						{(detail.document_type ?? 'tax_invoice') !== 'credit_note' ? (
+							<p className="text-xs text-muted">
+								Credited ₹{Number(detail.amount_credited ?? 0).toLocaleString('en-IN')} · remaining ₹
+								{Number(detail.credit_remaining ?? detail.total).toLocaleString('en-IN')}
+							</p>
+						) : null}
+						{detail.credits?.length ? (
+							<ul className="space-y-1 text-xs text-muted">
+								{detail.credits.map((row) => (
+									<li key={row.id}>
+										{row.number} · ₹{Number(row.total).toLocaleString('en-IN')} · {row.issue_date}
+									</li>
+								))}
+							</ul>
+						) : null}
 						{detail.notes ? <p className="text-muted">{detail.notes}</p> : null}
+						<div className="space-y-2 rounded-xl border border-line px-3 py-3">
+							<p className="text-xs font-semibold text-muted">E-invoice / IRP</p>
+							<p className="text-xs text-muted">
+								Download the IRP-shaped JSON for your CA or GSP. This does not file with NIC. After they
+								return an IRN, record it here.
+							</p>
+							{detail.irn ? (
+								<p className="break-all text-xs">
+									IRN {detail.irn}
+									{detail.irn_ack_no ? ` · Ack ${detail.irn_ack_no}` : ''}
+								</p>
+							) : (
+								<p className="text-xs text-muted">IRN not recorded yet.</p>
+							)}
+							{einvoice?.warnings.length ? (
+								<ul className="list-disc pl-4 text-xs text-muted">
+									{einvoice.warnings.map((warning) => (
+										<li key={warning}>{warning}</li>
+									))}
+								</ul>
+							) : null}
+							<div className="flex flex-wrap gap-2">
+								<Button
+									variant="ghost"
+									onClick={async () => {
+										const exported = await v2.einvoice(detail.id);
+										setEinvoice(exported);
+										downloadJsonFile(`einvoice-${detail.number}.json`, exported.payload);
+									}}
+								>
+									Download e-invoice JSON
+								</Button>
+							</div>
+							<Field label="IRN">
+								<Input value={irnDraft} onChange={(e) => setIrnDraft(e.target.value)} placeholder="64-character IRN" />
+							</Field>
+							<Field label="Ack number">
+								<Input value={ackDraft} onChange={(e) => setAckDraft(e.target.value)} />
+							</Field>
+							<Button
+								variant="dark"
+								disabled={recordIrn.isPending || irnDraft.trim().length !== 64}
+								onClick={async () => {
+									await recordIrn.mutateAsync({
+										id: detail.id,
+										irn: irnDraft.trim(),
+										ack_no: ackDraft.trim() || undefined,
+									});
+									setDetail(await v2.invoice(detail.id));
+									setIrnDraft('');
+									setAckDraft('');
+								}}
+							>
+								Save IRN
+							</Button>
+						</div>
 					</div>
 				</Modal>
 			) : null}
@@ -3563,22 +3709,56 @@ function SeriesSection() {
 		({ id, ...body }: { id: string } & Partial<InvoiceSeries>) => v2.updateInvoiceSeries(id, body),
 		['invoice-series'],
 	);
+	const create = useApiMutation(v2.createInvoiceSeries, ['invoice-series']);
 	const [drafts, setDrafts] = useState<Record<string, Partial<InvoiceSeries>>>({});
+	const [newType, setNewType] = useState('tax_invoice');
+	const [newPrefix, setNewPrefix] = useState('');
 
 	return (
 		<div className="max-w-xl space-y-3">
-			<p className="text-sm text-muted">Edit invoice number prefixes and padding for tax invoices and credit notes.</p>
+			<p className="text-sm text-muted">
+				Keep a default series for tax invoices and credit notes, and add extra prefixes when a branch or
+				document type needs its own numbers. GST numbers stay within 16 characters.
+			</p>
+			<div className="space-y-3 data-panel p-4">
+				<p className="text-xs font-semibold uppercase tracking-wide text-muted">Add series</p>
+				<div className="grid gap-3 sm:grid-cols-2">
+					<Field label="Document">
+						<Select value={newType} onChange={(e) => setNewType(e.target.value)}>
+							<option value="tax_invoice">Tax invoice</option>
+							<option value="credit_note">Credit note</option>
+							<option value="estimate">Estimate</option>
+						</Select>
+					</Field>
+					<Field label="Prefix">
+						<Input value={newPrefix} onChange={(e) => setNewPrefix(e.target.value)} placeholder="SVC" />
+					</Field>
+				</div>
+				<Button
+					variant="dark"
+					disabled={create.isPending || !newPrefix.trim()}
+					onClick={() =>
+						void create.mutateAsync({ document_type: newType, prefix: newPrefix.trim() }).then(() => {
+							setNewPrefix('');
+						})
+					}
+				>
+					Add series
+				</Button>
+			</div>
 			{data.length ? (
 				data.map((row) => {
 					const draft = drafts[row.id] ?? {};
 					const prefix = draft.prefix ?? row.prefix;
 					const pad = draft.pad_width ?? row.pad_width;
 					const next = draft.next_seq ?? row.next_seq;
+					const fyAware = draft.fy_aware ?? row.fy_aware;
 					return (
 						<div key={row.id} className="space-y-3 data-panel p-4">
 							<p className="text-xs font-semibold uppercase tracking-wide text-muted">
 								{row.document_type.replace('_', ' ')}
-								{row.fy_aware ? ' · FY-aware' : ''}
+								{row.is_default ? ' · default' : ''}
+								{row.next_number ? ` · next ${row.next_number}` : ''}
 							</p>
 							<Field label="Prefix">
 								<Input
@@ -3614,20 +3794,42 @@ function SeriesSection() {
 									/>
 								</Field>
 							</div>
-							<Button
-								variant="dark"
-								disabled={update.isPending}
-								onClick={() =>
-									void update.mutateAsync({
-										id: row.id,
-										prefix,
-										next_seq: Number(next),
-										pad_width: Number(pad),
-									})
-								}
-							>
-								Save series
-							</Button>
+							<label className="flex items-center gap-2 text-sm">
+								<input
+									type="checkbox"
+									checked={fyAware}
+									onChange={(e) =>
+										setDrafts({ ...drafts, [row.id]: { ...draft, fy_aware: e.target.checked } })
+									}
+								/>
+								Include financial year in the number
+							</label>
+							<div className="flex flex-wrap gap-2">
+								<Button
+									variant="dark"
+									disabled={update.isPending}
+									onClick={() =>
+										void update.mutateAsync({
+											id: row.id,
+											prefix,
+											next_seq: Number(next),
+											pad_width: Number(pad),
+											fy_aware: fyAware,
+										})
+									}
+								>
+									Save series
+								</Button>
+								{row.is_default ? null : (
+									<Button
+										variant="ghost"
+										disabled={update.isPending}
+										onClick={() => void update.mutateAsync({ id: row.id, is_default: true })}
+									>
+										Make default
+									</Button>
+								)}
+							</div>
 						</div>
 					);
 				})
