@@ -3957,9 +3957,17 @@ function BillingSection() {
 					disabled={!isOwner}
 					onChange={(e) => {
 						setBillingError('');
-						void update.mutateAsync({ billing_interval: e.target.value }).catch((err: unknown) => {
-							setBillingError(apiErrorMessage(err, 'Could not change billing'));
-						});
+						const next = e.target.value;
+						void update
+							.mutateAsync({ billing_interval: next })
+							.then((saved) => {
+								if ((saved.billing_interval || 'monthly') !== next) {
+									setBillingError('Annual billing is not available on this API yet.');
+								}
+							})
+							.catch((err: unknown) => {
+								setBillingError(apiErrorMessage(err, 'Could not change billing'));
+							});
 					}}
 				>
 					<option value="monthly">Monthly</option>
