@@ -4488,7 +4488,13 @@ function WhatsAppSendButton({ phone, message }: { phone?: string | null; message
 					setNote('');
 					void send
 						.mutateAsync({ phone: phone || '', message })
-						.then(() => setNote('Sent on WhatsApp.'))
+						.then((result) =>
+							setNote(
+								result.channel === 'whatsapp_template'
+									? 'Sent with the follow-up template.'
+									: 'Sent on WhatsApp.',
+							),
+						)
 						.catch((err: unknown) => setNote(apiErrorMessage(err, 'Could not send this WhatsApp message')));
 				}}
 			>
@@ -4530,6 +4536,8 @@ function ConnectSection() {
 		invoice_template: '',
 		task_template: '',
 		interview_template: '',
+		followup_template: '',
+		auto_send_reminders: false,
 	});
 	const saveWhatsapp = useApiMutation(v2.saveWhatsappApi, ['whatsapp-api']);
 	const [waPhoneId, setWaPhoneId] = useState('');
@@ -4537,6 +4545,8 @@ function ConnectSection() {
 	const [invoiceTemplate, setInvoiceTemplate] = useState('');
 	const [taskTemplate, setTaskTemplate] = useState('');
 	const [interviewTemplate, setInterviewTemplate] = useState('');
+	const [followupTemplate, setFollowupTemplate] = useState('');
+	const [autoSendReminders, setAutoSendReminders] = useState<boolean | null>(null);
 	const [templateLanguage, setTemplateLanguage] = useState('');
 	const latest = sync.data?.latest ?? {};
 
@@ -4609,6 +4619,25 @@ function ConnectSection() {
 								placeholder="eup_interview_reminder"
 							/>
 						</Field>
+						<Field label="Follow-up template">
+							<Input
+								value={followupTemplate || whatsappApi.data?.followup_template || ''}
+								onChange={(e) => setFollowupTemplate(e.target.value)}
+								placeholder="eup_follow_up"
+							/>
+						</Field>
+						<p className="text-xs text-muted">
+							The follow-up template body should be {'{{1}}'}. EUP puts the draft message in that
+							slot when the 24-hour chat window is closed.
+						</p>
+						<label className="flex items-center gap-2 text-sm">
+							<input
+								type="checkbox"
+								checked={autoSendReminders ?? Boolean(whatsappApi.data?.auto_send_reminders)}
+								onChange={(e) => setAutoSendReminders(e.target.checked)}
+							/>
+							Send due reminders automatically every 15 minutes
+						</label>
 						<Button
 							variant="dark"
 							disabled={saveWhatsapp.isPending}
@@ -4623,6 +4652,8 @@ function ConnectSection() {
 										invoice_template: invoiceTemplate || whatsappApi.data?.invoice_template || '',
 										task_template: taskTemplate || whatsappApi.data?.task_template || '',
 										interview_template: interviewTemplate || whatsappApi.data?.interview_template || '',
+										followup_template: followupTemplate || whatsappApi.data?.followup_template || '',
+										auto_send_reminders: autoSendReminders ?? Boolean(whatsappApi.data?.auto_send_reminders),
 									})
 									.then(() => setWaToken(''))
 									.catch((err: unknown) =>

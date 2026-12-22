@@ -462,6 +462,8 @@ export const v2 = {
 			invoice_template?: string;
 			task_template?: string;
 			interview_template?: string;
+			followup_template?: string;
+			auto_send_reminders?: boolean;
 		}>('/organization/whatsapp-api'),
 	saveWhatsappApi: (data: {
 		phone_number_id?: string;
@@ -471,6 +473,8 @@ export const v2 = {
 		invoice_template?: string;
 		task_template?: string;
 		interview_template?: string;
+		followup_template?: string;
+		auto_send_reminders?: boolean;
 	}) =>
 		apiFetch<{
 			enabled: boolean;
@@ -481,9 +485,14 @@ export const v2 = {
 			invoice_template?: string;
 			task_template?: string;
 			interview_template?: string;
+			followup_template?: string;
+			auto_send_reminders?: boolean;
 		}>('/organization/whatsapp-api', { method: 'PUT', ...jsonBody(data) }),
 	sendWhatsapp: (data: { phone: string; message: string }) =>
-		apiFetch<{ status: string; to: string }>('/whatsapp/send', { method: 'POST', ...jsonBody(data) }),
+		apiFetch<{ status: string; to: string; channel?: string }>('/whatsapp/send', {
+			method: 'POST',
+			...jsonBody(data),
+		}),
 	billingCheckout: () => apiFetch<Subscription>('/billing/checkout', { method: 'POST' }),
 };
 

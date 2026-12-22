@@ -17,7 +17,7 @@ const steps = [
 	},
 	{
 		title: 'Use a template outside the chat window',
-		body: 'A text message works only for 24 hours after the customer last wrote. For invoice, task, and interview reminders, create approved templates in Meta and save the template names in Settings, Connect. EUP sends those templates when the chat window is closed.',
+		body: 'A text message works only for 24 hours after the customer last wrote. Save approved reminder templates, and a follow-up template whose body is {{1}}, in Settings, Connect. EUP uses those templates when the chat window is closed. Turn on automatic reminder sending if due reminders should go out without opening Home.',
 	},
 ];
 
