@@ -6,6 +6,7 @@ import { Modal } from '@/components/ui/Modal';
 import { ModulePage } from '@/components/ui/ModulePage';
 import { runtime } from '@/config/runtime';
 import {
+	apiErrorMessage,
 	downloadAuthenticatedCsv,
 	downloadJsonFile,
 	openAuthenticatedDocument,
@@ -45,6 +46,7 @@ import {
 } from '@/lib/api';
 import { useApiMutation, useSafeQuery } from '@/lib/query';
 import { cn } from '@/lib/cn';
+import { invoiceAmountDue, invoiceDisplayStatus, supplyDefaults } from '@/lib/gst';
 
 const LEAD_STAGES = ['new', 'contacted', 'qualified', 'won', 'lost'];
 const ATS_STAGES = ['applied', 'screening', 'interview', 'offer', 'hired', 'rejected'];
@@ -1677,6 +1679,7 @@ export function ClientsPage() {
 
 export function InvoicesPage() {
 	const clients = useSafeQuery(['clients'], v2.clients, [] as Client[]);
+	const org = useSafeQuery(['organization'], v2.organization, null as Organization | null);
 	const series = useSafeQuery(['invoice-series'], v2.invoiceSeries, [] as InvoiceSeries[]);
 	const { data = [], isLoading } = useSafeQuery(['invoices'], v2.invoices, [] as Invoice[]);
 	const recurring = useSafeQuery(['recurring-invoices'], v2.recurringInvoices, [] as RecurringInvoice[]);
@@ -1736,6 +1739,12 @@ export function InvoicesPage() {
 		: 'Series auto-assigned on create';
 	const creditRemaining = (inv: Invoice) =>
 		Math.max(0, Number(inv.credit_remaining ?? Number(inv.total) - Number(inv.amount_credited ?? 0)));
+	const applyClientTax = (id: string) => {
+		const client = (clients.data ?? []).find((row) => row.id === id);
+		const next = supplyDefaults(org.data?.state_code, client?.state_code);
+		setPlace(next.place);
+		setSameState(next.sameState);
+	};
 
 	const linePreview = useMemo(() => {
 		const computed = lines.map((line) => {
@@ -1754,10 +1763,7 @@ export function InvoicesPage() {
 		return { rows: computed, value, cgst, sgst, igst, total: value + cgst + sgst + igst };
 	}, [lines, sameState]);
 
-	const dueAmount = (inv: Invoice) => {
-		const remaining = inv.credit_remaining != null ? Number(inv.credit_remaining) : Number(inv.total);
-		return Math.max(0, remaining - Number(inv.amount_paid ?? 0));
-	};
+	const dueAmount = (inv: Invoice) => invoiceAmountDue(inv);
 	const isCredit = (inv: Invoice) => (inv.document_type ?? 'tax_invoice') === 'credit_note';
 
 	const updateLine = (index: number, patch: Partial<InvoiceDraftLine>) => {
@@ -1782,10 +1788,10 @@ export function InvoicesPage() {
 		setDueDate('');
 		setNotes('');
 		setLines([blankInvoiceLine()]);
-		setPlace('29');
-		setSameState(true);
+		applyClientTax(clients.data?.[0]?.id ?? '');
 		setNumber('');
 		setNextHint('');
+		setInvoiceNotice('');
 		setOpen(true);
 		await previewSeries(initialSeries);
 	};
@@ -1877,14 +1883,14 @@ export function InvoicesPage() {
 										<span
 											className="status-chip"
 											data-tone={
-												inv.payment_status === 'paid'
+												invoiceDisplayStatus(inv) === 'paid'
 													? 'ok'
-													: inv.payment_status === 'credited'
+													: invoiceDisplayStatus(inv) === 'credited'
 														? 'warn'
 														: 'bad'
 											}
 										>
-											{inv.payment_status}
+											{invoiceDisplayStatus(inv)}
 										</span>
 									</td>
 									<td className="whitespace-nowrap px-4 py-3">{inv.issue_date}</td>
@@ -1945,7 +1951,7 @@ export function InvoicesPage() {
 													Repeat monthly
 												</button>
 											) : null}
-											{!isCredit(inv) && inv.payment_status !== 'paid' ? (
+											{!isCredit(inv) && dueAmount(inv) > 0 ? (
 												<>
 													<button
 														type="button"
@@ -1981,7 +1987,12 @@ export function InvoicesPage() {
 														className="link-action"
 														onClick={async () => {
 															setInvoiceDraft(null);
-															setPayLink(await v2.paymentLink(inv.id));
+															setInvoiceNotice('');
+															try {
+																setPayLink(await v2.paymentLink(inv.id));
+															} catch (err) {
+																setInvoiceNotice(apiErrorMessage(err, 'Could not create a pay link'));
+															}
 														}}
 													>
 														Pay link
@@ -2039,6 +2050,8 @@ export function InvoicesPage() {
 					busy={create.isPending}
 					onSubmit={async () => {
 						const trimmed = number.trim();
+						setInvoiceNotice('');
+						try {
 						await create.mutateAsync({
 							client_id: clientId,
 							...(seriesId ? { series_id: seriesId } : {}),
@@ -2065,10 +2078,20 @@ export function InvoicesPage() {
 							}),
 						});
 						setOpen(false);
+						} catch (err) {
+							setInvoiceNotice(apiErrorMessage(err, 'Could not create this invoice'));
+						}
 					}}
 				>
+					{invoiceNotice ? <p className="text-sm text-red-700">{invoiceNotice}</p> : null}
 					<Field label="Client">
-						<Select value={clientId} onChange={(e) => setClientId(e.target.value)}>
+						<Select
+							value={clientId}
+							onChange={(e) => {
+								setClientId(e.target.value);
+								applyClientTax(e.target.value);
+							}}
+						>
 							{(clients.data ?? []).map((c) => (
 								<option key={c.id} value={c.id}>
 									{c.name}
@@ -2201,15 +2224,21 @@ export function InvoicesPage() {
 					busy={credit.isPending}
 					submitLabel="Issue credit note"
 					onSubmit={async () => {
-						await credit.mutateAsync({
-							id: creditFor.id,
-							amount: Number(creditAmount),
-							reason: creditReason || undefined,
-							issue_date: today(),
-						});
-						setCreditFor(null);
+						setInvoiceNotice('');
+						try {
+							await credit.mutateAsync({
+								id: creditFor.id,
+								amount: Number(creditAmount),
+								reason: creditReason || undefined,
+								issue_date: today(),
+							});
+							setCreditFor(null);
+						} catch (err) {
+							setInvoiceNotice(apiErrorMessage(err, 'Could not issue this credit note'));
+						}
 					}}
 				>
+					{invoiceNotice ? <p className="text-sm text-red-700">{invoiceNotice}</p> : null}
 					<p className="text-xs text-muted">
 						Amount is the tax-inclusive total. The credit note copies the original CGST, SGST, or IGST
 						split. Remaining to credit: ₹{creditRemaining(creditFor).toLocaleString('en-IN')}.
@@ -2335,14 +2364,14 @@ export function InvoicesPage() {
 							<span
 								className="status-chip"
 								data-tone={
-									detail.payment_status === 'paid'
+									invoiceDisplayStatus(detail) === 'paid'
 										? 'ok'
-										: detail.payment_status === 'credited'
+										: invoiceDisplayStatus(detail) === 'credited'
 											? 'warn'
 											: 'bad'
 								}
 							>
-								{detail.payment_status}
+								{invoiceDisplayStatus(detail)}
 							</span>
 							<span className="text-muted">
 								{(detail.document_type ?? 'tax_invoice') === 'credit_note' ? 'Credit note' : 'Tax invoice'} ·{' '}
@@ -2413,7 +2442,8 @@ export function InvoicesPage() {
 						</p>
 						{(detail.document_type ?? 'tax_invoice') !== 'credit_note' ? (
 							<p className="text-xs text-muted">
-								Credited ₹{Number(detail.amount_credited ?? 0).toLocaleString('en-IN')} · remaining ₹
+								Credited ₹{Number(detail.amount_credited ?? 0).toLocaleString('en-IN')} · still due ₹
+								{invoiceAmountDue(detail).toLocaleString('en-IN')} · left to credit ₹
 								{Number(detail.credit_remaining ?? detail.total).toLocaleString('en-IN')}
 							</p>
 						) : null}

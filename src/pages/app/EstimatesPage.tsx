@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
 import { ModulePage } from '@/components/ui/ModulePage';
-import { v2, type Client, type Estimate } from '@/lib/api';
+import { apiErrorMessage, v2, type Client, type Estimate, type Organization } from '@/lib/api';
+import { supplyDefaults } from '@/lib/gst';
 import { useApiMutation, useSafeQuery } from '@/lib/query';
 
 type DraftLine = { description: string; hsn_sac: string; qty: string; rate: string };
@@ -21,6 +22,7 @@ const STATUSES = ['draft', 'sent', 'accepted', 'declined', 'converted'] as const
 
 export function EstimatesPage() {
 	const clients = useSafeQuery(['clients'], v2.clients, [] as Client[]);
+	const org = useSafeQuery(['organization'], v2.organization, null as Organization | null);
 	const { data = [], isLoading } = useSafeQuery(['estimates'], v2.estimates, [] as Estimate[]);
 	const create = useApiMutation(v2.createEstimate, ['estimates']);
 	const update = useApiMutation(
@@ -39,6 +41,7 @@ export function EstimatesPage() {
 	const [sameState, setSameState] = useState(true);
 	const [lines, setLines] = useState<DraftLine[]>([blankLine()]);
 	const [detail, setDetail] = useState<Estimate | null>(null);
+	const [formError, setFormError] = useState('');
 
 	const linePreview = useMemo(() => {
 		const computed = lines.map((line) => {
@@ -57,14 +60,22 @@ export function EstimatesPage() {
 		return { rows: computed, value, cgst, sgst, igst, total: value + cgst + sgst + igst };
 	}, [lines, sameState]);
 
+	const applyClientTax = (id: string) => {
+		const client = (clients.data ?? []).find((row) => row.id === id);
+		const next = supplyDefaults(org.data?.state_code, client?.state_code);
+		setPlace(next.place);
+		setSameState(next.sameState);
+	};
+
 	const openCreate = () => {
-		setClientId(clients.data?.[0]?.id ?? '');
+		const firstId = clients.data?.[0]?.id ?? '';
+		setClientId(firstId);
 		setIssueDate(today());
 		setValidUntil('');
 		setNotes('');
-		setPlace('29');
-		setSameState(true);
+		applyClientTax(firstId);
 		setLines([blankLine()]);
+		setFormError('');
 		setOpen(true);
 	};
 
@@ -89,6 +100,7 @@ export function EstimatesPage() {
 				emptyTitle="No estimates yet"
 				emptyBody="Create a multi-line GST estimate, mark it sent/accepted, then convert to an invoice."
 			>
+				{formError ? <p className="mb-3 text-sm text-red-700">{formError}</p> : null}
 				<div className="data-panel">
 					<table className="data-table">
 						<thead>
@@ -142,7 +154,12 @@ export function EstimatesPage() {
 													type="button"
 													className="link-action"
 													disabled={convert.isPending}
-													onClick={() => void convert.mutateAsync(est.id)}
+													onClick={() => {
+													setFormError('');
+													void convert.mutateAsync(est.id).catch((err: unknown) => {
+														setFormError(apiErrorMessage(err, 'Could not convert this estimate'));
+													});
+												}}
 												>
 													Convert to invoice
 												</button>
@@ -176,6 +193,8 @@ export function EstimatesPage() {
 					onClose={() => setOpen(false)}
 					busy={create.isPending}
 					onSubmit={async () => {
+						setFormError('');
+						try {
 						await create.mutateAsync({
 							client_id: clientId,
 							issue_date: issueDate,
@@ -201,10 +220,20 @@ export function EstimatesPage() {
 							}),
 						});
 						setOpen(false);
+						} catch (err) {
+							setFormError(apiErrorMessage(err, 'Could not save this estimate'));
+						}
 					}}
 				>
+					{formError ? <p className="text-sm text-red-700">{formError}</p> : null}
 					<Field label="Client">
-						<Select value={clientId} onChange={(e) => setClientId(e.target.value)}>
+						<Select
+							value={clientId}
+							onChange={(e) => {
+								setClientId(e.target.value);
+								applyClientTax(e.target.value);
+							}}
+						>
 							{(clients.data ?? []).map((c) => (
 								<option key={c.id} value={c.id}>
 									{c.name}

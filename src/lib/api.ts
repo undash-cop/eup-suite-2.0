@@ -11,6 +11,17 @@ export class ApiError extends Error {
 	}
 }
 
+export function apiErrorMessage(err: unknown, fallback: string) {
+	const body = err && typeof err === 'object' && 'body' in err ? (err as { body?: unknown }).body : null;
+	if (typeof body === 'string' && body.trim()) return body;
+	if (body && typeof body === 'object') {
+		const detail = (body as { detail?: unknown; error?: unknown }).detail ?? (body as { error?: unknown }).error;
+		if (typeof detail === 'string' && detail.trim()) return detail;
+	}
+	if (err instanceof Error && err.message && !err.message.startsWith('API ')) return err.message;
+	return fallback;
+}
+
 type TokenProvider = () => string | undefined;
 let getToken: TokenProvider = () => undefined;
 
