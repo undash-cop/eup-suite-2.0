@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { FocusFlow } from '@/components/app/FocusFlow';
 import {
 	ApiError,
+	apiErrorMessage,
 	v2,
 	type AiBrief,
 	type HomeAttentionItem,
@@ -34,6 +36,7 @@ const fallbackBrief: AiBrief = {
 
 export function HomeDashboard() {
 	const qc = useQueryClient();
+	const [reminderError, setReminderError] = useState('');
 
 	const query = useQuery({
 		queryKey: ['home'],
@@ -121,7 +124,25 @@ export function HomeDashboard() {
 	const markSent = useMutation({
 		mutationFn: (id: string) => v2.sendReminder(id),
 		onSuccess: () => {
+			setReminderError('');
 			void qc.invalidateQueries({ queryKey: ['reminders'] });
+		},
+		onError: (err: unknown) => {
+			setReminderError(err instanceof ApiError ? apiErrorMessage(err, 'Could not send this reminder') : 'Could not send this reminder');
+		},
+	});
+	const sendDue = useMutation({
+		mutationFn: () => v2.sendDueReminders(),
+		onSuccess: (result) => {
+			setReminderError(
+				result.failed.length
+					? `${result.sent} sent. ${result.failed.length} could not be sent. ${result.failed[0]?.detail ?? ''}`
+					: '',
+			);
+			void qc.invalidateQueries({ queryKey: ['reminders'] });
+		},
+		onError: (err: unknown) => {
+			setReminderError(err instanceof ApiError ? apiErrorMessage(err, 'Could not send due reminders') : 'Could not send due reminders');
 		},
 	});
 
@@ -279,7 +300,16 @@ export function HomeDashboard() {
 							<p className="text-sm text-ink-soft">
 								{pending.length} pending · overdue invoices, tasks, interviews
 							</p>
+							{reminderError ? <p className="mt-1 text-xs text-red-800">{reminderError}</p> : null}
 						</div>
+						<button
+							type="button"
+							className="rounded-[var(--radius-control)] border border-line px-3 py-1.5 text-xs font-bold transition hover:bg-mist disabled:opacity-50"
+							disabled={sendDue.isPending}
+							onClick={() => void sendDue.mutateAsync()}
+						>
+							{sendDue.isPending ? 'Sending…' : 'Send due reminders'}
+						</button>
 					</div>
 					<ul className="divide-y divide-line">
 						{pending.map((r) => (
@@ -315,7 +345,7 @@ export function HomeDashboard() {
 										disabled={markSent.isPending}
 										onClick={() => void markSent.mutateAsync(r.id)}
 									>
-										Mark sent
+										{markSent.isPending ? 'Sending…' : 'Send'}
 									</button>
 								</div>
 							</li>

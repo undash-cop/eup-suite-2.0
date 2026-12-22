@@ -1839,6 +1839,15 @@ export function InvoicesPage() {
 	const [ackDraft, setAckDraft] = useState('');
 	const [irnError, setIrnError] = useState('');
 	const [invoiceNotice, setInvoiceNotice] = useState('');
+	const [einvoiceMonth, setEinvoiceMonth] = useState(() =>
+		new Intl.DateTimeFormat('en-CA', {
+			timeZone: 'Asia/Kolkata',
+			year: 'numeric',
+			month: '2-digit',
+		})
+			.format(new Date())
+			.slice(0, 7),
+	);
 
 	const taxSeries = (series.data ?? []).filter((s) => s.document_type === 'tax_invoice');
 	const defaultTaxSeries = taxSeries.find((s) => s.is_default) ?? taxSeries[0];
@@ -1930,6 +1939,34 @@ export function InvoicesPage() {
 							}
 						>
 							Export lines
+						</Button>
+						<Input
+							type="month"
+							aria-label="E-invoice pack month"
+							value={einvoiceMonth}
+							onChange={(e) => setEinvoiceMonth(e.target.value)}
+							className="w-40"
+						/>
+						<Button
+							variant="ghost"
+							onClick={() => {
+								setInvoiceNotice('');
+								void v2
+									.einvoicePack(einvoiceMonth)
+									.then((pack) => {
+										downloadJsonFile(`einvoice-pack-${pack.month}.json`, pack);
+										setInvoiceNotice(
+											pack.count
+												? `${pack.ready} of ${pack.count} documents are ready for the CA. NIC filing stays with the CA or GSP.`
+												: 'No invoices or credit notes in that month.',
+										);
+									})
+									.catch((err: unknown) =>
+										setInvoiceNotice(apiErrorMessage(err, 'Could not download the e-invoice pack')),
+									);
+							}}
+						>
+							E-invoice pack
 						</Button>
 						<Button
 							variant="ghost"
@@ -4488,7 +4525,13 @@ function WhatsAppSendButton({ phone, message }: { phone?: string | null; message
 					setNote('');
 					void send
 						.mutateAsync({ phone: phone || '', message })
-						.then(() => setNote('Sent on WhatsApp.'))
+						.then((result) =>
+							setNote(
+								result.channel === 'whatsapp_template'
+									? 'Sent with the follow-up template.'
+									: 'Sent on WhatsApp.',
+							),
+						)
 						.catch((err: unknown) => setNote(apiErrorMessage(err, 'Could not send this WhatsApp message')));
 				}}
 			>
@@ -4526,10 +4569,22 @@ function ConnectSection() {
 		connected: false,
 		phone_number_id: '',
 		token_set: false,
+		template_language: 'en',
+		invoice_template: '',
+		task_template: '',
+		interview_template: '',
+		followup_template: '',
+		auto_send_reminders: false,
 	});
 	const saveWhatsapp = useApiMutation(v2.saveWhatsappApi, ['whatsapp-api']);
 	const [waPhoneId, setWaPhoneId] = useState('');
 	const [waToken, setWaToken] = useState('');
+	const [invoiceTemplate, setInvoiceTemplate] = useState('');
+	const [taskTemplate, setTaskTemplate] = useState('');
+	const [interviewTemplate, setInterviewTemplate] = useState('');
+	const [followupTemplate, setFollowupTemplate] = useState('');
+	const [autoSendReminders, setAutoSendReminders] = useState<boolean | null>(null);
+	const [templateLanguage, setTemplateLanguage] = useState('');
 	const latest = sync.data?.latest ?? {};
 
 	return (
@@ -4538,8 +4593,9 @@ function ConnectSection() {
 			<div className="data-panel space-y-3 px-4 py-4">
 				<p className="text-sm font-semibold">WhatsApp Cloud API</p>
 				<p className="text-xs text-muted">
-					Save this company’s WhatsApp phone number id and access token. Follow-ups can then be sent
-					from the draft. Text messages need an open customer chat window. The token is not shown again.
+					Save this company’s WhatsApp phone number id and access token. Follow-up texts need an open
+					24-hour chat. Approved templates can send invoice, task, and interview reminders after that
+					window. The token is not shown again.
 				</p>
 				<details className="rounded-xl border border-line bg-canvas px-3 py-2">
 					<summary className="cursor-pointer text-sm font-semibold">How to create the API token</summary>
@@ -4568,6 +4624,57 @@ function ConnectSection() {
 								placeholder={whatsappApi.data?.token_set ? 'Saved' : 'Paste the Cloud API token'}
 							/>
 						</Field>
+						<p className="text-xs text-muted">
+							Create these templates in Meta and wait until they are approved. Invoice body:
+							company, invoice number, amount due. Task body: company, task title. Interview body:
+							candidate name, company. Language is usually en.
+						</p>
+						<Field label="Template language">
+							<Input
+								value={templateLanguage || whatsappApi.data?.template_language || 'en'}
+								onChange={(e) => setTemplateLanguage(e.target.value)}
+							/>
+						</Field>
+						<Field label="Invoice reminder template">
+							<Input
+								value={invoiceTemplate || whatsappApi.data?.invoice_template || ''}
+								onChange={(e) => setInvoiceTemplate(e.target.value)}
+								placeholder="eup_invoice_reminder"
+							/>
+						</Field>
+						<Field label="Task reminder template">
+							<Input
+								value={taskTemplate || whatsappApi.data?.task_template || ''}
+								onChange={(e) => setTaskTemplate(e.target.value)}
+								placeholder="eup_task_reminder"
+							/>
+						</Field>
+						<Field label="Interview reminder template">
+							<Input
+								value={interviewTemplate || whatsappApi.data?.interview_template || ''}
+								onChange={(e) => setInterviewTemplate(e.target.value)}
+								placeholder="eup_interview_reminder"
+							/>
+						</Field>
+						<Field label="Follow-up template">
+							<Input
+								value={followupTemplate || whatsappApi.data?.followup_template || ''}
+								onChange={(e) => setFollowupTemplate(e.target.value)}
+								placeholder="eup_follow_up"
+							/>
+						</Field>
+						<p className="text-xs text-muted">
+							The follow-up template body should be {'{{1}}'}. EUP puts the draft message in that
+							slot when the 24-hour chat window is closed.
+						</p>
+						<label className="flex items-center gap-2 text-sm">
+							<input
+								type="checkbox"
+								checked={autoSendReminders ?? Boolean(whatsappApi.data?.auto_send_reminders)}
+								onChange={(e) => setAutoSendReminders(e.target.checked)}
+							/>
+							Send due reminders automatically every 15 minutes
+						</label>
 						<Button
 							variant="dark"
 							disabled={saveWhatsapp.isPending}
@@ -4578,6 +4685,12 @@ function ConnectSection() {
 										phone_number_id: waPhoneId || whatsappApi.data?.phone_number_id || '',
 										access_token: waToken || undefined,
 										enabled: true,
+										template_language: templateLanguage || whatsappApi.data?.template_language || 'en',
+										invoice_template: invoiceTemplate || whatsappApi.data?.invoice_template || '',
+										task_template: taskTemplate || whatsappApi.data?.task_template || '',
+										interview_template: interviewTemplate || whatsappApi.data?.interview_template || '',
+										followup_template: followupTemplate || whatsappApi.data?.followup_template || '',
+										auto_send_reminders: autoSendReminders ?? Boolean(whatsappApi.data?.auto_send_reminders),
 									})
 									.then(() => setWaToken(''))
 									.catch((err: unknown) =>

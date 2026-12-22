@@ -16,8 +16,8 @@ const steps = [
 		body: 'In Settings → Connect, paste the Phone number ID and the system user token, then save. The token is not shown again.',
 	},
 	{
-		title: 'Send only inside the chat window',
-		body: 'EUP sends a text message. WhatsApp allows that only for 24 hours after the customer last messaged the business number. A first message to someone who has not written in needs an approved template, which this send does not use.',
+		title: 'Use a template outside the chat window',
+		body: 'A text message works only for 24 hours after the customer last wrote. Save approved reminder templates, and a follow-up template whose body is {{1}}, in Settings, Connect. EUP uses those templates when the chat window is closed. Turn on automatic reminder sending if due reminders should go out without opening Home.',
 	},
 ];
 

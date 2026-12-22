@@ -339,6 +339,14 @@ export const v2 = {
 	creditNote: (id: string, data: { amount: number; reason?: string; issue_date?: string; series_id?: string }) =>
 		apiFetch<Invoice>(`/invoices/${id}/credit-notes`, { method: 'POST', ...jsonBody(data) }),
 	einvoice: (id: string) => apiFetch<EinvoiceExport>(`/invoices/${id}/einvoice`),
+	einvoicePack: (month: string) =>
+		apiFetch<{
+			month: string;
+			count: number;
+			ready: number;
+			not_ready: number;
+			documents: { number: string; ready: boolean; warnings: string[]; payload: Record<string, unknown> }[];
+		}>(`/exports/einvoice-pack?month=${encodeURIComponent(month)}`),
 	recordIrn: (id: string, data: { irn: string; ack_no?: string; ack_date?: string }) =>
 		apiFetch<Invoice>(`/invoices/${id}/irn`, { method: 'POST', ...jsonBody(data) }),
 	paymentLink: (id: string) => apiFetch<PaymentLink>(`/invoices/${id}/payment-link`, { method: 'POST' }),
@@ -385,6 +393,10 @@ export const v2 = {
 	scanReminders: () => apiFetch<ReminderScan>('/reminders/scan', { method: 'POST' }),
 	sendReminder: (id: string) =>
 		apiFetch<Reminder>(`/reminders/${id}/send`, { method: 'POST' }),
+	sendDueReminders: () =>
+		apiFetch<{ sent: number; failed: { id: string; detail: string }[] }>('/reminders/send-due', {
+			method: 'POST',
+		}),
 
 	aiFollowUp: (data: { entity: string; entity_id?: string; tone?: string }) =>
 		apiFetch<AiFollowUp>('/ai/follow-up', { method: 'POST', ...jsonBody(data) }),
@@ -449,16 +461,46 @@ export const v2 = {
 		amount_inr?: number;
 	}) => apiFetch<Subscription>('/billing/subscription', { method: 'PATCH', ...jsonBody(data) }),
 	whatsappApi: () =>
-		apiFetch<{ enabled: boolean; connected: boolean; phone_number_id: string; token_set: boolean }>(
-			'/organization/whatsapp-api',
-		),
-	saveWhatsappApi: (data: { phone_number_id?: string; access_token?: string; enabled?: boolean }) =>
-		apiFetch<{ enabled: boolean; connected: boolean; phone_number_id: string; token_set: boolean }>(
-			'/organization/whatsapp-api',
-			{ method: 'PUT', ...jsonBody(data) },
-		),
+		apiFetch<{
+			enabled: boolean;
+			connected: boolean;
+			phone_number_id: string;
+			token_set: boolean;
+			template_language?: string;
+			invoice_template?: string;
+			task_template?: string;
+			interview_template?: string;
+			followup_template?: string;
+			auto_send_reminders?: boolean;
+		}>('/organization/whatsapp-api'),
+	saveWhatsappApi: (data: {
+		phone_number_id?: string;
+		access_token?: string;
+		enabled?: boolean;
+		template_language?: string;
+		invoice_template?: string;
+		task_template?: string;
+		interview_template?: string;
+		followup_template?: string;
+		auto_send_reminders?: boolean;
+	}) =>
+		apiFetch<{
+			enabled: boolean;
+			connected: boolean;
+			phone_number_id: string;
+			token_set: boolean;
+			template_language?: string;
+			invoice_template?: string;
+			task_template?: string;
+			interview_template?: string;
+			followup_template?: string;
+			auto_send_reminders?: boolean;
+		}>('/organization/whatsapp-api', { method: 'PUT', ...jsonBody(data) }),
 	sendWhatsapp: (data: { phone: string; message: string }) =>
-		apiFetch<{ status: string; to: string }>('/whatsapp/send', { method: 'POST', ...jsonBody(data) }),
+		apiFetch<{ status: string; to: string; channel?: string }>('/whatsapp/send', {
+			method: 'POST',
+			...jsonBody(data),
+		}),
 	billingCheckout: () => apiFetch<Subscription>('/billing/checkout', { method: 'POST' }),
 };
 
