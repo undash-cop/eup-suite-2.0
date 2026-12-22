@@ -77,6 +77,13 @@ function jsonBody(data: unknown): RequestInit {
 export const v2 = {
 	home: () => apiFetch<HomeSummary>('/home'),
 	aiBrief: () => apiFetch<AiBrief>('/ai/brief'),
+	helpChat: (messages: { role: 'user' | 'assistant'; content: string }[], signedIn: boolean) =>
+		apiFetch<{
+			reply: string;
+			source: 'model' | 'guide';
+			links: { title: string; href: string }[];
+			resolved?: boolean;
+		}>(signedIn ? '/ai/help-chat' : '/public/help-chat', { method: 'POST', ...jsonBody({ messages }) }),
 
 	tasks: () => apiFetch<Task[]>('/tasks'),
 	createTask: (data: Partial<Task> & { title: string }) =>
