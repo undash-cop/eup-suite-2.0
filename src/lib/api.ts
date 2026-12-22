@@ -692,6 +692,7 @@ export type Invoice = {
 	id: string;
 	number: string;
 	client_name: string;
+	client_id?: string;
 	total: number;
 	payment_status: string;
 	issue_date: string;

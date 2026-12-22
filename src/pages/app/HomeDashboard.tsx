@@ -81,6 +81,18 @@ export function HomeDashboard() {
 		},
 	});
 
+	const organization = useQuery({
+		queryKey: ['organization'],
+		queryFn: async () => {
+			try {
+				return await v2.organization();
+			} catch (err) {
+				if (err instanceof ApiError) return null;
+				throw err;
+			}
+		},
+	});
+
 	const invoices = useQuery({
 		queryKey: ['invoices'],
 		queryFn: async () => {
@@ -114,8 +126,11 @@ export function HomeDashboard() {
 	});
 
 	const data = query.data ?? fallback;
-	const homeReady = !query.isLoading && !invoices.isLoading;
-	const actions = brief.data?.actions?.length ? brief.data.actions : fallbackBrief.actions;
+	const homeReady = !query.isLoading && !invoices.isLoading && !organization.isLoading;
+	const gstinReady = Boolean(organization.data?.gstin?.trim());
+	const actions = (brief.data?.actions?.length ? brief.data.actions : fallbackBrief.actions).filter(
+		(action) => !(gstinReady && action.href === '/app/onboarding'),
+	);
 	const rawBlurb = brief.data?.summary || data.ai_blurb || '';
 	const pending = reminders.data ?? [];
 	const measure = analytics.data;
@@ -136,12 +151,14 @@ export function HomeDashboard() {
 				href: '/app/invoices',
 			}))
 		: data.attention_invoices;
-	const blurb = invoices.data
-		? rawBlurb.replace(
-				/\d+ unpaid GST invoices?/,
-				`${unpaidCount} unpaid GST invoice${unpaidCount === 1 ? '' : 's'}`,
-			)
-		: rawBlurb;
+	const blurb = (
+		invoices.data
+			? rawBlurb.replace(
+					/\d+ unpaid GST invoices?/,
+					`${unpaidCount} unpaid GST invoice${unpaidCount === 1 ? '' : 's'}`,
+				)
+			: rawBlurb
+	).replace(/\b1 open roles\b/, '1 open role');
 
 	const tiles = [
 		{ label: 'Open tasks', value: data.open_tasks, to: '/app/tasks' },

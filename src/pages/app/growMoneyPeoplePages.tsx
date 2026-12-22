@@ -47,6 +47,7 @@ import {
 import { useApiMutation, useSafeQuery } from '@/lib/query';
 import { cn } from '@/lib/cn';
 import { invoiceAmountDue, invoiceDisplayStatus, supplyDefaults } from '@/lib/gst';
+import { followUpActions, indiaDateKey } from '@/lib/indiaDate';
 
 const LEAD_STAGES = ['new', 'contacted', 'qualified', 'won', 'lost'];
 const ATS_STAGES = ['applied', 'screening', 'interview', 'offer', 'hired', 'rejected'];
@@ -180,7 +181,7 @@ function openPayuHostedForm(action: string, params: Record<string, string>) {
 }
 
 function today() {
-	return new Date().toISOString().slice(0, 10);
+	return indiaDateKey();
 }
 
 function readableSource(source: string | null | undefined) {
@@ -294,6 +295,7 @@ export function LeadsPage() {
 	const [summary, setSummary] = useState<{ lead: Lead; result: AiSummarize } | null>(null);
 	const [summaryBusy, setSummaryBusy] = useState(false);
 	const [importBusy, setImportBusy] = useState(false);
+	const [importError, setImportError] = useState('');
 	const importInputRef = useRef<HTMLInputElement>(null);
 
 	const filtered = useMemo(() => {
@@ -348,11 +350,15 @@ export function LeadsPage() {
 	};
 
 	const draftWhatsApp = async (lead: Lead) => {
-		const result = await v2.aiFollowUp({ entity: 'lead', entity_id: lead.id });
-		setDraft(result);
-		if (!timelineLead || timelineLead.id !== lead.id) {
-			await openTimeline(lead);
+		try {
+			const result = await v2.aiFollowUp({ entity: 'lead', entity_id: lead.id });
 			setDraft(result);
+			if (!timelineLead || timelineLead.id !== lead.id) {
+				await openTimeline(lead);
+				setDraft(result);
+			}
+		} catch (err) {
+			setImportError(apiErrorMessage(err, 'Could not draft the WhatsApp follow-up'));
 		}
 	};
 
@@ -412,8 +418,14 @@ export function LeadsPage() {
 					kind: (row.kind === 'contact' ? 'contact' : 'lead') as Lead['kind'],
 				}))
 				.filter((row) => row.name);
-			if (!rows.length) return;
+			if (!rows.length) {
+				setImportError('The CSV needs a header row and at least one name.');
+				return;
+			}
 			await importRows.mutateAsync(rows);
+			setImportError('');
+		} catch (err) {
+			setImportError(apiErrorMessage(err, 'Could not import this CSV'));
 		} finally {
 			setImportBusy(false);
 		}
@@ -471,6 +483,7 @@ export function LeadsPage() {
 				emptyBody="Add a lead or publish a form — inbound interest shows up here."
 			>
 				<PipelineBookingBanner target="lead" />
+				{importError ? <p className="mb-3 text-sm text-red-800">{importError}</p> : null}
 				<p className="mb-2 text-xs text-muted md:hidden">Swipe the table sideways to see stage and actions.</p>
 				<div className="mb-3 flex flex-wrap gap-2">
 					{LEAD_KIND_FILTERS.map((filter) => (
@@ -658,9 +671,7 @@ export function LeadsPage() {
 						<div className="mb-4 space-y-2 rounded-xl bg-mist px-3 py-3 text-sm">
 							<p className="font-semibold text-teal-deep">{draft.summary}</p>
 							<p className="whitespace-pre-wrap text-ink">{draft.message}</p>
-							{draft.actions
-								.filter((a) => a.href && a.href !== '#')
-								.map((a) => (
+							{followUpActions(draft, timelineLead.phone).map((a) => (
 									<a
 										key={a.title}
 										href={a.href}
@@ -919,11 +930,13 @@ export function FormsPage() {
 	const [responses, setResponses] = useState<FormSubmission[]>([]);
 	const [responsesBusy, setResponsesBusy] = useState(false);
 	const [embedCopied, setEmbedCopied] = useState<string | null>(null);
+	const [formError, setFormError] = useState('');
 
 	const openCreate = () => {
 		setEditingForm(null);
 		setTitle('');
 		setFieldDrafts(toFieldDrafts(DEFAULT_FIELDS));
+		setFormError('');
 		setOpen(true);
 	};
 
@@ -931,6 +944,7 @@ export function FormsPage() {
 		setEditingForm(form);
 		setTitle(form.title);
 		setFieldDrafts(toFieldDrafts(form.fields));
+		setFormError('');
 		setOpen(true);
 	};
 
@@ -1099,25 +1113,35 @@ export function FormsPage() {
 					busy={create.isPending || update.isPending}
 					onSubmit={async () => {
 						const fields = draftsToFields(fieldDrafts);
-						if (editingForm) {
-							await update.mutateAsync({
-								id: editingForm.id,
-								title: title.trim() || editingForm.title,
-								fields,
-							});
-						} else {
-							await create.mutateAsync({
-								title,
-								is_published: false,
-								fields,
-							});
+						if (!fields.length) {
+							setFormError('Add at least one field with a label.');
+							return;
 						}
-						setOpen(false);
+						try {
+							if (editingForm) {
+								await update.mutateAsync({
+									id: editingForm.id,
+									title: title.trim() || editingForm.title,
+									fields,
+								});
+							} else {
+								await create.mutateAsync({
+									title,
+									is_published: false,
+									fields,
+								});
+							}
+							setFormError('');
+							setOpen(false);
+						} catch (err) {
+							setFormError(apiErrorMessage(err, 'Could not save this form'));
+						}
 					}}
 				>
 					<Field label="Title">
 						<Input value={title} onChange={(e) => setTitle(e.target.value)} />
 					</Field>
+					{formError ? <p className="text-sm text-red-800">{formError}</p> : null}
 					<p className="text-xs font-semibold text-muted">Fields</p>
 					<FormFieldBuilder fields={fieldDrafts} onChange={setFieldDrafts} />
 				</Modal>
@@ -1521,6 +1545,7 @@ export function ClientsPage() {
 		address_line1: '',
 	});
 	const [importBusy, setImportBusy] = useState(false);
+	const [importError, setImportError] = useState('');
 	const importInputRef = useRef<HTMLInputElement>(null);
 
 	const startCreate = () => {
@@ -1567,8 +1592,14 @@ export function ClientsPage() {
 						: undefined,
 				}))
 				.filter((row) => row.name);
-			if (!rows.length) return;
+			if (!rows.length) {
+				setImportError('The CSV needs a header row and at least one name.');
+				return;
+			}
 			await importRows.mutateAsync(rows);
+			setImportError('');
+		} catch (err) {
+			setImportError(apiErrorMessage(err, 'Could not import this CSV'));
 		} finally {
 			setImportBusy(false);
 		}
@@ -1608,6 +1639,7 @@ export function ClientsPage() {
 				emptyTitle="No clients yet"
 				emptyBody="Add a bill-to party with GSTIN before creating invoices."
 			>
+				{importError ? <p className="mb-3 text-sm text-red-800">{importError}</p> : null}
 				<div className="data-panel">
 					<table className="data-table">
 						<thead>
@@ -1738,11 +1770,13 @@ export function InvoicesPage() {
 	const [creditReason, setCreditReason] = useState('');
 	const [payLink, setPayLink] = useState<PaymentLink | null>(null);
 	const [invoiceDraft, setInvoiceDraft] = useState<AiFollowUp | null>(null);
+	const [invoiceDraftPhone, setInvoiceDraftPhone] = useState<string | null>(null);
 	const [detail, setDetail] = useState<InvoiceDetail | null>(null);
 	const [detailBusy, setDetailBusy] = useState(false);
 	const [einvoice, setEinvoice] = useState<EinvoiceExport | null>(null);
 	const [irnDraft, setIrnDraft] = useState('');
 	const [ackDraft, setAckDraft] = useState('');
+	const [irnError, setIrnError] = useState('');
 	const [invoiceNotice, setInvoiceNotice] = useState('');
 
 	const taxSeries = (series.data ?? []).filter((s) => s.document_type === 'tax_invoice');
@@ -1836,7 +1870,24 @@ export function InvoicesPage() {
 						>
 							Export lines
 						</Button>
-						<Button variant="ghost" onClick={() => void runRecurring.mutateAsync()}>
+						<Button
+							variant="ghost"
+							onClick={() => {
+								setInvoiceNotice('');
+								void runRecurring
+									.mutateAsync()
+									.then((result) =>
+										setInvoiceNotice(
+											result.created
+												? `Issued ${result.numbers.join(', ')}`
+												: 'No recurring invoices are due.',
+										),
+									)
+									.catch((err: unknown) =>
+										setInvoiceNotice(apiErrorMessage(err, 'Could not issue recurring invoices')),
+									);
+							}}
+						>
 							Issue due recurring
 						</Button>
 						<p className="text-xs text-muted">{seriesHint}</p>
@@ -1859,7 +1910,14 @@ export function InvoicesPage() {
 									<button
 										type="button"
 										className="link-action"
-										onClick={() => void toggleRecurring.mutateAsync({ id: row.id, active: !row.active })}
+										onClick={() => {
+											setInvoiceNotice('');
+											void toggleRecurring
+												.mutateAsync({ id: row.id, active: !row.active })
+												.catch((err: unknown) =>
+													setInvoiceNotice(apiErrorMessage(err, 'Could not update this schedule')),
+												);
+										}}
 									>
 										{row.active ? 'Pause' : 'Resume'}
 									</button>
@@ -2015,9 +2073,19 @@ export function InvoicesPage() {
 														className="link-action"
 														onClick={async () => {
 															setPayLink(null);
-															setInvoiceDraft(
-																await v2.aiFollowUp({ entity: 'invoice', entity_id: inv.id }),
-															);
+															setInvoiceNotice('');
+															try {
+																const detailRow = await v2.invoice(inv.id);
+																setInvoiceDraftPhone(
+																	(clients.data ?? []).find((client) => client.id === detailRow.client_id)
+																		?.phone ?? null,
+																);
+																setInvoiceDraft(
+																	await v2.aiFollowUp({ entity: 'invoice', entity_id: inv.id }),
+																);
+															} catch (err) {
+																setInvoiceNotice(apiErrorMessage(err, 'Could not draft the WhatsApp reminder'));
+															}
 														}}
 													>
 														WhatsApp
@@ -2349,9 +2417,7 @@ export function InvoicesPage() {
 				>
 					<p className="text-sm font-semibold text-teal-deep">{invoiceDraft.summary}</p>
 					<p className="whitespace-pre-wrap text-sm">{invoiceDraft.message}</p>
-					{invoiceDraft.actions
-						.filter((a) => a.href && a.href !== '#')
-						.map((a) => (
+					{followUpActions(invoiceDraft, invoiceDraftPhone).map((a) => (
 							<a
 								key={a.title}
 								href={a.href}
@@ -2513,18 +2579,24 @@ export function InvoicesPage() {
 								variant="dark"
 								disabled={recordIrn.isPending || irnDraft.trim().length !== 64}
 								onClick={async () => {
-									await recordIrn.mutateAsync({
-										id: detail.id,
-										irn: irnDraft.trim(),
-										ack_no: ackDraft.trim() || undefined,
-									});
-									setDetail(await v2.invoice(detail.id));
-									setIrnDraft('');
-									setAckDraft('');
+									setIrnError('');
+									try {
+										await recordIrn.mutateAsync({
+											id: detail.id,
+											irn: irnDraft.trim(),
+											ack_no: ackDraft.trim() || undefined,
+										});
+										setDetail(await v2.invoice(detail.id));
+										setIrnDraft('');
+										setAckDraft('');
+									} catch (err) {
+										setIrnError(apiErrorMessage(err, 'Could not save this IRN'));
+									}
 								}}
 							>
 								Save IRN
 							</Button>
+							{irnError ? <p className="text-sm text-red-800">{irnError}</p> : null}
 						</div>
 					</div>
 				</Modal>
@@ -2560,6 +2632,7 @@ export function AtsPage() {
 	const [hireEmail, setHireEmail] = useState('');
 	const [hireRole, setHireRole] = useState('member');
 	const [candDraft, setCandDraft] = useState<AiFollowUp | null>(null);
+	const [candDraftPhone, setCandDraftPhone] = useState<string | null>(null);
 	const [summary, setSummary] = useState<{ candidate: Candidate; result: AiSummarize } | null>(null);
 	const [summaryBusy, setSummaryBusy] = useState(false);
 	const [jobTitle, setJobTitle] = useState('');
@@ -2742,6 +2815,7 @@ export function AtsPage() {
 														type="button"
 														className="link-action"
 														onClick={async () => {
+															setCandDraftPhone(c.phone ?? null);
 															setCandDraft(
 																await v2.aiFollowUp({ entity: 'candidate', entity_id: c.id }),
 															);
@@ -2796,9 +2870,7 @@ export function AtsPage() {
 				>
 					<p className="text-sm font-semibold text-teal-deep">{candDraft.summary}</p>
 					<p className="whitespace-pre-wrap text-sm">{candDraft.message}</p>
-					{candDraft.actions
-						.filter((a) => a.href && a.href !== '#')
-						.map((a) => (
+					{followUpActions(candDraft, candDraftPhone).map((a) => (
 							<a
 								key={a.title}
 								href={a.href}
@@ -4033,6 +4105,7 @@ function SeriesSection() {
 	const [drafts, setDrafts] = useState<Record<string, Partial<InvoiceSeries>>>({});
 	const [newType, setNewType] = useState('tax_invoice');
 	const [newPrefix, setNewPrefix] = useState('');
+	const [seriesError, setSeriesError] = useState('');
 
 	return (
 		<div className="max-w-xl space-y-3">
@@ -4058,17 +4131,22 @@ function SeriesSection() {
 				<Button
 					variant="dark"
 					disabled={create.isPending || !newPrefix.trim()}
-					onClick={() =>
-						void create.mutateAsync({ document_type: newType, prefix: newPrefix.trim() }).then(() => {
-							setNewPrefix('');
-						})
-					}
+					onClick={() => {
+						setSeriesError('');
+						void create
+							.mutateAsync({ document_type: newType, prefix: newPrefix.trim() })
+							.then(() => {
+								setNewPrefix('');
+							})
+							.catch((err: unknown) => setSeriesError(apiErrorMessage(err, 'Could not add this series')));
+					}}
 				>
 					Add series
 				</Button>
 				) : (
 					<p className="text-xs text-muted">Only an owner can add an invoice series.</p>
 				)}
+				{seriesError ? <p className="text-sm text-red-800">{seriesError}</p> : null}
 			</div>
 			{data.length ? (
 				data.map((row) => {
@@ -4133,18 +4211,24 @@ function SeriesSection() {
 								<Button
 									variant="dark"
 									disabled={update.isPending}
-									onClick={() =>
-										void update.mutateAsync({
-											id: row.id,
-											prefix,
-											next_seq: Number(next),
-											pad_width: Number(pad),
-											fy_aware: fyAware,
-										})
-									}
+									onClick={() => {
+										setSeriesError('');
+										void update
+											.mutateAsync({
+												id: row.id,
+												prefix,
+												next_seq: Number(next),
+												pad_width: Number(pad),
+												fy_aware: fyAware,
+											})
+											.catch((err: unknown) =>
+												setSeriesError(apiErrorMessage(err, 'Could not save this series')),
+											);
+									}}
 								>
 									Save series
 								</Button>
+								{seriesError ? <p className="text-sm text-red-800">{seriesError}</p> : null}
 								{row.is_default ? null : (
 									<Button
 										variant="ghost"

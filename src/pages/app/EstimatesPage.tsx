@@ -6,6 +6,7 @@ import { Modal } from '@/components/ui/Modal';
 import { ModulePage } from '@/components/ui/ModulePage';
 import { apiErrorMessage, v2, type Client, type Estimate, type Organization } from '@/lib/api';
 import { supplyDefaults } from '@/lib/gst';
+import { indiaDateKey } from '@/lib/indiaDate';
 import { useApiMutation, useSafeQuery } from '@/lib/query';
 
 type DraftLine = { description: string; hsn_sac: string; qty: string; rate: string };
@@ -15,7 +16,7 @@ function blankLine(): DraftLine {
 }
 
 function today() {
-	return new Date().toISOString().slice(0, 10);
+	return indiaDateKey();
 }
 
 const STATUSES = ['draft', 'sent', 'accepted', 'declined', 'converted'] as const;

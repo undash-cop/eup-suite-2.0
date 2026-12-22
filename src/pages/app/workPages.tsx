@@ -15,6 +15,7 @@ import {
 	type TimesheetEntry,
 	type TimesheetInvoiceSuggest,
 } from '@/lib/api';
+import { indiaDateKey, indiaWeekStartKey, shiftIndiaDate } from '@/lib/indiaDate';
 import { useApiMutation, useSafeQuery } from '@/lib/query';
 
 function RowActions({ onEdit, onDelete }: { onEdit?: () => void; onDelete?: () => void }) {
@@ -41,10 +42,6 @@ function parseTagsInput(value: string): string[] {
 		.split(',')
 		.map((t) => t.trim())
 		.filter(Boolean);
-}
-
-function indiaDateKey(value: Date) {
-	return value.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 }
 
 function indiaClock(value: Date) {
@@ -727,19 +724,6 @@ export function ProjectsPage() {
 	);
 }
 
-function startOfWeek(d: Date) {
-	const copy = new Date(d);
-	const day = copy.getDay();
-	const diff = day === 0 ? -6 : 1 - day;
-	copy.setDate(copy.getDate() + diff);
-	copy.setHours(0, 0, 0, 0);
-	return copy;
-}
-
-function isoDate(d: Date) {
-	return d.toISOString().slice(0, 10);
-}
-
 export function TimesheetsPage() {
 	const projects = useSafeQuery(['projects'], v2.projects, [] as Project[]);
 	const { data = [], isLoading } = useSafeQuery(['timesheets'], v2.timesheets, [] as TimesheetEntry[]);
@@ -760,21 +744,12 @@ export function TimesheetsPage() {
 	const [billError, setBillError] = useState<string>();
 	const [suggest, setSuggest] = useState<TimesheetInvoiceSuggest | null>(null);
 	const [suggestBusy, setSuggestBusy] = useState(false);
-	const [weekAnchor] = useState(() => startOfWeek(new Date()));
+	const [weekAnchor] = useState(() => indiaWeekStartKey());
 	const [weekOffset, setWeekOffset] = useState(0);
 
-	const weekStart = useMemo(() => {
-		const base = new Date(weekAnchor);
-		base.setDate(base.getDate() + weekOffset * 7);
-		return base;
-	}, [weekAnchor, weekOffset]);
+	const weekStart = shiftIndiaDate(weekAnchor, weekOffset * 7);
 	const weekDays = useMemo(
-		() =>
-			Array.from({ length: 7 }, (_, i) => {
-				const d = new Date(weekStart);
-				d.setDate(weekStart.getDate() + i);
-				return isoDate(d);
-			}),
+		() => Array.from({ length: 7 }, (_, i) => shiftIndiaDate(weekStart, i)),
 		[weekStart],
 	);
 	const weekRows = useMemo(
@@ -856,7 +831,7 @@ export function TimesheetsPage() {
 				actionLabel="Log time"
 				onAction={() => {
 					setProjectId(projects.data?.[0]?.id ?? '');
-					setWorkDate(isoDate(new Date()));
+					setWorkDate(indiaDateKey());
 					setHours('1');
 					setBillable(true);
 					setNote('');
