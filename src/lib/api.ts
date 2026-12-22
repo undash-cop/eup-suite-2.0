@@ -456,6 +456,7 @@ export type Task = {
 	due_at?: string | null;
 	description?: string | null;
 	tags?: string[];
+	owner_user_id?: string | null;
 };
 
 export type Project = {

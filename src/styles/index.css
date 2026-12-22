@@ -177,7 +177,8 @@
 	}
 
 	.data-panel {
-		overflow: hidden;
+		overflow-x: auto;
+		overflow-y: hidden;
 		border: 1px solid var(--line);
 		border-radius: var(--radius-panel);
 		background: var(--paper);
