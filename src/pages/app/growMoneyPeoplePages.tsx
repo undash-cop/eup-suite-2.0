@@ -2659,13 +2659,14 @@ export function InvoicesPage() {
 						<div className="space-y-2 rounded-xl border border-line px-3 py-3">
 							<p className="text-xs font-semibold text-muted">E-invoice / IRP</p>
 							<p className="text-xs text-muted">
-								Download the IRP-shaped JSON for your CA or GSP. This does not file with NIC. After they
-								return an IRN, record it here.
+								Generate the IRN on NIC when the company API user is saved in Settings, Connect. You can
+								still download the JSON or record an IRN returned by the CA.
 							</p>
 							{detail.irn ? (
 								<p className="break-all text-xs">
 									IRN {detail.irn}
 									{detail.irn_ack_no ? ` · Ack ${detail.irn_ack_no}` : ''}
+									{detail.irn_status === 'cancelled' ? ' · Cancelled' : ''}
 								</p>
 							) : (
 								<p className="text-xs text-muted">IRN not recorded yet.</p>
@@ -2688,6 +2689,36 @@ export function InvoicesPage() {
 								>
 									Download e-invoice JSON
 								</Button>
+								{!detail.irn ? (
+									<Button
+										variant="dark"
+										onClick={async () => {
+											setIrnError('');
+											try {
+												setDetail(await v2.generateIrn(detail.id));
+											} catch (err) {
+												setIrnError(apiErrorMessage(err, 'Could not generate the IRN'));
+											}
+										}}
+									>
+										Generate IRN
+									</Button>
+								) : null}
+								{detail.irn && detail.irn_status === 'registered' ? (
+									<Button
+										variant="ghost"
+										onClick={async () => {
+											setIrnError('');
+											try {
+												setDetail(await v2.cancelIrn(detail.id, { reason: '2', remark: 'Data entry mistake' }));
+											} catch (err) {
+												setIrnError(apiErrorMessage(err, 'Could not cancel the IRN'));
+											}
+										}}
+									>
+										Cancel IRN
+									</Button>
+								) : null}
 							</div>
 							<Field label="IRN">
 								<Input value={irnDraft} onChange={(e) => setIrnDraft(e.target.value)} placeholder="64-character IRN" />
@@ -4563,6 +4594,70 @@ function WhatsAppSendButton({ phone, message }: { phone?: string | null; message
 	);
 }
 
+function EinvoiceConnect({ isOwner, onError }: { isOwner: boolean; onError: (message: string) => void }) {
+	const einvoiceApi = useSafeQuery(['einvoice-api'], v2.einvoiceApi, {
+		platform_ready: false,
+		environment: 'sandbox',
+		enabled: false,
+		connected: false,
+		username: '',
+		password_set: false,
+	});
+	const save = useApiMutation(v2.saveEinvoiceApi, ['einvoice-api']);
+	const [username, setUsername] = useState('');
+	const [password, setPassword] = useState('');
+
+	return (
+		<div className="data-panel space-y-3 px-4 py-4">
+			<p className="text-sm font-semibold">NIC e-invoice</p>
+			<p className="text-xs text-muted">
+				{einvoiceApi.data?.platform_ready
+					? `Undash ERP credentials are configured for ${einvoiceApi.data.environment}. Save the API username and password this company created on the e-invoice portal for EUP.`
+					: 'NIC ERP registration is not finished on the server yet. After Undash receives the sandbox client ID, secret, and public key, this company can save its e-invoice API user here.'}
+			</p>
+			{isOwner ? (
+				<>
+					<Field label="API username">
+						<Input
+							value={username || einvoiceApi.data?.username || ''}
+							onChange={(e) => setUsername(e.target.value)}
+							autoComplete="off"
+						/>
+					</Field>
+					<Field label="API password">
+						<Input
+							type="password"
+							value={password}
+							onChange={(e) => setPassword(e.target.value)}
+							placeholder={einvoiceApi.data?.password_set ? 'Saved' : ''}
+							autoComplete="new-password"
+						/>
+					</Field>
+					<Button
+						variant="dark"
+						disabled={save.isPending}
+						onClick={() => {
+							onError('');
+							void save
+								.mutateAsync({
+									username: username || einvoiceApi.data?.username || '',
+									password: password || undefined,
+									enabled: true,
+								})
+								.then(() => setPassword(''))
+								.catch((err: unknown) => onError(apiErrorMessage(err, 'Could not save the e-invoice API user')));
+						}}
+					>
+						{save.isPending ? 'Saving…' : 'Save e-invoice API'}
+					</Button>
+				</>
+			) : (
+				<p className="text-xs text-muted">Only an owner can save the e-invoice API user.</p>
+			)}
+		</div>
+	);
+}
+
 function ConnectSection() {
 	const isOwner = useIsOwner();
 	const hooks = useSafeQuery(['webhooks'], v2.webhooks, [] as OutboundWebhook[]);
@@ -4726,6 +4821,7 @@ function ConnectSection() {
 					<p className="text-xs text-muted">Only an owner can connect WhatsApp.</p>
 				)}
 			</div>
+			<EinvoiceConnect isOwner={isOwner} onError={setConnectError} />
 			<div className="data-panel space-y-3 px-4 py-4">
 				<p className="text-sm font-semibold">Sync named connectors</p>
 				<p className="text-xs text-muted">
