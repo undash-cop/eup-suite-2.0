@@ -378,6 +378,10 @@ export const v2 = {
 			username: string;
 			password_set: boolean;
 		}>('/organization/einvoice-api', { method: 'PUT', ...jsonBody(data) }),
+	testEinvoiceApi: () =>
+		apiFetch<{ ok: boolean; environment: string; gstin: string }>('/organization/einvoice-api/test', {
+			method: 'POST',
+		}),
 	paymentLink: (id: string) => apiFetch<PaymentLink>(`/invoices/${id}/payment-link`, { method: 'POST' }),
 
 	paymentIntegrations: () => apiFetch<PaymentIntegrations>('/organization/payment-integrations'),
