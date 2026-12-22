@@ -353,6 +353,8 @@ export const v2 = {
 			counts: { documents: number; b2b: number; b2cl: number; b2cs: number; cdnr: number; cdnur: number };
 			totals: { net: { taxable_value: string; total: string } };
 			warnings: string[];
+			purchases: { bill_number: string }[];
+			gstr3b: { cash_payable?: { igst: string; cgst: string; sgst: string } };
 		}>(`/exports/gstr-pack?month=${encodeURIComponent(month)}`),
 	gstr1Json: (month: string) =>
 		apiFetch<{
@@ -384,6 +386,20 @@ export const v2 = {
 		itc_eligible: boolean;
 		notes?: string;
 	}) => apiFetch<PurchaseBill>('/purchases', { method: 'POST', ...jsonBody(data) }),
+	updatePurchase: (
+		id: string,
+		data: {
+			vendor_name: string;
+			vendor_gstin?: string;
+			vendor_state: string;
+			bill_number: string;
+			bill_date: string;
+			taxable_value: number;
+			gst_rate: number;
+			itc_eligible: boolean;
+			notes?: string;
+		},
+	) => apiFetch<PurchaseBill>(`/purchases/${id}`, { method: 'PATCH', ...jsonBody(data) }),
 	deletePurchase: (id: string) => apiFetch<void>(`/purchases/${id}`, { method: 'DELETE' }),
 	recordIrn: (id: string, data: { irn: string; ack_no?: string; ack_date?: string }) =>
 		apiFetch<Invoice>(`/invoices/${id}/irn`, { method: 'POST', ...jsonBody(data) }),
