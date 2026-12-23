@@ -161,7 +161,7 @@ export function HomeDashboard() {
 	);
 
 	const unpaidInvoices = (invoices.data ?? []).filter(
-		(inv) => (inv.document_type ?? 'tax_invoice') !== 'credit_note' && invoiceAmountDue(inv) > 0,
+		(inv) => (inv.document_type ?? 'tax_invoice') === 'tax_invoice' && invoiceAmountDue(inv) > 0,
 	);
 	const unpaidCount = invoices.data ? unpaidInvoices.length : data.unpaid_invoices;
 	const unpaidAttention = invoices.data
