@@ -130,7 +130,9 @@ export function contentGroup(pathname: string): 'marketing' | 'workspace' | 'pub
 		pathname === '/b' ||
 		pathname.startsWith('/b/') ||
 		pathname === '/blog' ||
-		pathname.startsWith('/blog/')
+		pathname.startsWith('/blog/') ||
+		pathname === '/careers' ||
+		pathname.startsWith('/careers/')
 	) {
 		return 'public';
 	}
@@ -144,6 +146,8 @@ export function analyticsPath(pathname: string): string {
 	if (parts[0] === 'b' && parts[1]) return '/b/:page';
 	if (parts[0] === 'blog' && parts[1] && parts[2]) return '/blog/:org/:post';
 	if (parts[0] === 'blog' && parts[1]) return '/blog/:org';
+	if (parts[0] === 'careers' && parts[1] && parts[2]) return '/careers/:org/:job';
+	if (parts[0] === 'careers' && parts[1]) return '/careers/:org';
 	if (parts[0] === 'app' && parts[1] === 'projects' && parts[2] && parts[3] === 'board') {
 		return '/app/projects/:project/board';
 	}
@@ -200,6 +204,7 @@ const MUTATIONS: Array<{ method: string; pattern: RegExp; event: string; params?
 	{ method: 'POST', pattern: /^\/forms$/, event: 'form_created' },
 	{ method: 'POST', pattern: /^\/public\/forms\/[^/]+\/submit$/, event: 'generate_lead', params: { lead_source: 'public_form' } },
 	{ method: 'POST', pattern: /^\/public\/booking-pages\/[^/]+\/book$/, event: 'booking_created' },
+	{ method: 'POST', pattern: /^\/public\/careers\/[^/]+\/jobs\/[^/]+\/apply$/, event: 'career_applied' },
 	{ method: 'POST', pattern: /^\/clients$/, event: 'client_created' },
 	{ method: 'POST', pattern: /^\/estimates$/, event: 'estimate_created' },
 	{ method: 'POST', pattern: /^\/estimates\/[^/]+\/convert$/, event: 'estimate_converted' },
