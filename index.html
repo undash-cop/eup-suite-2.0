@@ -1,12 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/svg/logo-mark.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0f14" />
     <meta
       name="description"
-      content="EUP Suite 3.0 — 2027 ready AI platform for Indian Pvt Ltd teams. Tasks, projects, CRM lite, GST invoicing, ATS, and AI."
+      content="EUP Suite helps 2–3 person Indian Private Limited teams run tasks, leads, GST invoices, and hiring in one workspace."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://eup.undash-cop.com/" />
+    <meta property="og:site_name" content="EUP Suite" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="EUP Suite — GST company OS for Indian Pvt Ltd startups" />
+    <meta
+      property="og:description"
+      content="Run tasks, leads, GST invoices, and hiring for a 2–3 person Indian Private Limited company."
+    />
+    <meta property="og:url" content="https://eup.undash-cop.com/" />
+    <meta property="og:image" content="https://eup.undash-cop.com/svg/logo-mark.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="EUP Suite — GST company OS for Indian Pvt Ltd startups" />
+    <meta
+      name="twitter:description"
+      content="Run tasks, leads, GST invoices, and hiring for a 2–3 person Indian Private Limited company."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,11 +33,76 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <title>EUP Suite 3.0</title>
+    <title>EUP Suite — GST company OS for Indian Pvt Ltd startups</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "EUP Suite",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://eup.undash-cop.com/",
+        "description": "Company OS for Indian Private Limited teams of 2–3 people: tasks, CRM, GST invoices, and hiring.",
+        "offers": {
+          "@type": "AggregateOffer",
+          "priceCurrency": "INR",
+          "lowPrice": "49",
+          "highPrice": "249"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Undash-cop",
+          "url": "https://undash-cop.com"
+        }
+      }
+    </script>
     <script src="/custom/main.js"></script>
+    <style>
+      .boot {
+        min-height: 100vh;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f5f6f8;
+        color: #0b0f14;
+        font-family: Figtree, sans-serif;
+      }
+      .boot-card {
+        width: min(22rem, calc(100vw - 2rem));
+        padding: 2.4rem 1.6rem;
+        border: 1px solid #e5e8ed;
+        border-radius: 1.5rem;
+        background: #fff;
+        text-align: center;
+        box-shadow: 0 16px 40px rgba(11, 15, 20, 0.06);
+      }
+      .boot-card img { width: 3.5rem; height: 3.5rem; object-fit: contain; }
+      .boot-card h1 { margin: 1.1rem 0 0.4rem; font-size: 1.5rem; }
+      .boot-card p { margin: 0; color: #5c6773; font-size: 0.95rem; line-height: 1.5; }
+      .boot-bar { margin: 1.4rem auto 0; width: 9rem; height: 0.35rem; border-radius: 999px; background: #eef1f4; overflow: hidden; }
+      .boot-bar span { display: block; width: 45%; height: 100%; border-radius: inherit; background: #146ef5; animation: boot 1.2s ease-in-out infinite; }
+      @keyframes boot { 0% { transform: translateX(-80%); } 100% { transform: translateX(220%); } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot">
+        <div class="boot-card">
+          <img src="/svg/logo-mark.png" alt="" />
+          <h1>EUP Suite</h1>
+          <p>Opening the company workspace for Indian Pvt Ltd teams.</p>
+          <div class="boot-bar"><span></span></div>
+        </div>
+      </div>
+    </div>
+    <noscript>
+      <main>
+        <h1>EUP Suite</h1>
+        <p>Company OS for Indian Private Limited teams of 2–3 people. Tasks, leads, GST invoices, and hiring.</p>
+        <p><a href="/features">Product</a> · <a href="/pricing">Pricing</a> · <a href="/gst">GST</a> · <a href="/start">Get started</a></p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
