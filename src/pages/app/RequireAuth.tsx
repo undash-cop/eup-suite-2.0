@@ -1,21 +1,18 @@
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { LoadingScreen } from '@/components/ui/LoadingScreen';
 import type { ReactNode } from 'react';
 
 function Gate({ children }: { children: ReactNode }) {
 	const auth = useAuth();
 	if (!auth.ready) {
-		return (
-			<div className="atmosphere flex min-h-screen items-center justify-center">
-				<p className="font-display text-xl font-bold text-ink">Signing you in…</p>
-			</div>
-		);
+		return <LoadingScreen title="Signing you in" detail="Checking the company session before the workspace opens." />;
 	}
 	if (!auth.authenticated) {
 		return (
-			<div className="atmosphere flex min-h-screen flex-col items-center justify-center gap-3 px-4 text-center">
-				<p className="font-display text-2xl font-bold">Authentication required</p>
-				<p className="text-muted">Redirecting to secure sign-in.</p>
-			</div>
+			<LoadingScreen
+				title="Authentication required"
+				detail="Redirecting to secure sign-in."
+			/>
 		);
 	}
 	return children;

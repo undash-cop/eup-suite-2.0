@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { InteractiveProductFlow } from '@/components/marketing/InteractiveProductFlow';
 import { ProductHeroVisual } from '@/components/marketing/ProductHeroVisual';
+import { AppIcon, type IconName } from '@/components/icons/AppIcon';
 import { Button } from '@/components/ui/Button';
 import { marketingFeatures, product } from '@/config/product';
 
@@ -155,9 +156,9 @@ export function HomePage() {
 								whileHover={{ y: -4 }}
 								className="rounded-2xl border border-transparent p-1 transition hover:border-line hover:bg-canvas/70"
 							>
-								<p className="font-display text-4xl font-extrabold tracking-tight text-teal/40">
-									{String(i + 1).padStart(2, '0')}
-								</p>
+								<span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-mist text-teal-deep">
+									<AppIcon name={feature.key as IconName} className="h-5 w-5" />
+								</span>
 								<h3 className="font-display mt-3 text-2xl font-bold tracking-tight">{feature.title}</h3>
 								<p className="mt-3 text-sm leading-relaxed text-muted md:text-base">{feature.body}</p>
 							</motion.div>
@@ -181,7 +182,9 @@ export function HomePage() {
 							}`}
 						>
 							<div>
-								<p className="eyebrow text-teal-deep">0{i + 4}</p>
+								<span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-paper text-teal-deep shadow-[var(--shadow-panel)]">
+									<AppIcon name={feature.key as IconName} className="h-5 w-5" />
+								</span>
 								<h2 className="font-display mt-3 text-3xl font-bold tracking-tight md:text-4xl">
 									{feature.title}
 								</h2>

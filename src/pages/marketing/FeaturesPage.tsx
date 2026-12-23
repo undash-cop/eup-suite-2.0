@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AppIcon, type IconName } from '@/components/icons/AppIcon';
 import { Button } from '@/components/ui/Button';
 import { marketingFeatures, product } from '@/config/product';
 import { cn } from '@/lib/cn';
@@ -47,9 +48,9 @@ export function FeaturesPage() {
 										className="grid w-full gap-4 py-6 text-left md:grid-cols-[7rem_1fr_auto] md:items-center md:gap-10 md:py-8"
 										aria-expanded={expanded}
 									>
-										<p className="font-display text-3xl font-extrabold tracking-tight text-teal/45 md:text-4xl">
-											{String(i + 1).padStart(2, '0')}
-										</p>
+										<span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-mist text-teal-deep">
+											<AppIcon name={feature.key as IconName} className="h-6 w-6" />
+										</span>
 										<div>
 											<h2 className="font-display text-2xl font-bold tracking-tight md:text-3xl">
 												{feature.title}

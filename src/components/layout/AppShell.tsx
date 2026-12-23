@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { CommandPaletteProvider, CommandPaletteTrigger } from '@/components/app/CommandPalette';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { AppIcon, navIconByPath } from '@/components/icons/AppIcon';
 import { HelpChat } from '@/components/help/HelpChat';
 import { appNav, type NavItemExtra } from '@/config/product';
 import { useAuth } from '@/lib/auth';
@@ -43,7 +44,7 @@ function NavGroups({
 									onClick={onNavigate}
 									className={({ isActive }) =>
 										cn(
-											'block rounded-xl px-3 py-2 text-sm font-semibold transition-colors',
+											'flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors',
 											isActive
 												? 'bg-[var(--accent-soft)] text-teal-deep'
 												: item.secondary
@@ -52,6 +53,7 @@ function NavGroups({
 										)
 									}
 								>
+									<AppIcon name={navIconByPath[item.to] ?? 'home'} />
 									{item.label}
 								</NavLink>
 							</li>

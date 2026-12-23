@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /app/
+Sitemap: https://eup.undash-cop.com/sitemap.xml

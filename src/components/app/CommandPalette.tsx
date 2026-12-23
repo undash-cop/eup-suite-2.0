@@ -10,6 +10,7 @@ import {
 	type ReactNode,
 } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AppIcon, navIconByPath } from '@/components/icons/AppIcon';
 import { appNav } from '@/config/product';
 import { v2, type Organization } from '@/lib/api';
 import { cn } from '@/lib/cn';
@@ -20,6 +21,7 @@ type Command = {
 	label: string;
 	hint?: string;
 	group: string;
+	to?: string;
 	run: () => void;
 };
 
@@ -55,6 +57,7 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
 					label: item.label,
 					hint: item.group ?? 'Navigate',
 					group: 'Go to',
+					to: item.to,
 					run: () => navigate(item.to),
 				})),
 		[hasGstin, navigate],
@@ -189,7 +192,10 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
 																	index === active ? 'bg-mist' : 'hover:bg-canvas',
 																)}
 															>
-																<span className="text-sm font-semibold text-ink">{cmd.label}</span>
+																<span className="flex items-center gap-2 text-sm font-semibold text-ink">
+																	{cmd.to ? <AppIcon name={navIconByPath[cmd.to] ?? 'home'} /> : null}
+																	{cmd.label}
+																</span>
 																{cmd.hint ? (
 																	<span className="truncate text-xs text-muted">{cmd.hint}</span>
 																) : null}
