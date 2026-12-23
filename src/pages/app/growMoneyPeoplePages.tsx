@@ -246,6 +246,10 @@ function formatBooksActivity(event: ActivityEvent) {
 		const number = String(payload.credit_note_number ?? '');
 		return number ? `Credit note ${number}` : 'Credit note issued';
 	}
+	if (event.action === 'debit_note') {
+		const number = String(payload.debit_note_number ?? '');
+		return number ? `Debit note ${number}` : 'Debit note issued';
+	}
 	if (event.action === 'payment_link') return 'Payment link created';
 	if (event.action === 'irn' || event.action === 'irn_generate') return 'IRN recorded';
 	if (event.action === 'irn_cancel') return 'IRN cancelled';
@@ -1883,6 +1887,11 @@ export function InvoicesPage() {
 			v2.creditNote(id, body),
 		['invoices', 'home'],
 	);
+	const debit = useApiMutation(
+		({ id, ...body }: { id: string; amount: number; reason?: string; issue_date?: string }) =>
+			v2.debitNote(id, body),
+		['invoices', 'home'],
+	);
 	const recordIrn = useApiMutation(
 		({ id, ...body }: { id: string; irn: string; ack_no?: string; ack_date?: string }) => v2.recordIrn(id, body),
 		['invoices'],
@@ -1901,6 +1910,9 @@ export function InvoicesPage() {
 	const [creditFor, setCreditFor] = useState<Invoice | null>(null);
 	const [creditAmount, setCreditAmount] = useState('');
 	const [creditReason, setCreditReason] = useState('');
+	const [debitFor, setDebitFor] = useState<Invoice | null>(null);
+	const [debitAmount, setDebitAmount] = useState('');
+	const [debitReason, setDebitReason] = useState('');
 	const [payLink, setPayLink] = useState<PaymentLink | null>(null);
 	const [invoiceDraft, setInvoiceDraft] = useState<AiFollowUp | null>(null);
 	const [invoiceDraftPhone, setInvoiceDraftPhone] = useState<string | null>(null);
@@ -1982,6 +1994,10 @@ export function InvoicesPage() {
 
 	const dueAmount = (inv: Invoice) => invoiceAmountDue(inv);
 	const isCredit = (inv: Invoice) => (inv.document_type ?? 'tax_invoice') === 'credit_note';
+	const isNote = (inv: Invoice) => {
+		const documentType = inv.document_type ?? 'tax_invoice';
+		return documentType === 'credit_note' || documentType === 'debit_note';
+	};
 
 	const updateLine = (index: number, patch: Partial<InvoiceDraftLine>) => {
 		setLines((prev) => prev.map((line, i) => (i === index ? { ...line, ...patch } : line)));
@@ -2289,7 +2305,7 @@ export function InvoicesPage() {
 								<tr key={inv.id} className="border-t border-line">
 									<td className="whitespace-nowrap px-4 py-3 font-medium">{inv.number}</td>
 									<td className="px-4 py-3 text-xs uppercase tracking-wide text-muted">
-										{isCredit(inv) ? 'Credit' : 'Tax'}
+										{isCredit(inv) ? 'Credit' : (inv.document_type ?? 'tax_invoice') === 'debit_note' ? 'Debit' : 'Tax'}
 									</td>
 									<td className="whitespace-nowrap px-4 py-3">{inv.client_name}</td>
 									<td className="whitespace-nowrap px-4 py-3">₹{Number(inv.total).toLocaleString('en-IN')}</td>
@@ -2344,7 +2360,7 @@ export function InvoicesPage() {
 											>
 												PDF
 											</button>
-											{!isCredit(inv) ? (
+											{!isNote(inv) ? (
 												<button
 													type="button"
 													className="link-action"
@@ -2374,7 +2390,7 @@ export function InvoicesPage() {
 													Repeat monthly
 												</button>
 											) : null}
-											{!isCredit(inv) && dueAmount(inv) > 0 ? (
+											{!isNote(inv) && dueAmount(inv) > 0 ? (
 												<>
 													<button
 														type="button"
@@ -2455,7 +2471,7 @@ export function InvoicesPage() {
 											>
 												E-invoice
 											</button>
-											{!isCredit(inv) && creditRemaining(inv) > 0 ? (
+											{!isNote(inv) && creditRemaining(inv) > 0 ? (
 												<button
 													type="button"
 													className="link-action"
@@ -2466,6 +2482,19 @@ export function InvoicesPage() {
 													}}
 												>
 													Credit note
+												</button>
+											) : null}
+											{!isNote(inv) ? (
+												<button
+													type="button"
+													className="link-action"
+													onClick={() => {
+														setDebitFor(inv);
+														setDebitAmount('');
+														setDebitReason(`Debit against ${inv.number}`);
+													}}
+												>
+													Debit note
 												</button>
 											) : null}
 										</div>
@@ -2859,6 +2888,44 @@ export function InvoicesPage() {
 					</Field>
 				</Modal>
 			) : null}
+			{debitFor ? (
+				<Modal
+					title={`Debit note — ${debitFor.number}`}
+					onClose={() => setDebitFor(null)}
+					busy={debit.isPending}
+					submitLabel="Issue debit note"
+					onSubmit={async () => {
+						setInvoiceNotice('');
+						try {
+							await debit.mutateAsync({
+								id: debitFor.id,
+								amount: Number(debitAmount),
+								reason: debitReason || undefined,
+								issue_date: today(),
+							});
+							setDebitFor(null);
+						} catch (err) {
+							setInvoiceNotice(apiErrorMessage(err, 'Could not issue this debit note'));
+						}
+					}}
+				>
+					{invoiceNotice ? <p className="text-sm text-red-700">{invoiceNotice}</p> : null}
+					<p className="text-xs text-muted">
+						Use a debit note when the tax invoice understated the value or tax. The amount is the extra
+						tax-inclusive total, and it is added to what is still due on {debitFor.number}.
+					</p>
+					<Field label="Amount (₹)">
+						<Input
+							type="number"
+							value={debitAmount}
+							onChange={(e) => setDebitAmount(e.target.value)}
+						/>
+					</Field>
+					<Field label="Reason">
+						<Textarea value={debitReason} onChange={(e) => setDebitReason(e.target.value)} />
+					</Field>
+				</Modal>
+			) : null}
 			{payLink ? (
 				<Modal
 					title={
@@ -2976,7 +3043,12 @@ export function InvoicesPage() {
 								{invoiceDisplayStatus(detail)}
 							</span>
 							<span className="text-muted">
-								{(detail.document_type ?? 'tax_invoice') === 'credit_note' ? 'Credit note' : 'Tax invoice'} ·{' '}
+								{(detail.document_type ?? 'tax_invoice') === 'credit_note'
+									? 'Credit note'
+									: (detail.document_type ?? 'tax_invoice') === 'debit_note'
+										? 'Debit note'
+										: 'Tax invoice'}{' '}
+								·{' '}
 								{detail.issue_date}
 								{detail.credit_of_invoice_number ? ` · Against ${detail.credit_of_invoice_number}` : ''}
 							</span>
@@ -3042,9 +3114,10 @@ export function InvoicesPage() {
 								</span>
 							) : null}
 						</p>
-						{(detail.document_type ?? 'tax_invoice') !== 'credit_note' ? (
+						{(detail.document_type ?? 'tax_invoice') === 'tax_invoice' ? (
 							<p className="text-xs text-muted">
-								Credited ₹{Number(detail.amount_credited ?? 0).toLocaleString('en-IN')} · still due ₹
+								Debited ₹{Number(detail.amount_debited ?? 0).toLocaleString('en-IN')} · Credited ₹
+								{Number(detail.amount_credited ?? 0).toLocaleString('en-IN')} · still due ₹
 								{invoiceAmountDue(detail).toLocaleString('en-IN')} · left to credit ₹
 								{Number(detail.credit_remaining ?? detail.total).toLocaleString('en-IN')}
 							</p>
@@ -3052,6 +3125,15 @@ export function InvoicesPage() {
 						{detail.credits?.length ? (
 							<ul className="space-y-1 text-xs text-muted">
 								{detail.credits.map((row) => (
+									<li key={row.id}>
+										{row.number} · ₹{Number(row.total).toLocaleString('en-IN')} · {row.issue_date}
+									</li>
+								))}
+							</ul>
+						) : null}
+						{detail.debits?.length ? (
+							<ul className="space-y-1 text-xs text-muted">
+								{detail.debits.map((row) => (
 									<li key={row.id}>
 										{row.number} · ₹{Number(row.total).toLocaleString('en-IN')} · {row.issue_date}
 									</li>
@@ -4863,7 +4945,7 @@ function SeriesSection() {
 	return (
 		<div className="max-w-xl space-y-3">
 			<p className="text-sm text-muted">
-				Keep a default series for tax invoices and credit notes, and add extra prefixes when a branch or
+				Keep a default series for tax invoices, credit notes, and debit notes, and add extra prefixes when a branch or
 				document type needs its own numbers. GST numbers stay within 16 characters.
 			</p>
 			<div className="space-y-3 data-panel p-4">
@@ -4873,6 +4955,7 @@ function SeriesSection() {
 						<Select value={newType} onChange={(e) => setNewType(e.target.value)}>
 							<option value="tax_invoice">Tax invoice</option>
 							<option value="credit_note">Credit note</option>
+							<option value="debit_note">Debit note</option>
 							<option value="estimate">Estimate</option>
 						</Select>
 					</Field>

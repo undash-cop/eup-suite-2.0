@@ -340,6 +340,8 @@ export const v2 = {
 		apiFetch<Invoice>(`/invoices/${id}/payments`, { method: 'POST', ...jsonBody(data) }),
 	creditNote: (id: string, data: { amount: number; reason?: string; issue_date?: string; series_id?: string }) =>
 		apiFetch<Invoice>(`/invoices/${id}/credit-notes`, { method: 'POST', ...jsonBody(data) }),
+	debitNote: (id: string, data: { amount: number; reason?: string; issue_date?: string; series_id?: string }) =>
+		apiFetch<Invoice>(`/invoices/${id}/debit-notes`, { method: 'POST', ...jsonBody(data) }),
 	einvoice: (id: string) => apiFetch<EinvoiceExport>(`/invoices/${id}/einvoice`),
 	einvoicePack: (month: string) =>
 		apiFetch<{
@@ -863,6 +865,7 @@ export type Invoice = {
 	document_type?: string;
 	credit_of_invoice_id?: string | null;
 	amount_credited?: number;
+	amount_debited?: number;
 	credit_remaining?: number;
 	series_id?: string | null;
 	irn?: string | null;
@@ -883,6 +886,7 @@ export type InvoiceDetail = Invoice & {
 	irn_signed_qr?: string | null;
 	notes?: string | null;
 	credits?: Array<{ id: string; number: string; total: number; issue_date: string }>;
+	debits?: Array<{ id: string; number: string; total: number; issue_date: string }>;
 	lines: Array<{
 		id: string;
 		description: string;
