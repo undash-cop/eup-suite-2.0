@@ -33,7 +33,7 @@ export function setApiTokenProvider(provider: TokenProvider) {
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
 	const headers = new Headers(init.headers);
 	headers.set('Accept', 'application/json');
-	if (init.body && !headers.has('Content-Type')) {
+	if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) {
 		headers.set('Content-Type', 'application/json');
 	}
 	const token = getToken();
@@ -513,6 +513,14 @@ export const v2 = {
 			method: 'POST',
 			...jsonBody(data ?? {}),
 		}),
+	publicCareers: (orgId: string) => apiFetch<PublicCareers>(`/public/careers/${orgId}`),
+	publicCareerJob: (orgId: string, jobId: string) =>
+		apiFetch<PublicCareerJob>(`/public/careers/${orgId}/jobs/${jobId}`),
+	applyPublicCareer: (orgId: string, jobId: string, data: FormData) =>
+		apiFetch<{ id: string; job_id: string; stage: string }>(
+			`/public/careers/${orgId}/jobs/${jobId}/apply`,
+			{ method: 'POST', body: data },
+		),
 
 	me: () => apiFetch<OrgUser>('/me'),
 	organization: () => apiFetch<Organization>('/organization'),
@@ -1030,7 +1038,13 @@ export type AiFollowUp = {
 	channel: string;
 	actions: Array<{ title: string; href: string }>;
 };
-export type Job = { id: string; title: string; status: string; description?: string | null };
+export type Job = {
+	id: string;
+	title: string;
+	status: string;
+	description?: string | null;
+	is_published?: boolean;
+};
 export type Candidate = {
 	id: string;
 	name: string;
@@ -1040,6 +1054,24 @@ export type Candidate = {
 	phone?: string | null;
 	notes?: string | null;
 	linked_user_id?: string | null;
+	has_resume?: boolean;
+	resume_filename?: string | null;
+	portfolio_url?: string | null;
+	source?: string | null;
+};
+export type PublicCareers = {
+	org_id: string;
+	org_name: string;
+	org_logo_url?: string | null;
+	jobs: Array<{ id: string; title: string; description?: string | null }>;
+};
+export type PublicCareerJob = {
+	id: string;
+	title: string;
+	description?: string | null;
+	org_id: string;
+	org_name: string;
+	org_logo_url?: string | null;
 };
 export type Organization = {
 	id?: string;
@@ -1175,6 +1207,20 @@ export type Subscription = {
 export type HireCandidateResult = { candidate: Candidate; user: OrgUser };
 
 /** Open authenticated HTML (invoice print/PDF view) in a new tab. */
+export async function openCandidateResume(candidateId: string) {
+	const headers = new Headers({ Accept: '*/*' });
+	const token = getToken();
+	if (token) headers.set('Authorization', `Bearer ${token}`);
+	const res = await fetch(`${runtime.apiRoot()}/candidates/${candidateId}/resume`, {
+		headers,
+		credentials: 'include',
+	});
+	if (!res.ok) throw new ApiError(res.status, `Resume ${res.status}`, null);
+	const blob = await res.blob();
+	const url = URL.createObjectURL(blob);
+	window.open(url, '_blank', 'noopener,noreferrer');
+}
+
 export async function openAuthenticatedDocument(path: string) {
 	const headers = new Headers({ Accept: 'text/html' });
 	const token = getToken();

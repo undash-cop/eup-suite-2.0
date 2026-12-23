@@ -11,6 +11,7 @@ import {
 	downloadAuthenticatedCsv,
 	downloadJsonFile,
 	openAuthenticatedDocument,
+	openCandidateResume,
 	v2,
 	type ActivityEvent,
 	type AiFollowUp,
@@ -3299,9 +3300,21 @@ export function InvoicesPage() {
 	);
 }
 
+function careersEmbedSnippet(orgId: string, jobId?: string, mode: 'iframe' | 'inline' = 'iframe'): string {
+	const origin = window.location.origin;
+	const jobAttr = jobId ? ` data-eup-job="${jobId}"` : '';
+	const modeAttr = mode === 'inline' ? ' data-eup-mode="inline"' : ' data-height="720"';
+	return [
+		`<!-- EUP Suite careers plugin (${mode}) -->`,
+		`<div data-eup-careers="${orgId}"${jobAttr}${modeAttr}></div>`,
+		`<script src="${origin}/embed/careers.js" async></script>`,
+	].join('\n');
+}
+
 export function AtsPage() {
 	const jobs = useSafeQuery(['jobs'], v2.jobs, [] as Job[]);
 	const candidates = useSafeQuery(['candidates'], v2.candidates, [] as Candidate[]);
+	const organization = useSafeQuery(['organization'], v2.organization, null);
 	const createJob = useApiMutation(v2.createJob, ['jobs', 'home']);
 	const updateJob = useApiMutation(
 		({ id, ...body }: { id: string } & Partial<Job>) => v2.updateJob(id, body),
@@ -3398,6 +3411,29 @@ export function AtsPage() {
 				emptyBody="Post a role and add candidates — hire converts them into team seats."
 			>
 				<PipelineBookingBanner target="candidate" />
+				{organization.data?.id ? (
+					<div className="mb-4 flex flex-wrap gap-3 text-sm">
+						<a className="link-action" href={`/careers/${organization.data.id}`} target="_blank" rel="noreferrer">
+							Open careers page
+						</a>
+						<button
+							type="button"
+							className="link-action"
+							onClick={() =>
+								void navigator.clipboard.writeText(`${window.location.origin}/careers/${organization.data?.id}`)
+							}
+						>
+							Copy careers link
+						</button>
+						<button
+							type="button"
+							className="link-action"
+							onClick={() => void navigator.clipboard.writeText(careersEmbedSnippet(organization.data!.id!))}
+						>
+							Copy careers embed
+						</button>
+					</div>
+				) : null}
 				<div className="space-y-6">
 					{(jobs.data?.length ?? 0) > 0 ? (
 						<div className="grid gap-3 md:grid-cols-2">
@@ -3411,7 +3447,58 @@ export function AtsPage() {
 										{job.status}
 									</span>
 									{job.description ? <p className="mt-2 text-sm text-muted">{job.description}</p> : null}
+									<p className="mt-2 text-xs text-muted">
+										{job.is_published ? 'Published on the careers page' : 'Not on the careers page'}
+									</p>
 									<div className="mt-3 flex flex-wrap gap-3">
+										{job.status === 'open' ? (
+											<button
+												type="button"
+												className="link-action"
+												onClick={() =>
+													void updateJob.mutateAsync({ id: job.id, is_published: !job.is_published })
+												}
+											>
+												{job.is_published ? 'Unpublish' : 'Publish to careers'}
+											</button>
+										) : null}
+										{job.is_published && organization.data?.id ? (
+											<>
+												<button
+													type="button"
+													className="link-action"
+													onClick={() =>
+														void navigator.clipboard.writeText(
+															`${window.location.origin}/careers/${organization.data?.id}/${job.id}`,
+														)
+													}
+												>
+													Copy role link
+												</button>
+												<button
+													type="button"
+													className="link-action"
+													onClick={() =>
+														void navigator.clipboard.writeText(
+															careersEmbedSnippet(organization.data!.id!, job.id),
+														)
+													}
+												>
+													Copy role embed
+												</button>
+												<button
+													type="button"
+													className="link-action"
+													onClick={() =>
+														void navigator.clipboard.writeText(
+															careersEmbedSnippet(organization.data!.id!, job.id, 'inline'),
+														)
+													}
+												>
+													Copy inline apply
+												</button>
+											</>
+										) : null}
 										{job.status === 'open' ? (
 											<button
 												type="button"
@@ -3484,6 +3571,25 @@ export function AtsPage() {
 													>
 														{c.notes ? 'Notes' : 'Add notes'}
 													</button>
+													{c.has_resume ? (
+														<button
+															type="button"
+															className="link-action"
+															onClick={() => void openCandidateResume(c.id)}
+														>
+															Open resume
+														</button>
+													) : null}
+													{c.portfolio_url ? (
+														<a
+															className="link-action"
+															href={c.portfolio_url}
+															target="_blank"
+															rel="noreferrer"
+														>
+															Portfolio
+														</a>
+													) : null}
 													<button
 														type="button"
 														className="link-action"

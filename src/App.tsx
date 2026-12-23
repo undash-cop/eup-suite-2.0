@@ -45,6 +45,7 @@ import { DealsPage } from '@/pages/app/DealsPage';
 import { PublicBookingPage } from '@/pages/public/PublicBookingPage';
 import { PublicBlogIndexPage, PublicBlogPostPage } from '@/pages/public/PublicBlogPages';
 import { PublicFormPage } from '@/pages/public/PublicFormPage';
+import { PublicCareerJobPage, PublicCareersPage } from '@/pages/public/PublicCareersPages';
 
 const queryClient = new QueryClient({
 	defaultOptions: {
@@ -114,6 +115,8 @@ export default function App() {
 					</Route>
 
 					<Route path="f/:formId" element={<PublicFormPage />} />
+					<Route path="careers/:orgId" element={<PublicCareersPage />} />
+					<Route path="careers/:orgId/:jobId" element={<PublicCareerJobPage />} />
 					<Route path="b/:pageId" element={<PublicBookingPage />} />
 					<Route path="blog/:orgId" element={<PublicBlogIndexPage />} />
 					<Route path="blog/:orgId/:slug" element={<PublicBlogPostPage />} />
