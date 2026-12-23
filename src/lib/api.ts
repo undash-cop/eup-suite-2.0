@@ -503,6 +503,7 @@ export const v2 = {
 	deleteJob: (id: string) => apiFetch<void>(`/jobs/${id}`, { method: 'DELETE' }),
 
 	candidates: () => apiFetch<Candidate[]>('/candidates'),
+	candidateHistory: (id: string) => apiFetch<CandidateStageEvent[]>(`/candidates/${id}/history`),
 	createCandidate: (data: Partial<Candidate> & { name: string; job_id: string }) =>
 		apiFetch<Candidate>('/candidates', { method: 'POST', ...jsonBody(data) }),
 	updateCandidate: (id: string, data: Partial<Candidate>) =>
@@ -1045,7 +1046,21 @@ export type Job = {
 	title: string;
 	status: string;
 	description?: string | null;
+	department?: string | null;
+	location?: string | null;
+	workplace_type?: string | null;
+	employment_type?: string | null;
+	experience?: string | null;
+	salary_min?: number | null;
+	salary_max?: number | null;
+	salary_period?: string | null;
+	salary_visible?: boolean;
+	responsibilities?: string | null;
+	requirements?: string | null;
+	nice_to_have?: string | null;
+	benefits?: string | null;
 	is_published?: boolean;
+	created_at?: string | null;
 };
 export type Candidate = {
 	id: string;
@@ -1064,17 +1079,39 @@ export type Candidate = {
 	ai_summary?: string | null;
 	ai_eval_status?: string | null;
 	ai_evaluated_at?: string | null;
+	created_at?: string | null;
+};
+export type CandidateStageEvent = {
+	id: string;
+	from_stage?: string | null;
+	to_stage: string;
+	note?: string | null;
+	created_at?: string | null;
+};
+export type PublicCareerRole = {
+	id: string;
+	title: string;
+	description?: string | null;
+	department?: string | null;
+	location?: string | null;
+	workplace_type?: string | null;
+	employment_type?: string | null;
+	experience?: string | null;
+	salary_min?: number | null;
+	salary_max?: number | null;
+	salary_period?: string | null;
+	responsibilities?: string | null;
+	requirements?: string | null;
+	nice_to_have?: string | null;
+	benefits?: string | null;
 };
 export type PublicCareers = {
 	org_id: string;
 	org_name: string;
 	org_logo_url?: string | null;
-	jobs: Array<{ id: string; title: string; description?: string | null }>;
+	jobs: PublicCareerRole[];
 };
-export type PublicCareerJob = {
-	id: string;
-	title: string;
-	description?: string | null;
+export type PublicCareerJob = PublicCareerRole & {
 	org_id: string;
 	org_name: string;
 	org_logo_url?: string | null;

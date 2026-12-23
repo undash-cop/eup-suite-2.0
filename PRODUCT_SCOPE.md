@@ -61,7 +61,7 @@ These are the product surfaces that ship in the nav.
 
 | Module | Includes | Notes |
 |--------|----------|-------|
-| **ATS** | Job openings, candidates, stages (Applied → Screening → Interview → Offer → Hired/Rejected), notes | Lean hiring only |
+| **ATS** | Hiring summary, openings, candidates, stages (Applied → Screening → Interview → Offer → Hired/Rejected), structured job descriptions, notes | Lean hiring only |
 | Hired handoff | Optional: hired candidate → team user | Keep simple |
 
 **ATS out of scope for now:** job-board marketplaces, assessments, video interview tools, e-sign offer workflows
@@ -227,7 +227,7 @@ Settings
 | Schedule | Phase 1b: Calendly-lite booking → CRM/ATS pipeline |
 | Marketing lite | Lists, tags, nurture notes, and per-lead follow-up prompts |
 | Clients + Estimates + GST Invoices | Multi-line invoices, estimates, credit notes, vendor bills, monthly GSTR-1 JSON, GSTR-3B cash payable, and CA packs. Filing stays with the company or CA. |
-| ATS | Implemented (pipeline + hire → team user) |
+| ATS | Implemented (hiring summary, structured openings, pipeline + hire → team user) |
 | AI layer | Implemented (home brief, follow-ups, summarize, project risk, reminders) |
 | Platform must-haves (WhatsApp, Razorpay, DPDP, onboarding, INR billing) | Implemented in Settings + invoice flows |
 | Legacy modules (Mail, Ecom, Helpdesk, etc.) | Removed from product nav |

@@ -2,8 +2,56 @@ import { useState, type FormEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Textarea } from '@/components/ui/Field';
-import { ApiError, apiErrorMessage, v2 } from '@/lib/api';
+import { ApiError, apiErrorMessage, v2, type PublicCareerRole } from '@/lib/api';
 import { useSafeQuery } from '@/lib/query';
+
+const WORKPLACE: Record<string, string> = { onsite: 'On-site', hybrid: 'Hybrid', remote: 'Remote' };
+const EMPLOYMENT: Record<string, string> = {
+	full_time: 'Full-time',
+	part_time: 'Part-time',
+	contract: 'Contract',
+	internship: 'Internship',
+};
+
+function roleMeta(job: PublicCareerRole) {
+	return [job.department, job.location, WORKPLACE[job.workplace_type ?? ''], EMPLOYMENT[job.employment_type ?? ''], job.experience]
+		.filter(Boolean)
+		.join(' · ');
+}
+
+function roleSalary(job: PublicCareerRole) {
+	if (job.salary_min == null && job.salary_max == null) return '';
+	const money = (value: number) => `₹${value.toLocaleString('en-IN')}`;
+	const range =
+		job.salary_min != null && job.salary_max != null
+			? `${money(job.salary_min)}–${money(job.salary_max)}`
+			: money((job.salary_min ?? job.salary_max) as number);
+	return `${range} ${job.salary_period === 'monthly' ? 'per month' : 'per year'}`;
+}
+
+function RoleSections({ job }: { job: PublicCareerRole }) {
+	const sections = [
+		['Role overview', job.description],
+		['Responsibilities', job.responsibilities],
+		['Requirements', job.requirements],
+		['Nice to have', job.nice_to_have],
+		['Benefits', job.benefits],
+	] as const;
+	return (
+		<div className="space-y-3">
+			{roleMeta(job) ? <p className="text-sm text-muted">{roleMeta(job)}</p> : null}
+			{roleSalary(job) ? <p className="text-sm font-medium">{roleSalary(job)}</p> : null}
+			{sections.map(([title, body]) =>
+				body ? (
+					<div key={title}>
+						<p className="text-xs font-semibold tracking-wide text-muted">{title}</p>
+						<p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-ink">{body}</p>
+					</div>
+				) : null,
+			)}
+		</div>
+	);
+}
 
 function shellClass(embed: boolean) {
 	return embed
@@ -57,6 +105,7 @@ export function PublicCareersPage() {
 						{jobs.map((job) => (
 							<li key={job.id} className="rounded-[var(--radius-control)] border border-line p-4">
 								<p className="font-display text-lg font-bold">{job.title}</p>
+								{roleMeta(job) ? <p className="mt-1 text-xs text-muted">{roleMeta(job)}</p> : null}
 								{job.description ? (
 									<p className="mt-1 line-clamp-3 text-sm text-muted">{job.description}</p>
 								) : null}
@@ -154,11 +203,11 @@ export function PublicCareerJobPage() {
 		<div className={shellClass(embed)}>
 			<form
 				onSubmit={(event) => void onSubmit(event)}
-				className={`w-full max-w-xl space-y-4 ${embed ? 'p-2' : 'data-panel p-6'}`}
+				className={`w-full max-w-2xl space-y-4 ${embed ? 'p-2' : 'data-panel p-6'}`}
 			>
 				<Brand logo={job.data.org_logo_url} name={job.data.org_name} embed={embed} />
 				<h1 className={`font-display font-bold ${embed ? 'text-xl' : 'text-2xl'}`}>{job.data.title}</h1>
-				{job.data.description ? <p className="whitespace-pre-wrap text-sm text-muted">{job.data.description}</p> : null}
+				<RoleSections job={job.data} />
 				<Link to={`/careers/${orgId}${embed ? '?embed=1' : ''}`} className="link-action inline-block">
 					All open roles
 				</Link>
