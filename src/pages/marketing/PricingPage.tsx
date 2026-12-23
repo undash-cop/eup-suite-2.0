@@ -93,7 +93,7 @@ export function PricingPage() {
 			</section>
 
 			<section className="bg-canvas">
-				<div className="mx-auto grid max-w-6xl gap-5 px-4 py-14 md:grid-cols-2 md:gap-6 md:px-6 md:py-20">
+				<div className="mx-auto grid max-w-7xl gap-4 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4 lg:px-6 lg:py-20">
 					{tiers.map((tier, i) => (
 						<motion.article
 							key={tier.name}
@@ -101,7 +101,7 @@ export function PricingPage() {
 							animate={{ opacity: 1, y: 0 }}
 							transition={{ delay: i * 0.06 }}
 							className={cn(
-								'relative flex flex-col rounded-[1.25rem] border bg-paper p-7 md:p-8',
+								'relative flex flex-col rounded-[1.25rem] border bg-paper p-5 lg:p-5',
 								tier.highlight
 									? 'border-teal shadow-[var(--shadow-glow)] md:-translate-y-1'
 									: 'border-line shadow-[var(--shadow-panel)]',
@@ -113,13 +113,13 @@ export function PricingPage() {
 								</span>
 							) : null}
 							<p className="font-display text-xl font-bold">{tier.name}</p>
-							<p className="mt-5 flex items-baseline gap-1">
-								<span className="font-display text-4xl font-extrabold tracking-tight">{tier.price}</span>
+							<p className="mt-4 flex items-baseline gap-1">
+								<span className="font-display text-3xl font-extrabold tracking-tight lg:text-4xl">{tier.price}</span>
 								{tier.period ? <span className="text-sm text-muted">{tier.period}</span> : null}
 							</p>
 							<p className="mt-1 text-xs font-semibold text-muted">+ 18% GST · billed in INR</p>
 							<p className="mt-3 text-sm leading-relaxed text-muted">{tier.blurb}</p>
-							<ul className="mt-8 flex-1 space-y-3 text-sm">
+							<ul className="mt-6 flex-1 space-y-2.5 text-sm">
 								{tier.points.map((point) => (
 									<li key={point} className="flex gap-2.5">
 										<span className="font-bold text-teal">✓</span>
@@ -127,7 +127,7 @@ export function PricingPage() {
 									</li>
 								))}
 							</ul>
-							<Link to={tier.cta.to} className="mt-8 block">
+							<Link to={tier.cta.to} className="mt-6 block">
 								<Button variant={tier.highlight ? 'primary' : 'dark'} className="w-full">
 									{tier.cta.label}
 								</Button>
