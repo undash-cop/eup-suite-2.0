@@ -9,7 +9,13 @@ import { OnboardingPage } from '@/pages/app/OnboardingPage';
 import { ProjectBoardPage } from '@/pages/app/ProjectBoardPage';
 import { RequireAuth } from '@/pages/app/RequireAuth';
 import {
-	AtsPage,
+	AtsCandidatePage,
+	AtsCandidatesPage,
+	AtsJobPage,
+	AtsJobsPage,
+	AtsSummaryPage,
+} from '@/pages/app/AtsPages';
+import {
 	ClientsPage,
 	FormsPage,
 	InvoicesPage,
@@ -109,7 +115,11 @@ export default function App() {
 						<Route path="clients" element={<ClientsPage />} />
 						<Route path="estimates" element={<EstimatesPage />} />
 						<Route path="invoices" element={<InvoicesPage />} />
-						<Route path="ats" element={<AtsPage />} />
+						<Route path="ats" element={<AtsSummaryPage />} />
+						<Route path="ats/jobs" element={<AtsJobsPage />} />
+						<Route path="ats/jobs/:jobId" element={<AtsJobPage />} />
+						<Route path="ats/candidates" element={<AtsCandidatesPage />} />
+						<Route path="ats/candidates/:candidateId" element={<AtsCandidatePage />} />
 						<Route path="onboarding" element={<OnboardingPage />} />
 						<Route path="settings" element={<SettingsPage />} />
 					</Route>
