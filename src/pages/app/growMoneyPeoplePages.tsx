@@ -3371,6 +3371,19 @@ export function AtsPage() {
 	const summarizeCandidate = async (c: Candidate) => {
 		setSummaryBusy(true);
 		try {
+			if (c.has_resume) {
+				await v2.evaluateCandidate(c.id);
+				let latest = c;
+				for (let attempt = 0; attempt < 45; attempt += 1) {
+					await new Promise((resolve) => window.setTimeout(resolve, 1500));
+					const rows = await v2.candidates();
+					latest = rows.find((row) => row.id === c.id) ?? latest;
+					if (latest.ai_eval_status && latest.ai_eval_status !== 'pending') break;
+				}
+				await candidates.refetch();
+				setEvalOpen(latest);
+				return;
+			}
 			const result = await v2.aiSummarize({ entity: 'candidate', entity_id: c.id });
 			setSummary({ candidate: c, result });
 		} finally {
@@ -3628,7 +3641,7 @@ export function AtsPage() {
 											</td>
 											<td className="px-4 py-3 text-sm">{jobTitleById.get(c.job_id) ?? '—'}</td>
 											<td className="px-4 py-3">
-												{c.stage === 'applied' && c.ai_eval_status === 'pending' ? (
+												{c.ai_eval_status === 'pending' ? (
 													<span className="text-xs text-muted">Evaluating…</span>
 												) : c.match_score != null ? (
 													<button type="button" className="text-left" onClick={() => setEvalOpen(c)}>
@@ -3677,15 +3690,14 @@ export function AtsPage() {
 															Open resume
 														</button>
 													) : null}
-													{c.stage === 'applied' ? (
+													{c.has_resume ? (
 														<button
 															type="button"
 															className="link-action"
-															onClick={() =>
-																void v2.evaluateCandidate(c.id).then(() => candidates.refetch())
-															}
+															disabled={summaryBusy || c.ai_eval_status === 'pending'}
+															onClick={() => void summarizeCandidate(c)}
 														>
-															{c.match_score != null ? 'Re-evaluate' : 'Evaluate'}
+															{c.ai_summary ? 'Re-run AI summary' : 'Run AI summary'}
 														</button>
 													) : null}
 													{c.portfolio_url ? (
@@ -3698,14 +3710,16 @@ export function AtsPage() {
 															Portfolio
 														</a>
 													) : null}
-													<button
-														type="button"
-														className="link-action"
-														disabled={summaryBusy}
-														onClick={() => void summarizeCandidate(c)}
-													>
-														AI summarize
-													</button>
+													{c.has_resume ? null : (
+														<button
+															type="button"
+															className="link-action"
+															disabled={summaryBusy}
+															onClick={() => void summarizeCandidate(c)}
+														>
+															AI summarize
+														</button>
+													)}
 													{!c.linked_user_id && c.stage !== 'rejected' ? (
 														<button
 															type="button"
@@ -3763,6 +3777,12 @@ export function AtsPage() {
 						Score {evalOpen.match_score ?? '—'}
 						{evalOpen.ai_eval_status === 'fallback' ? ' · AI unavailable, keyword match' : ''}
 					</p>
+					{evalOpen.ai_evaluated_at ? (
+						<p className="mt-1 text-xs text-muted">
+							Updated{' '}
+							{new Date(evalOpen.ai_evaluated_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+						</p>
+					) : null}
 					<p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-ink">
 						{evalOpen.ai_summary || 'No summary yet.'}
 					</p>
