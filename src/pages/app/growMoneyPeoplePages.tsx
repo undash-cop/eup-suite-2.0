@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
@@ -3344,6 +3344,10 @@ export function AtsPage() {
 	const [summaryBusy, setSummaryBusy] = useState(false);
 	const [jobTitle, setJobTitle] = useState('');
 	const [jobDescription, setJobDescription] = useState('');
+	const [jobFilter, setJobFilter] = useState('all');
+	const [stageFilter, setStageFilter] = useState('all');
+	const [evalOpen, setEvalOpen] = useState<Candidate | null>(null);
+	const requestedEval = useRef(new Set<string>());
 	const [cand, setCand] = useState({
 		name: '',
 		email: '',
@@ -3375,6 +3379,32 @@ export function AtsPage() {
 	};
 
 	const hasContent = (jobs.data?.length ?? 0) > 0 || (candidates.data?.length ?? 0) > 0;
+	const jobTitleById = useMemo(() => {
+		const map = new Map<string, string>();
+		for (const job of jobs.data ?? []) map.set(job.id, job.title);
+		return map;
+	}, [jobs.data]);
+	const visibleCandidates = (candidates.data ?? []).filter((candidate) => {
+		if (jobFilter !== 'all' && candidate.job_id !== jobFilter) return false;
+		if (stageFilter !== 'all' && candidate.stage !== stageFilter) return false;
+		return true;
+	});
+
+	useEffect(() => {
+		const pending = (candidates.data ?? []).filter(
+			(candidate) =>
+				candidate.stage === 'applied' &&
+				(!candidate.ai_eval_status || candidate.ai_eval_status === 'pending'),
+		);
+		for (const candidate of pending) {
+			if (candidate.ai_eval_status === 'pending' || requestedEval.current.has(candidate.id)) continue;
+			requestedEval.current.add(candidate.id);
+			void v2.evaluateCandidate(candidate.id).then(() => candidates.refetch?.());
+		}
+		if (!(candidates.data ?? []).some((candidate) => candidate.ai_eval_status === 'pending')) return;
+		const timer = window.setInterval(() => void candidates.refetch?.(), 4000);
+		return () => window.clearInterval(timer);
+	}, [candidates.data]);
 
 	return (
 		<>
@@ -3436,18 +3466,37 @@ export function AtsPage() {
 				) : null}
 				<div className="space-y-6">
 					{(jobs.data?.length ?? 0) > 0 ? (
-						<div className="grid gap-3 md:grid-cols-2">
-							{(jobs.data ?? []).map((job) => (
+						<div>
+							<div className="mb-3 flex items-end justify-between gap-3">
+								<div>
+									<p className="font-display text-lg font-bold">Openings</p>
+									<p className="text-xs text-muted">
+										{(jobs.data ?? []).filter((job) => job.status === 'open').length} open ·{' '}
+										{(jobs.data ?? []).filter((job) => job.is_published).length} on the careers page
+									</p>
+								</div>
+							</div>
+						<div className="grid gap-3 lg:grid-cols-2">
+							{(jobs.data ?? []).map((job) => {
+								const applicants = (candidates.data ?? []).filter((candidate) => candidate.job_id === job.id);
+								const scored = applicants.filter((candidate) => candidate.match_score != null);
+								const average =
+									scored.length > 0
+										? Math.round(scored.reduce((sum, candidate) => sum + (candidate.match_score ?? 0), 0) / scored.length)
+										: null;
+								return (
 								<div key={job.id} className="data-panel p-4">
-									<p className="font-display text-lg font-bold">{job.title}</p>
-									<span
-										className="status-chip mt-1"
-										data-tone={job.status === 'open' ? 'ok' : 'neutral'}
-									>
-										{job.status}
-									</span>
-									{job.description ? <p className="mt-2 text-sm text-muted">{job.description}</p> : null}
+									<div className="flex items-start justify-between gap-3">
+										<p className="font-display text-lg font-bold">{job.title}</p>
+										<span className="status-chip" data-tone={job.status === 'open' ? 'ok' : 'neutral'}>
+											{job.status}
+										</span>
+									</div>
+									{job.description ? <p className="mt-2 line-clamp-3 text-sm text-muted">{job.description}</p> : null}
 									<p className="mt-2 text-xs text-muted">
+										{applicants.length} candidate{applicants.length === 1 ? '' : 's'}
+										{average != null ? ` · average match ${average}` : ''}
+										{' · '}
 										{job.is_published ? 'Published on the careers page' : 'Not on the careers page'}
 									</p>
 									<div className="mt-3 flex flex-wrap gap-3">
@@ -3521,30 +3570,79 @@ export function AtsPage() {
 										</button>
 									</div>
 								</div>
-							))}
+								);
+							})}
+						</div>
 						</div>
 					) : null}
 					{(candidates.data?.length ?? 0) > 0 ? (
-						<div className="data-panel">
+						<div className="data-panel overflow-hidden">
+							<div className="flex flex-wrap items-end justify-between gap-3 border-b border-line px-4 py-3">
+								<div>
+									<p className="font-display text-lg font-bold">Candidates</p>
+									<p className="text-xs text-muted">{visibleCandidates.length} shown</p>
+								</div>
+								<div className="flex flex-wrap gap-2">
+									<Select value={jobFilter} onChange={(e) => setJobFilter(e.target.value)}>
+										<option value="all">All roles</option>
+										{(jobs.data ?? []).map((job) => (
+											<option key={job.id} value={job.id}>
+												{job.title}
+											</option>
+										))}
+									</Select>
+									<Select value={stageFilter} onChange={(e) => setStageFilter(e.target.value)}>
+										<option value="all">All stages</option>
+										{ATS_STAGES.map((stage) => (
+											<option key={stage} value={stage}>
+												{stage}
+											</option>
+										))}
+									</Select>
+								</div>
+							</div>
 							<table className="data-table">
 								<thead>
 									<tr>
 										<th className="px-4 py-3">Candidate</th>
+										<th className="px-4 py-3">Role</th>
+										<th className="px-4 py-3">Match</th>
 										<th className="px-4 py-3">Stage</th>
-										<th className="px-4 py-3">Email</th>
 										<th className="px-4 py-3" />
 									</tr>
 								</thead>
 								<tbody>
-									{(candidates.data ?? []).map((c) => (
-										<tr key={c.id} className="border-t border-line">
-											<td className="px-4 py-3 font-medium">
-												{c.name}
-												{c.linked_user_id ? (
-													<span className="status-chip ml-2" data-tone="ok">
-														on team
-													</span>
-												) : null}
+									{visibleCandidates.map((c) => (
+										<tr key={c.id} className="border-t border-line align-top">
+											<td className="px-4 py-3">
+												<p className="font-medium">
+													{c.name}
+													{c.linked_user_id ? (
+														<span className="status-chip ml-2" data-tone="ok">
+															on team
+														</span>
+													) : null}
+												</p>
+												<p className="text-xs text-muted">{c.email ?? 'No email'}</p>
+												{c.phone ? <p className="text-xs text-muted">{c.phone}</p> : null}
+											</td>
+											<td className="px-4 py-3 text-sm">{jobTitleById.get(c.job_id) ?? '—'}</td>
+											<td className="px-4 py-3">
+												{c.stage === 'applied' && c.ai_eval_status === 'pending' ? (
+													<span className="text-xs text-muted">Evaluating…</span>
+												) : c.match_score != null ? (
+													<button type="button" className="text-left" onClick={() => setEvalOpen(c)}>
+														<span
+															className="status-chip"
+															data-tone={c.match_score >= 70 ? 'ok' : c.match_score >= 40 ? 'warn' : 'bad'}
+														>
+															{c.match_score}
+														</span>
+														<span className="mt-1 block text-xs text-muted">View summary</span>
+													</button>
+												) : (
+													<span className="text-xs text-muted">—</span>
+												)}
 											</td>
 											<td className="px-4 py-3">
 												<Select
@@ -3558,9 +3656,8 @@ export function AtsPage() {
 													))}
 												</Select>
 											</td>
-											<td className="px-4 py-3">{c.email ?? '—'}</td>
 											<td className="px-4 py-3">
-												<div className="flex flex-wrap gap-2">
+												<div className="flex max-w-xs flex-wrap gap-x-3 gap-y-1">
 													<button
 														type="button"
 														className="link-action"
@@ -3578,6 +3675,17 @@ export function AtsPage() {
 															onClick={() => void openCandidateResume(c.id)}
 														>
 															Open resume
+														</button>
+													) : null}
+													{c.stage === 'applied' ? (
+														<button
+															type="button"
+															className="link-action"
+															onClick={() =>
+																void v2.evaluateCandidate(c.id).then(() => candidates.refetch())
+															}
+														>
+															{c.match_score != null ? 'Re-evaluate' : 'Evaluate'}
 														</button>
 													) : null}
 													{c.portfolio_url ? (
@@ -3644,6 +3752,22 @@ export function AtsPage() {
 					) : null}
 				</div>
 			</ModulePage>
+			{evalOpen ? (
+				<Modal
+					title={`Match · ${evalOpen.name}`}
+					onClose={() => setEvalOpen(null)}
+					submitLabel="Close"
+					onSubmit={() => setEvalOpen(null)}
+				>
+					<p className="text-sm font-semibold">
+						Score {evalOpen.match_score ?? '—'}
+						{evalOpen.ai_eval_status === 'fallback' ? ' · AI unavailable, keyword match' : ''}
+					</p>
+					<p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-ink">
+						{evalOpen.ai_summary || 'No summary yet.'}
+					</p>
+				</Modal>
+			) : null}
 			{summary ? (
 				<Modal
 					title={`AI summary · ${summary.candidate.name}`}
