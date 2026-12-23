@@ -311,6 +311,8 @@ export const v2 = {
 
 	invoices: () => apiFetch<Invoice[]>('/invoices'),
 	invoice: (id: string) => apiFetch<InvoiceDetail>(`/invoices/${id}`),
+	invoiceActivity: (id: string) => apiFetch<ActivityEvent[]>(`/invoices/${id}/activity`),
+	purchaseActivity: (id: string) => apiFetch<ActivityEvent[]>(`/purchases/${id}/activity`),
 	invoicePdfUrl: (id: string) => `${runtime.apiRoot()}/invoices/${id}/pdf`,
 	createInvoice: (data: {
 		client_id: string;
@@ -1008,6 +1010,7 @@ export type ActivityEvent = {
 	entity_id?: string | null;
 	action: string;
 	payload: Record<string, unknown>;
+	actor_email?: string | null;
 	created_at: string;
 };
 export type AiFollowUp = {

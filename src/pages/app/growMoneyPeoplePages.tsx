@@ -222,6 +222,36 @@ function formatActivity(event: ActivityEvent) {
 	return event.action.split('_').join(' ');
 }
 
+function formatBooksActivity(event: ActivityEvent) {
+	const payload = event.payload ?? {};
+	if (event.action === 'created') {
+		const number = String(payload.number ?? payload.bill_number ?? '');
+		return number ? `Recorded ${number}` : 'Recorded';
+	}
+	if (event.action === 'updated') {
+		const changes = payload.changes && typeof payload.changes === 'object' ? (payload.changes as Record<string, { from?: string; to?: string }>) : {};
+		const parts = Object.entries(changes).map(([field, change]) => `${field.replace(/_/g, ' ')} ${change.from || '—'} → ${change.to || '—'}`);
+		return parts.length ? `Edited: ${parts.join('; ')}` : 'Edited';
+	}
+	if (event.action === 'deleted') {
+		const number = String(payload.bill_number ?? '');
+		return number ? `Removed ${number}` : 'Removed';
+	}
+	if (event.action === 'payment' || event.action === 'payment_sync') {
+		const amount = payload.amount ? `₹${Number(payload.amount).toLocaleString('en-IN')}` : '';
+		const method = payload.method || payload.provider ? ` by ${String(payload.method || payload.provider)}` : '';
+		return amount ? `Payment ${amount}${method}` : 'Payment recorded';
+	}
+	if (event.action === 'credit_note') {
+		const number = String(payload.credit_note_number ?? '');
+		return number ? `Credit note ${number}` : 'Credit note issued';
+	}
+	if (event.action === 'payment_link') return 'Payment link created';
+	if (event.action === 'irn' || event.action === 'irn_generate') return 'IRN recorded';
+	if (event.action === 'irn_cancel') return 'IRN cancelled';
+	return event.action.split('_').join(' ');
+}
+
 function PipelineBookingBanner({ target }: { target: 'lead' | 'candidate' }) {
 	const pages = useSafeQuery(['booking-pages'], v2.bookingPages, [] as BookingPage[]);
 	const published = (pages.data ?? []).filter(
@@ -1876,6 +1906,10 @@ export function InvoicesPage() {
 	const [invoiceDraftPhone, setInvoiceDraftPhone] = useState<string | null>(null);
 	const [detail, setDetail] = useState<InvoiceDetail | null>(null);
 	const [detailBusy, setDetailBusy] = useState(false);
+	const [trailTitle, setTrailTitle] = useState('');
+	const [trail, setTrail] = useState<ActivityEvent[]>([]);
+	const [trailLoading, setTrailLoading] = useState(false);
+	const [trailError, setTrailError] = useState('');
 	const [einvoice, setEinvoice] = useState<EinvoiceExport | null>(null);
 	const [irnDraft, setIrnDraft] = useState('');
 	const [ackDraft, setAckDraft] = useState('');
@@ -1953,6 +1987,20 @@ export function InvoicesPage() {
 		setLines((prev) => prev.map((line, i) => (i === index ? { ...line, ...patch } : line)));
 	};
 
+	const openBooksTrail = async (title: string, load: () => Promise<ActivityEvent[]>) => {
+		setTrailTitle(title);
+		setTrail([]);
+		setTrailError('');
+		setTrailLoading(true);
+		try {
+			setTrail(await load());
+		} catch (err) {
+			setTrailError(apiErrorMessage(err, 'Could not load this history'));
+		} finally {
+			setTrailLoading(false);
+		}
+	};
+
 	const previewSeries = async (id: string) => {
 		try {
 			const next = await v2.nextInvoiceNumber(id || undefined);
@@ -2016,6 +2064,12 @@ export function InvoicesPage() {
 							}
 						>
 							Export purchases
+						</Button>
+						<Button
+							variant="ghost"
+							onClick={() => void downloadAuthenticatedCsv('/exports/audit-trail.csv', 'audit-trail.csv')}
+						>
+							Export audit trail
 						</Button>
 						<Input
 							type="month"
@@ -2277,6 +2331,15 @@ export function InvoicesPage() {
 											<button
 												type="button"
 												className="link-action"
+												onClick={() =>
+													void openBooksTrail(`Invoice ${inv.number} history`, () => v2.invoiceActivity(inv.id))
+												}
+											>
+												History
+											</button>
+											<button
+												type="button"
+												className="link-action"
 												onClick={() => void openAuthenticatedDocument(`/invoices/${inv.id}/pdf`)}
 											>
 												PDF
@@ -2456,6 +2519,7 @@ export function InvoicesPage() {
 										<td className="px-4 py-3">{bill.itc_eligible ? 'Eligible' : 'Blocked'}</td>
 										<td className="whitespace-nowrap px-4 py-3">{bill.bill_date}</td>
 										<td className="px-4 py-3">
+											<div className="flex flex-wrap gap-2">
 											<button
 												type="button"
 												className="link-action"
@@ -2477,6 +2541,15 @@ export function InvoicesPage() {
 											<button
 												type="button"
 												className="link-action"
+												onClick={() =>
+													void openBooksTrail(`Bill ${bill.bill_number} history`, () => v2.purchaseActivity(bill.id))
+												}
+											>
+												History
+											</button>
+											<button
+												type="button"
+												className="link-action"
 												onClick={() => {
 													setInvoiceNotice('');
 													void removePurchase
@@ -2489,6 +2562,7 @@ export function InvoicesPage() {
 											>
 												Remove
 											</button>
+											</div>
 										</td>
 									</tr>
 								))}
@@ -3105,6 +3179,38 @@ export function InvoicesPage() {
 							{irnError ? <p className="text-sm text-red-800">{irnError}</p> : null}
 						</div>
 					</div>
+				</Modal>
+			) : null}
+			{trailTitle ? (
+				<Modal
+					title={trailTitle}
+					onClose={() => setTrailTitle('')}
+					submitLabel="Close"
+					onSubmit={() => setTrailTitle('')}
+					busy={trailLoading}
+				>
+					<p className="mb-3 text-xs text-muted">
+						This history is kept for the books. It cannot be turned off. Removed bills stay on the audit trail export.
+					</p>
+					{trailLoading ? (
+						<p className="text-sm text-muted">Loading history…</p>
+					) : trailError ? (
+						<p className="text-sm text-red-800">{trailError}</p>
+					) : trail.length ? (
+						<ul className="space-y-2">
+							{trail.map((event) => (
+								<li key={event.id} className="rounded-xl border border-line px-3 py-2 text-sm">
+									<p className="font-medium">{formatBooksActivity(event)}</p>
+									<p className="text-xs text-muted">
+										{event.actor_email || 'System'} ·{' '}
+										{new Date(event.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+									</p>
+								</li>
+							))}
+						</ul>
+					) : (
+						<p className="text-sm text-muted">No history yet. Records created before this trail was added have no earlier entries.</p>
+					)}
 				</Modal>
 			) : null}
 		</>
