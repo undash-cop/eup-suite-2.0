@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { MarketingShell } from '@/components/layout/MarketingShell';
+import { AnalyticsManager } from '@/components/analytics/AnalyticsManager';
 import { SeoManager } from '@/components/seo/SeoManager';
 import { HomeDashboard } from '@/pages/app/HomeDashboard';
 import { OnboardingPage } from '@/pages/app/OnboardingPage';
@@ -60,6 +61,7 @@ export default function App() {
 		<QueryClientProvider client={queryClient}>
 			<BrowserRouter>
 				<SeoManager />
+				<AnalyticsManager />
 				<Routes>
 					<Route element={<MarketingShell />}>
 						<Route index element={<HomePage />} />

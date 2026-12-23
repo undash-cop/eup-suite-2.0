@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { AnalyticsPreference } from '@/components/analytics/AnalyticsPreference';
 import { MarketingHero, MarketingSection } from '@/components/marketing/MarketingChrome';
 import { Button } from '@/components/ui/Button';
 import { product } from '@/config/product';
@@ -23,6 +24,10 @@ const sections = [
 	{
 		title: 'Marketing site',
 		body: 'This public site is informational. Contact forms open your email client — we don’t store that draft on the marketing pages themselves.',
+	},
+	{
+		title: 'Google Analytics',
+		body: 'EUP Suite uses its own Google Analytics property and Google Tag Manager container to see which pages people open and which product steps they finish, such as sign-in, onboarding, leads, and invoices. This includes public pages, customer form, booking, and blog pages, and the signed-in workspace. Events do not include names, emails, GSTIN, amounts, or record IDs. You can stop analytics on this browser below.',
 	},
 	{
 		title: 'Contact for privacy',
@@ -58,6 +63,11 @@ export function PrivacyPage() {
 						<article key={section.title} className="border-b border-line pb-8 last:border-b-0 last:pb-0">
 							<h2 className="font-display text-2xl font-bold tracking-tight">{section.title}</h2>
 							<p className="mt-3 text-base leading-relaxed text-muted">{section.body}</p>
+							{section.title === 'Google Analytics' ? (
+								<div className="mt-4">
+									<AnalyticsPreference />
+								</div>
+							) : null}
 						</article>
 					))}
 					<p className="text-xs text-muted">

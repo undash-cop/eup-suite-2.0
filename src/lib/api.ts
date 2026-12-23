@@ -1,4 +1,5 @@
 import { runtime } from '@/config/runtime';
+import { trackApiSuccess } from '@/lib/analytics';
 
 export class ApiError extends Error {
 	status: number;
@@ -57,7 +58,11 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 		throw new ApiError(res.status, `API ${res.status} on ${path}`, body);
 	}
 
-	if (res.status === 204) return undefined as T;
+	const method = (init.method || 'GET').toUpperCase();
+	if (res.status === 204) {
+		trackApiSuccess(path, method);
+		return undefined as T;
+	}
 
 	const json = await res.json();
 	if (json && typeof json === 'object' && 'status' in json && ('data' in json || 'error' in json)) {
@@ -65,8 +70,10 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 		if (envelope.status === 'Failed') {
 			throw new ApiError(res.status, `API failed on ${path}`, envelope.error);
 		}
+		trackApiSuccess(path, method);
 		return envelope.data as T;
 	}
+	trackApiSuccess(path, method);
 	return json as T;
 }
 
