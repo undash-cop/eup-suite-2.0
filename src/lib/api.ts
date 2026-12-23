@@ -516,6 +516,8 @@ export const v2 = {
 	publicCareers: (orgId: string) => apiFetch<PublicCareers>(`/public/careers/${orgId}`),
 	publicCareerJob: (orgId: string, jobId: string) =>
 		apiFetch<PublicCareerJob>(`/public/careers/${orgId}/jobs/${jobId}`),
+	evaluateCandidate: (id: string) =>
+		apiFetch<Candidate>(`/candidates/${id}/evaluate`, { method: 'POST' }),
 	applyPublicCareer: (orgId: string, jobId: string, data: FormData) =>
 		apiFetch<{ id: string; job_id: string; stage: string }>(
 			`/public/careers/${orgId}/jobs/${jobId}/apply`,
@@ -1058,6 +1060,10 @@ export type Candidate = {
 	resume_filename?: string | null;
 	portfolio_url?: string | null;
 	source?: string | null;
+	match_score?: number | null;
+	ai_summary?: string | null;
+	ai_eval_status?: string | null;
+	ai_evaluated_at?: string | null;
 };
 export type PublicCareers = {
 	org_id: string;
