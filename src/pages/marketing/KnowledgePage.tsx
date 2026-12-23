@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { MarketingCta, MarketingHero } from '@/components/marketing/MarketingChrome';
 import { knowledgeVideos } from '@/config/knowledge';
+import { youtubeEmbedUrl } from '@/config/youtubeEmbed';
 
 export function KnowledgePage() {
 	const groups = [...new Set(knowledgeVideos.map((video) => video.group))];
@@ -21,15 +22,17 @@ export function KnowledgePage() {
 							<div className="mt-5 grid gap-5 md:grid-cols-2">
 								{knowledgeVideos
 									.filter((video) => video.group === group)
-									.map((video) => (
+									.map((video) => {
+										const embedUrl = youtubeEmbedUrl(video.youtubeUrl);
+										return (
 										<article key={video.id} id={video.id} className="rounded-[1.25rem] border border-line bg-paper p-4">
 											<h3 className="font-display text-lg font-bold">{video.title}</h3>
 											<p className="mt-1 text-sm text-muted">{video.summary}</p>
 											<div className="mt-3 overflow-hidden rounded-xl bg-ink">
-												{video.youtubeUrl ? (
+												{embedUrl ? (
 													<iframe
 														title={video.title}
-														src={video.youtubeUrl}
+														src={embedUrl}
 														className="aspect-video w-full"
 														allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
 														allowFullScreen
@@ -41,10 +44,13 @@ export function KnowledgePage() {
 												)}
 											</div>
 											<p className="mt-2 text-xs text-muted">
-												{video.youtubeUrl ? 'Playing from YouTube.' : 'Ready to upload to YouTube. The site plays this file until the YouTube link is added.'}
+												{embedUrl
+													? 'Playing from YouTube.'
+													: 'Ready to upload to YouTube. The site plays this file until the YouTube link is added.'}
 											</p>
 										</article>
-									))}
+										);
+									})}
 							</div>
 						</div>
 					))}
