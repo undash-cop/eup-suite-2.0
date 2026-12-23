@@ -8,19 +8,26 @@ declare global {
 		dataLayer?: unknown[];
 		gtag?: (...args: unknown[]) => void;
 		GA_MEASUREMENT_ID?: string;
+		GTM_CONTAINER_ID?: string;
 	}
 }
 
 let started = false;
 let lastPage = '';
+let tagManagerSentFirstPage = false;
 
 export function measurementId(): string {
 	const id = (window.GA_MEASUREMENT_ID || '').trim();
 	return /^G-[A-Z0-9]+$/.test(id) ? id : '';
 }
 
+export function containerId(): string {
+	const id = (window.GTM_CONTAINER_ID || '').trim();
+	return /^GTM-[A-Z0-9]+$/.test(id) ? id : '';
+}
+
 export function analyticsAllowed(): boolean {
-	if (!measurementId()) return false;
+	if (!measurementId() && !containerId()) return false;
 	try {
 		return window.localStorage.getItem(OPT_OUT_KEY) !== '1';
 	} catch {
@@ -46,6 +53,7 @@ export function setAnalyticsOptOut(optOut: boolean) {
 	}
 	started = false;
 	lastPage = '';
+	tagManagerSentFirstPage = false;
 	startAnalytics();
 }
 
@@ -61,9 +69,33 @@ function gtag(...args: unknown[]) {
 	window.gtag(...args);
 }
 
+function loadTagManager(id: string) {
+	window.dataLayer = window.dataLayer || [];
+	window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+	if (!document.querySelector(`script[data-eup-gtm="${id}"]`)) {
+		const script = document.createElement('script');
+		script.async = true;
+		script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`;
+		script.dataset.eupGtm = id;
+		document.head.appendChild(script);
+	}
+	if (document.body && !document.querySelector(`iframe[data-eup-gtm="${id}"]`)) {
+		const frame = document.createElement('iframe');
+		frame.src = `https://www.googletagmanager.com/ns.html?id=${encodeURIComponent(id)}`;
+		frame.height = '0';
+		frame.width = '0';
+		frame.title = 'Google Tag Manager';
+		frame.style.display = 'none';
+		frame.style.visibility = 'hidden';
+		frame.dataset.eupGtm = id;
+		document.body.appendChild(frame);
+	}
+}
+
 export function startAnalytics() {
 	const id = measurementId();
-	if (!id || started || !analyticsAllowed()) return;
+	const gtm = containerId();
+	if ((!id && !gtm) || started || !analyticsAllowed()) return;
 	started = true;
 	window.dataLayer = window.dataLayer || [];
 	gtag('js', new Date());
@@ -73,19 +105,22 @@ export function startAnalytics() {
 		ad_user_data: 'denied',
 		ad_personalization: 'denied',
 	});
-	gtag('config', id, {
-		send_page_view: false,
-		anonymize_ip: true,
-		allow_google_signals: false,
-		allow_ad_personalization_signals: false,
-	});
-	if (!document.querySelector(`script[data-eup-ga="${id}"]`)) {
-		const script = document.createElement('script');
-		script.async = true;
-		script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
-		script.dataset.eupGa = id;
-		document.head.appendChild(script);
+	if (id) {
+		gtag('config', id, {
+			send_page_view: false,
+			anonymize_ip: true,
+			allow_google_signals: false,
+			allow_ad_personalization_signals: false,
+		});
+		if (!document.querySelector(`script[data-eup-ga="${id}"]`)) {
+			const script = document.createElement('script');
+			script.async = true;
+			script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+			script.dataset.eupGa = id;
+			document.head.appendChild(script);
+		}
 	}
+	if (gtm) loadTagManager(gtm);
 }
 
 export function contentGroup(pathname: string): 'marketing' | 'workspace' | 'public' {
@@ -123,12 +158,18 @@ export function trackPageView(pathname: string) {
 	const page = analyticsPath(pathname);
 	if (page === lastPage) return;
 	lastPage = page;
-	gtag('event', 'page_view', {
+	const params = {
 		page_title: document.title,
 		page_location: `${window.location.origin}${page}`,
 		page_path: page,
 		content_group: group,
-	});
+	};
+	// The published Tag Manager container already sends the first page view.
+	if (containerId() && !tagManagerSentFirstPage) {
+		tagManagerSentFirstPage = true;
+		return;
+	}
+	gtag('event', 'page_view', params);
 }
 
 export function trackEvent(name: string, params: AnalyticsParams = {}) {
@@ -136,6 +177,7 @@ export function trackEvent(name: string, params: AnalyticsParams = {}) {
 	startAnalytics();
 	if (!started) return;
 	gtag('event', name, params);
+	window.dataLayer?.push({ event: name, ...params });
 }
 
 export function trackLogin() {
