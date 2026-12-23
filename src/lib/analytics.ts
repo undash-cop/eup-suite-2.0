@@ -88,20 +88,39 @@ export function startAnalytics() {
 	}
 }
 
-export function contentGroup(pathname: string): 'marketing' | 'workspace' | 'public' | null {
-	if (pathname === '/f' || pathname.startsWith('/f/') || pathname.startsWith('/b/') || pathname.startsWith('/blog/')) {
-		return null;
+export function contentGroup(pathname: string): 'marketing' | 'workspace' | 'public' {
+	if (
+		pathname === '/f' ||
+		pathname.startsWith('/f/') ||
+		pathname === '/b' ||
+		pathname.startsWith('/b/') ||
+		pathname === '/blog' ||
+		pathname.startsWith('/blog/')
+	) {
+		return 'public';
 	}
 	if (pathname === '/app' || pathname.startsWith('/app/')) return 'workspace';
 	return 'marketing';
 }
 
+export function analyticsPath(pathname: string): string {
+	const parts = (pathname || '/').split('/').filter(Boolean);
+	if (parts[0] === 'f' && parts[1]) return '/f/:form';
+	if (parts[0] === 'b' && parts[1]) return '/b/:page';
+	if (parts[0] === 'blog' && parts[1] && parts[2]) return '/blog/:org/:post';
+	if (parts[0] === 'blog' && parts[1]) return '/blog/:org';
+	if (parts[0] === 'app' && parts[1] === 'projects' && parts[2] && parts[3] === 'board') {
+		return '/app/projects/:project/board';
+	}
+	return pathname || '/';
+}
+
 export function trackPageView(pathname: string) {
 	const group = contentGroup(pathname);
-	if (!group || !analyticsAllowed()) return;
+	if (!analyticsAllowed()) return;
 	startAnalytics();
 	if (!started) return;
-	const page = pathname || '/';
+	const page = analyticsPath(pathname);
 	if (page === lastPage) return;
 	lastPage = page;
 	gtag('event', 'page_view', {
@@ -137,6 +156,8 @@ const MUTATIONS: Array<{ method: string; pattern: RegExp; event: string; params?
 	{ method: 'POST', pattern: /^\/imports\/leads$/, event: 'leads_imported' },
 	{ method: 'POST', pattern: /^\/deals$/, event: 'deal_created' },
 	{ method: 'POST', pattern: /^\/forms$/, event: 'form_created' },
+	{ method: 'POST', pattern: /^\/public\/forms\/[^/]+\/submit$/, event: 'generate_lead', params: { lead_source: 'public_form' } },
+	{ method: 'POST', pattern: /^\/public\/booking-pages\/[^/]+\/book$/, event: 'booking_created' },
 	{ method: 'POST', pattern: /^\/clients$/, event: 'client_created' },
 	{ method: 'POST', pattern: /^\/estimates$/, event: 'estimate_created' },
 	{ method: 'POST', pattern: /^\/estimates\/[^/]+\/convert$/, event: 'estimate_converted' },
@@ -168,7 +189,6 @@ export function eventForApi(path: string, method: string): { event: string; para
 }
 
 export function trackApiSuccess(path: string, method: string) {
-	if (!contentGroup(window.location.pathname)) return;
 	const match = eventForApi(path, method);
 	if (!match) return;
 	trackEvent(match.event, match.params);

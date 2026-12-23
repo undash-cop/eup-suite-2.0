@@ -27,7 +27,7 @@ const sections = [
 	},
 	{
 		title: 'Google Analytics',
-		body: 'EUP Suite uses the same Google Analytics stream as undash-cop.com to see which pages people open and which product steps they finish, such as sign-in, onboarding, leads, and invoices. Events do not include names, emails, GSTIN, amounts, or record IDs. Customer form, booking, and blog pages are left out. You can stop analytics on this browser below.',
+		body: 'EUP Suite uses the same Google Analytics stream as undash-cop.com to see which pages people open and which product steps they finish, such as sign-in, onboarding, leads, and invoices. This includes public pages, customer form, booking, and blog pages, and the signed-in workspace. Events do not include names, emails, GSTIN, amounts, or record IDs. You can stop analytics on this browser below.',
 	},
 	{
 		title: 'Contact for privacy',

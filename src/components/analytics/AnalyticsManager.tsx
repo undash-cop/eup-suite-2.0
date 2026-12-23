@@ -1,12 +1,11 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { contentGroup, ctaName, startAnalytics, trackEvent, trackPageView } from '@/lib/analytics';
+import { analyticsPath, ctaName, startAnalytics, trackEvent, trackPageView } from '@/lib/analytics';
 
 export function AnalyticsManager() {
 	const location = useLocation();
 
 	useEffect(() => {
-		if (!contentGroup(location.pathname)) return;
 		startAnalytics();
 		trackPageView(location.pathname);
 	}, [location.pathname]);
@@ -21,7 +20,7 @@ export function AnalyticsManager() {
 			if (cta) {
 				trackEvent('cta_click', {
 					cta,
-					page_path: window.location.pathname,
+					page_path: analyticsPath(window.location.pathname),
 				});
 				return;
 			}
