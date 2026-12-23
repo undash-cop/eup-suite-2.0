@@ -8,6 +8,7 @@ import {
 	type ReactNode,
 } from 'react';
 import { runtime } from '@/config/runtime';
+import { trackLogin } from '@/lib/analytics';
 import { setApiTokenProvider } from '@/lib/api';
 
 type AuthState = {
@@ -79,6 +80,7 @@ export function AuthProvider({
 				setApiTokenProvider(() => kc.token);
 				if (ok) {
 					setProfile(profileFromToken(kc));
+					trackLogin();
 				}
 				setReady(true);
 

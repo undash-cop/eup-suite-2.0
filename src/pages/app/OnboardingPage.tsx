@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Field';
+import { trackEvent } from '@/lib/analytics';
 import { ApiError, v2, type Organization } from '@/lib/api';
 import { useApiMutation, useSafeQuery } from '@/lib/query';
 
@@ -110,6 +111,7 @@ export function OnboardingPage() {
 										upi: current.upi.trim() || undefined,
 									},
 								});
+								trackEvent('onboarding_step', { step: 'company' });
 								setStep(1);
 							} catch (err) {
 								setActionError(apiErrorText(err));
@@ -142,6 +144,8 @@ export function OnboardingPage() {
 										source: 'onboarding',
 										stage: 'new',
 									});
+									trackEvent('onboarding_step', { step: 'lead' });
+									trackEvent('onboarding_complete');
 									setStep(2);
 								} catch (err) {
 									setActionError(apiErrorText(err));
@@ -150,7 +154,14 @@ export function OnboardingPage() {
 						>
 							Create lead
 						</Button>
-						<Button variant="ghost" onClick={() => setStep(2)}>
+						<Button
+							variant="ghost"
+							onClick={() => {
+								trackEvent('onboarding_step', { step: 'lead_skipped' });
+								trackEvent('onboarding_complete');
+								setStep(2);
+							}}
+						>
 							Skip for now
 						</Button>
 					</div>
