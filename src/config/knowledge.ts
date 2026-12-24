@@ -79,7 +79,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Schedule a booking',
 		summary: 'Review booking pages and the booking inbox.',
 		file: '/knowledge/schedule.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/vil77wekAuo',
 	},
 	{
 		id: 'marketing',
@@ -87,7 +87,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Marketing lists',
 		summary: 'Open a list and the follow-up prompt for members.',
 		file: '/knowledge/marketing.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/pDpHKCeSyuI',
 	},
 	{
 		id: 'clients',
@@ -95,7 +95,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Clients',
 		summary: 'Keep bill-to parties, GSTIN, and state ready for invoices.',
 		file: '/knowledge/clients.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/HfFBXnm6Lqs',
 	},
 	{
 		id: 'estimates',
@@ -103,7 +103,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Estimates',
 		summary: 'Review GST estimates before they become tax invoices.',
 		file: '/knowledge/estimates.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/q-glPMjkKRA',
 	},
 	{
 		id: 'invoices',
@@ -111,7 +111,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'GST invoices',
 		summary: 'Open an invoice, check tax, amount due, and payment status.',
 		file: '/knowledge/invoices.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/c8eo72muPss',
 	},
 	{
 		id: 'ats',
@@ -119,7 +119,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Hiring pipeline',
 		summary: 'Follow a candidate from applied through hired.',
 		file: '/knowledge/ats.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/FYbRctjOad8',
 	},
 	{
 		id: 'settings',
@@ -127,7 +127,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Company, billing, and WhatsApp',
 		summary: 'Check company GSTIN, billing, and the WhatsApp API token guide.',
 		file: '/knowledge/settings.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/Pmavvh3HYtU',
 	},
 	{
 		id: 'onboarding',
@@ -143,7 +143,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Blog and site links',
 		summary: 'Publish a short post and copy the public blog, pixel, or sitemap link.',
 		file: '/knowledge/blog.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/nMFaJy3Wfk4',
 	},
 	{
 		id: 'public-form',
@@ -159,7 +159,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Company profile',
 		summary: 'Keep GSTIN, address, and contact details ready for invoices.',
 		file: '/knowledge/company.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/hPdOr8r8q1c',
 	},
 	{
 		id: 'payments',
@@ -167,7 +167,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Client payment collection',
 		summary: 'Save the company UPI ID and gateway keys used on GST invoices.',
 		file: '/knowledge/payments.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/19GoRwQF-fg',
 	},
 	{
 		id: 'billing',
@@ -175,7 +175,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'EUP billing',
 		summary: 'Review the plan, monthly or annual billing, and the GST total.',
 		file: '/knowledge/billing.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/aLAMiGgFBA4',
 	},
 	{
 		id: 'users',
@@ -183,7 +183,7 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Team seats',
 		summary: 'See owner and member seats, and invite up to the plan limit.',
 		file: '/knowledge/users.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/YLLNed7dndE',
 	},
 	{
 		id: 'whatsapp-setup',
@@ -191,6 +191,6 @@ export const knowledgeVideos: KnowledgeVideo[] = [
 		title: 'Create the WhatsApp API token',
 		summary: 'Follow the Cloud API steps, then save the phone number id and token.',
 		file: '/knowledge/whatsapp-setup.mp4',
-		youtubeUrl: '',
+		youtubeUrl: 'https://youtu.be/FlK8dLgwgRA',
 	},
 ];
